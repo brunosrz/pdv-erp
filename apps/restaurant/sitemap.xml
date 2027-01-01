@@ -17,29 +17,29 @@
     />
   </url>
   <url>
-    <loc>https://restaurant.brunosrz.com/menu.html</loc>
+    <loc>https://restaurant.brunosrz.com/menu</loc>
     <xhtml:link
       rel="alternate"
       hreflang="pt-BR"
-      href="https://restaurant.brunosrz.com/menu.html"
+      href="https://restaurant.brunosrz.com/menu"
     />
     <xhtml:link
       rel="alternate"
       hreflang="x-default"
-      href="https://restaurant.brunosrz.com/menu.html"
+      href="https://restaurant.brunosrz.com/menu"
     />
   </url>
   <url>
-    <loc>https://restaurant.brunosrz.com/profile.html</loc>
+    <loc>https://restaurant.brunosrz.com/profile</loc>
     <xhtml:link
       rel="alternate"
       hreflang="pt-BR"
-      href="https://restaurant.brunosrz.com/profile.html"
+      href="https://restaurant.brunosrz.com/profile"
     />
     <xhtml:link
       rel="alternate"
       hreflang="x-default"
-      href="https://restaurant.brunosrz.com/profile.html"
+      href="https://restaurant.brunosrz.com/profile"
     />
   </url>
 </urlset>

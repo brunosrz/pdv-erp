@@ -63,7 +63,12 @@ seletor de dispositivo:
 Sem cookie vale o padrão: Sabores da Canastra, escuro, pt-BR, Galaxy
 S21 FE. SEO continua absoluto para `restaurant.brunosrz.com`
 (canonical, Open Graph, Twitter, JSON-LD, `robots.txt`, `sitemap.xml`
-servidos como estáticos). O que é SSR de verdade: tema, idioma, nome
+servidos como estáticos). As rotas públicas são limpas (`/`, `/menu`,
+`/profile`, `/editor`, `/new-item`); as antigas com `.html`
+redirecionam 301 para a limpa preservando a query, e rota inexistente
+devolve uma página 404 da loja. Assets têm cache por tipo (CSS 1h com
+revalidação, fontes 30d, brand/public 7d) e as respostas levam
+`nosniff`, `referrer-policy` e `x-frame-options`. O que é SSR de verdade: tema, idioma, nome
 e frame no HTML da resposta. O que continua no navegador: cardápio,
 pedidos, editor e o restante do comportamento, como no estático.
 

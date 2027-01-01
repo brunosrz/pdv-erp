@@ -1,3 +1,9 @@
-import { renderPage } from "../server/render-page";
-
-export default defineEventHandler((event) => renderPage(event, "profile.html"));
+// Rota antiga com .html: redireciona permanente pra rota limpa,
+// preservando a query (editor?id=...). O HTML estatico continua
+// linkando .html pra funcionar sem servidor; no Nitro a URL final
+// e a limpa, que e a canonical do SEO.
+export default defineEventHandler((event) => {
+  const url = event.node.req.url || "/profile.html";
+  const query = url.includes("?") ? url.slice(url.indexOf("?")) : "";
+  return sendRedirect(event, "/profile" + query, 301);
+});

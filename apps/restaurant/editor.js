@@ -1,5 +1,5 @@
 // Editor e novo item: estado, seletores, adicionais, imagem e salvar.
-const isNewItem = location.pathname.endsWith("new-item.html");
+const isNewItem = /new-item(\.html)?$/.test(location.pathname);
 const itemId = new URLSearchParams(location.search).get("id");
 const extraKeys = ["pizzas", "lanches", "porcoes", "bebidas", "combos"];
 const slices = { Broto: 4, Média: 8, Grande: 12 };

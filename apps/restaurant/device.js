@@ -58,7 +58,8 @@ function syncStoreIdentity() {
   }
   const name = (storeSettings.storeName || "").trim() || "Sabores da Canastra";
   const logo = storeSettings.storeIcon || "brand/favicon.svg";
-  const page = location.pathname.split("/").pop() || "index.html";
+  const rawPage = location.pathname.split("/").pop() || "index";
+  const page = rawPage.endsWith(".html") ? rawPage : `${rawPage}.html`;
   const [labelKey, aboutKey] = STORE_PAGES[page] || [
     "restaurant_seo_restaurant_label",
     "restaurant_seo_restaurant_about",
@@ -123,7 +124,7 @@ function syncStoreIdentity() {
     inLanguage: window.restaurantI18n.locale,
     logo: storeSettings.storeIcon || STORE_DEFAULT_LOGO,
     image: STORE_SOCIAL_IMAGE,
-    hasMenu: `${STORE_BASE_URL}/menu.html`,
+    hasMenu: `${STORE_BASE_URL}/menu`,
   };
   if (storeSettings.storeAddress) data.address = storeSettings.storeAddress;
   if (storeSettings.storeEmail) data.email = storeSettings.storeEmail;

@@ -59,6 +59,30 @@ export async function renderPage(event: any, page: string): Promise<string> {
     `<body${bodyClasses ? ` class="${bodyClasses}"` : ""}${bodyStyle}>`,
   );
 
+  // URL publica limpa: canonical, og:url, hreflang e hasMenu sem
+  // .html (a rota .html redireciona 301 pra ca).
+  html = html
+    .replaceAll(
+      "https://restaurant.brunosrz.com/menu.html",
+      "https://restaurant.brunosrz.com/menu",
+    )
+    .replaceAll(
+      "https://restaurant.brunosrz.com/profile.html",
+      "https://restaurant.brunosrz.com/profile",
+    )
+    .replaceAll(
+      "https://restaurant.brunosrz.com/editor.html",
+      "https://restaurant.brunosrz.com/editor",
+    )
+    .replaceAll(
+      "https://restaurant.brunosrz.com/new-item.html",
+      "https://restaurant.brunosrz.com/new-item",
+    )
+    .replaceAll(
+      "https://restaurant.brunosrz.com/index.html",
+      "https://restaurant.brunosrz.com/",
+    );
+
   const name = storeName || "Sabores da Canastra";
   if (name !== "Sabores da Canastra")
     html = html.replaceAll("Sabores da Canastra", name);
