@@ -171,8 +171,9 @@ function renderOrders() {
 async function generateOrders() {
   await window.restaurantI18n.ready;
   menuCache = (
-    await fetch("menu.json")
-      .then((r) => r.json())
+    await window.restaurantSections
+      .loadMenu()
+      .then((menu) => menu.items)
       .catch(() => [])
   ).filter((i) => i.title !== "Item do cardápio");
   let orders = loadOrders();

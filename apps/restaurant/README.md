@@ -64,10 +64,20 @@ seletor de dispositivo:
 Sem cookie vale o padrão: Sabores da Canastra, escuro, pt-BR, Galaxy
 S21 FE. SEO continua absoluto para `restaurant.brunosrz.com`
 (canonical, Open Graph, Twitter, JSON-LD, `robots.txt`, `sitemap.xml`
-servidos como estáticos). O cardápio também vem renderizado no
-servidor a partir do `menu.json` (seções, tamanho Média, idioma do
-cookie); o navegador rerenderiza por cima com overrides, itens criados
-e busca/filtro/ordenação salvos. As rotas públicas são limpas (`/`, `/menu`,
+servidos como estáticos). O `menu.json` é dono do cardápio inteiro:
+`sections` (ordem do array, título, cor, imagem e
+valor do véu de cada sessão) e `items`, que referenciam a sessão pelo
+`id`. O JS e o SSR geram primeiro as sessões, na ordem, e cada uma já
+nasce com os itens que recebe; sessão vazia existe porque está no
+JSON. No Perfil (célula Cardápio) o restaurante cria, renomeia,
+reordena e exclui sessões e define cor (roda de cor + hex), imagem e
+escurecimento; no preview isso fica como override no `localStorage`
+(`menuSections`) por cima do JSON, igual aos overrides de item, e vale
+pro cardápio e pro seletor de sessão do editor. Excluir sessão com
+itens é bloqueado até mover os itens. O cardápio também vem
+renderizado no servidor a partir do `menu.json` (sessões e itens,
+tamanho Média, idioma do cookie); o navegador rerenderiza por cima com
+overrides, itens criados e busca/filtro/ordenação salvos. As rotas públicas são limpas (`/`, `/menu`,
 `/profile`, `/editor`, `/new-item`); as antigas com `.html`
 redirecionam 301 para a limpa preservando a query, e rota inexistente
 devolve uma página 404 da loja. Assets têm cache por tipo (CSS 1h com

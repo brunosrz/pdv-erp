@@ -1,11 +1,7 @@
-// Nome da seção/tamanho/status é dado (menu.json, storage): continua em
-// português no valor; só o rótulo exibido sai da chave de tradução.
-const sections = [
-  ["Destaques", "public/menu-header.jpg", "restaurant_menu_section_highlights"],
-  ["Pizzas", "public/menu-header_2.jpg", "category_pizzas"],
-  ["Lanches", "public/menu-header_3.jpg", "restaurant_menu_section_sandwiches"],
-  ["Porções", "public/menu-header_4.jpg", "category_portions"],
-];
+// Sessões vêm do menu.json (dono do cardápio inteiro), com o override
+// do Perfil por cima; o render gera primeiro as sessões, na ordem, e
+// cada uma já nasce com os itens que recebe.
+let sections = [];
 const SIZE_KEYS = {
   Broto: "restaurant_size_small",
   Média: "restaurant_size_medium",
@@ -142,7 +138,16 @@ function renderMenu(query = "") {
       if (
         term &&
         !normalize(
-          `${data.title} ${data.description} ${asArray(data.section).join(" ")}`,
+          `${data.title} ${data.description} ${asArray(data.section)
+            .map((value) => {
+              const section = sections.find((entry) =>
+                window.restaurantSections.matches(entry, value),
+              );
+              return section
+                ? `${section.title} ${window.restaurantSections.label(section, t)}`
+                : value;
+            })
+            .join(" ")}`,
         ).includes(term)
       )
         continue;
@@ -162,11 +167,11 @@ function renderMenu(query = "") {
     } else content.append(list);
     return;
   }
-  for (const [name, header, labelKey] of sections) {
+  for (const sectionData of sections) {
     const section = document.createElement("section");
     section.className = "menu-section flex flex-col items-stretch gap-4 w-full";
     const availableSizes =
-      name === "Pizzas"
+      sectionData.id === "pizzas"
         ? [
             ["Broto", "4F", "small"],
             ["Média", "8F", "medium"],
@@ -177,7 +182,8 @@ function renderMenu(query = "") {
             ),
           )
         : [];
-    section.innerHTML = `<div class="menu-header relative flex flex-col justify-center items-center w-full max-w-full h-[60px] rounded-lg bg-cover bg-center before:content-[''] before:absolute before:inset-0 before:bg-text-primary/26 before:rounded-[inherit] @min-[600px]:h-20 @min-[600px]:rounded-xl" style="background-image:url(${header})"><h2 class="menu-header__title relative z-[1] font-ultra font-normal text-[32px] leading-[41px] flex items-center text-center text-text-primary-dark m-0 @min-[600px]:text-[50px] @min-[600px]:leading-[64px]">${t(labelKey)}</h2></div>${availableSizes.length ? `<div class="size-selector flex flex-row gap-2.5">${availableSizes.map(([label, slices, tone]) => `<button class="size-selector__option flex flex-row justify-center items-center px-2.5 w-[110px] h-[25px] border-none rounded-md font-alfa text-[11px] text-text-primary-dark cursor-pointer ${{ small: "bg-[color-mix(in_srgb,var(--color-size-small)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-small)_60%,black)]", medium: "bg-[color-mix(in_srgb,var(--color-size-medium)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-medium)_60%,black)]", large: "bg-[color-mix(in_srgb,var(--color-size-large)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-large)_60%,black)]" }[tone]}${activeSize === label ? " size-selector__option--active " + { small: "bg-size-small dark:bg-size-small", medium: "bg-size-medium dark:bg-size-medium", large: "bg-size-large dark:bg-size-large" }[tone] : ""}" data-size="${label}">${t("restaurant_menu_size_slices", sizeLabel(label), slices.replace("F", ""))}</button>`).join("")}</div>` : ""}<div class="menu-items grid grid-cols-3 gap-2.5 w-full @min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] @min-[600px]:gap-5"></div>`;
+    section.dataset.sectionId = sectionData.id;
+    section.innerHTML = `<div class="menu-header relative flex flex-col justify-center items-center w-full max-w-full h-[60px] overflow-hidden rounded-lg bg-cover bg-center @min-[600px]:h-20 @min-[600px]:rounded-xl" style="${window.restaurantSections.headerStyle(sectionData)}"><h2 class="menu-header__title relative z-[1] font-ultra font-normal text-[32px] leading-[41px] flex items-center text-center text-text-primary-dark m-0 @min-[600px]:text-[50px] @min-[600px]:leading-[64px]"></h2></div>${availableSizes.length ? `<div class="size-selector flex flex-row gap-2.5">${availableSizes.map(([label, slices, tone]) => `<button class="size-selector__option flex flex-row justify-center items-center px-2.5 w-[110px] h-[25px] border-none rounded-md font-alfa text-[11px] text-text-primary-dark cursor-pointer ${{ small: "bg-[color-mix(in_srgb,var(--color-size-small)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-small)_60%,black)]", medium: "bg-[color-mix(in_srgb,var(--color-size-medium)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-medium)_60%,black)]", large: "bg-[color-mix(in_srgb,var(--color-size-large)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-large)_60%,black)]" }[tone]}${activeSize === label ? " size-selector__option--active " + { small: "bg-size-small dark:bg-size-small", medium: "bg-size-medium dark:bg-size-medium", large: "bg-size-large dark:bg-size-large" }[tone] : ""}" data-size="${label}">${t("restaurant_menu_size_slices", sizeLabel(label), slices.replace("F", ""))}</button>`).join("")}</div>` : ""}<div class="menu-items grid grid-cols-3 gap-2.5 w-full @min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] @min-[600px]:gap-5"></div>`;
     for (const button of section.querySelectorAll(".size-selector__option")) {
       button.addEventListener("click", () => {
         activeSize = button.dataset.size;
@@ -186,6 +192,8 @@ function renderMenu(query = "") {
         lucide.createIcons();
       });
     }
+    section.querySelector(".menu-header__title").textContent =
+      window.restaurantSections.label(sectionData, t);
     const list = section.querySelector(".menu-items");
     const price = (data) =>
       parseFloat(
@@ -197,7 +205,9 @@ function renderMenu(query = "") {
         ).replace(",", "."),
       );
     const items = menuItems
-      .filter((entry) => asArray(entry.section).includes(name))
+      .filter((entry) =>
+        window.restaurantSections.itemInSection(entry, sectionData),
+      )
       .sort((a, b) =>
         activeSort === "lowest"
           ? price(a) - price(b)
@@ -215,15 +225,18 @@ function renderMenu(query = "") {
 }
 
 Promise.all([
-  fetch("menu.json").then((response) => response.json()),
+  window.restaurantSections.loadMenu(),
   window.restaurantI18n.ready,
-]).then(([items]) => {
+]).then(([{ sections: menuSections, items }]) => {
+  sections = menuSections;
   const overrides = JSON.parse(localStorage.getItem("menuOverrides") || "{}");
   const created = JSON.parse(localStorage.getItem("menuNewItems") || "[]");
   menuItems = [...items, ...created]
     .map((item) => {
       const merged = { ...item, ...(overrides[item.id] || {}) };
-      merged.section = asArray(merged.section);
+      merged.section = asArray(merged.section).map((value) =>
+        window.restaurantSections.idOf(sections, value),
+      );
       merged.status = asArray(merged.status);
       return merged;
     })

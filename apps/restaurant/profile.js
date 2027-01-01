@@ -36,6 +36,8 @@ const listEl = document.querySelector("#profile-list");
 const editEl = document.querySelector("#profile-edit");
 const contentEl = document.querySelector(".profile-content");
 let summaryCounts = null;
+let allMenuItems = [];
+let menuSections = [];
 let currentEdit = null;
 let listScroll = 0;
 
@@ -195,6 +197,61 @@ function preferenceRow(label, options, current, attr) {
   </div>`;
 }
 
+// --- Sessões do cardápio -------------------------------------------------
+// Modelo único em sections.js: a lista daqui é a mesma que o cardápio
+// desenha e que o editor de item oferece. Ordem do array é a ordem no
+// cardápio; renomear guarda o nome antigo em aliases pros itens do
+// menu.json/overrides antigos continuarem alocados.
+function sectionItemCount(section) {
+  return allMenuItems.filter((item) =>
+    window.restaurantSections.itemInSection(item, section),
+  ).length;
+}
+
+function menuSectionsCell() {
+  const sections = menuSections;
+  const rows = sections
+    .map((sectionData, index) => {
+      const count = summaryCounts
+        ? t(
+            "restaurant_profile_menu_sections_count",
+            sectionItemCount(sectionData),
+          )
+        : "";
+      const moveButton = (direction, disabled, label) =>
+        `<button type="button" data-section-move="${direction}" data-section-id="${esc(sectionData.id)}" aria-label="${esc(label)}" ${disabled ? "disabled" : ""} class="flex h-8 w-8 flex-none cursor-pointer items-center justify-center rounded-lg border-0 bg-gray-2 font-mulish font-bold text-text-primary disabled:cursor-not-allowed disabled:opacity-35 dark:bg-black-4 dark:text-text-primary-dark">${direction < 0 ? "↑" : "↓"}</button>`;
+      return `<div class="flex flex-1 items-center gap-2 px-3 py-2">
+        <button type="button" data-section-open="${esc(sectionData.id)}" class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent px-2 py-2 text-left">
+          <span class="h-10 w-14 flex-none overflow-hidden rounded-lg bg-cover bg-center" style="${window.restaurantSections.headerStyle(sectionData)}"></span>
+          <span class="flex min-w-0 flex-col gap-0.5">
+            <span class="truncate font-mulish font-semibold text-text-primary dark:text-text-primary-dark">${esc(window.restaurantSections.label(sectionData, t))}</span>
+            <span class="truncate font-mulish text-sm text-inactive dark:text-gray-4">${esc(count)}</span>
+          </span>${chevron}
+        </button>
+        ${moveButton(-1, index === 0, t("restaurant_profile_menu_sections_move_up", window.restaurantSections.label(sectionData, t)))}
+        ${moveButton(1, index === sections.length - 1, t("restaurant_profile_menu_sections_move_down", window.restaurantSections.label(sectionData, t)))}
+      </div>`;
+    })
+    .join("");
+  return section(
+    t("restaurant_profile_menu_section"),
+    rows +
+      `<button type="button" id="add-section" class="w-full flex-none cursor-pointer border-0 bg-transparent px-5 py-4 text-left font-mulish font-bold text-accent hover:bg-gray-2 dark:hover:bg-black-4 motion-safe:transition-colors motion-safe:duration-150">+ ${t("restaurant_profile_menu_sections_add")}</button>`,
+    "@min-[820px]:col-span-6 @min-[820px]:row-span-2",
+  );
+}
+
+function moveSection(id, direction) {
+  const sections = [...menuSections];
+  const index = sections.findIndex((entry) => entry.id === id);
+  const target = index + direction;
+  if (index < 0 || target < 0 || target >= sections.length) return;
+  [sections[index], sections[target]] = [sections[target], sections[index]];
+  menuSections = sections;
+  window.restaurantSections.save(sections);
+  renderList();
+}
+
 function renderList() {
   if (!window.restaurantI18n.loaded) return;
   const icon = settings.storeIcon || "brand/favicon.svg";
@@ -297,6 +354,7 @@ function renderList() {
         ),
         "@min-[820px]:col-span-6",
       )}
+      ${menuSectionsCell()}
       ${section(
         t("settings_preferences_title"),
         preferenceRow(
@@ -361,6 +419,26 @@ function renderList() {
       toast(t("restaurant_profile_setting_saved"));
     }),
   );
+  listEl
+    .querySelectorAll("[data-section-open]")
+    .forEach((button) =>
+      button.addEventListener("click", () =>
+        openSectionEdit(button.dataset.sectionOpen),
+      ),
+    );
+  listEl
+    .querySelectorAll("[data-section-move]")
+    .forEach((button) =>
+      button.addEventListener("click", () =>
+        moveSection(
+          button.dataset.sectionId,
+          Number(button.dataset.sectionMove),
+        ),
+      ),
+    );
+  listEl
+    .querySelector("#add-section")
+    ?.addEventListener("click", () => openSectionEdit(null));
   listEl
     .querySelector("#logout")
     .addEventListener("click", () =>
@@ -773,6 +851,333 @@ async function saveEdit() {
   closeEdit();
 }
 
+// Tela de edição de uma sessão: nome, cor (roda de cor + hex), imagem,
+// escurecimento (véu só na imagem, título acima) e ordem. Excluir só
+// sem itens alocados: com itens, bloqueia e manda mover antes.
+function openSectionEdit(id) {
+  const sections = menuSections;
+  const index = sections.findIndex((entry) => entry.id === id);
+  const existing = index >= 0 ? sections[index] : null;
+  const draft = existing
+    ? { ...existing, aliases: [...existing.aliases] }
+    : {
+        id: "",
+        title: "",
+        labelKey: "",
+        color: "#fca336",
+        image: "",
+        darkness: 26,
+        aliases: [],
+      };
+  currentEdit = {
+    id: "sessao",
+    draft,
+    sectionId: existing?.id || null,
+    position: existing ? index : sections.length,
+    total: existing ? sections.length : sections.length + 1,
+  };
+  listScroll = contentEl.scrollTop;
+  const title = t(
+    existing
+      ? "restaurant_profile_menu_sections_edit_title"
+      : "restaurant_profile_menu_sections_new_title",
+  );
+  editEl.innerHTML = `
+    <div class="flex flex-col gap-5 motion-safe:animate-[rise_220ms_ease_both]">
+      <div class="flex items-center gap-3">
+        <button type="button" id="edit-back" aria-label="${t("restaurant_profile_back_label")}" class="flex h-10 w-10 flex-none cursor-pointer items-center justify-center rounded-lg border-2 border-solid border-gray-3 bg-transparent text-text-primary dark:border-black-5 dark:text-text-primary-dark">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+        </button>
+        <h1 class="m-0 font-josefin text-[24px] font-bold text-text-primary dark:text-text-primary-dark">${title}</h1>
+      </div>
+      <p class="${hintClass}">${t("restaurant_profile_menu_sections_hint")}</p>
+      <div class="flex flex-col gap-5 rounded-xl border-2 border-solid border-gray-3 bg-background-secondary p-5 dark:border-black-5 dark:bg-background-secondary-dark">
+        <div id="section-preview" class="relative flex h-20 items-center justify-center overflow-hidden rounded-xl bg-cover bg-center">
+          <span id="section-preview-title" class="relative z-[1] px-3 text-center font-ultra text-[32px] leading-[41px] text-text-primary-dark"></span>
+        </div>
+        ${field(
+          t("restaurant_profile_menu_sections_name_label"),
+          `<input id="section-name" type="text" value="${esc(draft.title)}" placeholder="${t("restaurant_profile_menu_sections_name_placeholder")}" class="${inputClass}" />`,
+        )}
+        ${field(
+          t("restaurant_profile_menu_sections_color_label"),
+          `<div class="flex items-center gap-3">
+            <input id="section-color" type="color" value="${esc(draft.color)}" aria-label="${t("restaurant_profile_menu_sections_color_label")}" class="h-11 w-16 flex-none cursor-pointer rounded-lg border-2 border-solid border-gray-3 bg-transparent p-1 dark:border-black-5" />
+            <input id="section-color-hex" type="text" value="${esc(draft.color)}" spellcheck="false" class="${inputClass} uppercase" />
+          </div>`,
+        )}
+        ${field(
+          t("restaurant_profile_menu_sections_image_label"),
+          `<div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="section-image-button" class="cursor-pointer rounded-lg border-2 border-solid border-gray-3 bg-transparent px-3 py-2 font-mulish font-bold text-text-primary dark:border-black-5 dark:text-text-primary-dark">${t("restaurant_profile_change_image_button")}</button>
+            <button type="button" id="section-image-remove" class="cursor-pointer rounded-lg border-0 bg-transparent px-3 py-2 font-mulish font-bold text-danger" ${draft.image ? "" : "hidden"}>${t("restaurant_profile_menu_sections_image_remove")}</button>
+            <input id="section-image-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,image/avif,.png,.jpg,.jpeg,.gif,.webp,.svg,.avif" hidden />
+          </div>`,
+          t("restaurant_profile_menu_sections_image_hint"),
+        )}
+        ${field(
+          t("restaurant_profile_menu_sections_darkness_label"),
+          `<div class="flex items-center gap-3">
+            <input id="section-darkness" type="range" min="0" max="90" step="1" value="${draft.darkness}" class="min-w-0 flex-1" style="accent-color:var(--color-accent-soft)" />
+            <span id="section-darkness-value" class="w-12 flex-none text-right font-mulish font-bold text-text-primary dark:text-text-primary-dark">${draft.darkness}%</span>
+          </div>`,
+          t("restaurant_profile_menu_sections_darkness_hint"),
+        )}
+        <div class="flex items-center justify-between gap-4">
+          <span class="${labelClass}">${t("restaurant_profile_menu_sections_order_label")}</span>
+          <span class="flex items-center gap-2">
+            <button type="button" id="section-order-up" aria-label="${t("restaurant_profile_menu_sections_move_up", draft.title)}" class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border-0 bg-gray-2 font-mulish font-bold text-text-primary disabled:cursor-not-allowed disabled:opacity-35 dark:bg-black-4 dark:text-text-primary-dark">↑</button>
+            <span id="section-order-value" class="min-w-28 text-center font-mulish text-sm text-inactive dark:text-gray-4"></span>
+            <button type="button" id="section-order-down" aria-label="${t("restaurant_profile_menu_sections_move_down", draft.title)}" class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border-0 bg-gray-2 font-mulish font-bold text-text-primary disabled:cursor-not-allowed disabled:opacity-35 dark:bg-black-4 dark:text-text-primary-dark">↓</button>
+          </span>
+        </div>
+        <p class="${hintClass}" id="section-feedback" aria-live="polite"></p>
+        ${
+          existing
+            ? `<div class="flex flex-col gap-3">
+                <button type="button" id="section-delete" class="cursor-pointer self-start rounded-lg border-0 bg-transparent px-3 py-2 font-mulish font-bold text-danger">${t("restaurant_profile_menu_sections_delete")}</button>
+                <div id="section-delete-confirm" class="hidden flex-col gap-3 rounded-lg border-2 border-solid border-danger p-4">
+                  <span class="${labelClass}">${t("restaurant_profile_menu_sections_delete_confirm")}</span>
+                  <div class="flex gap-3">
+                    <button type="button" id="section-delete-cancel" class="flex-1 cursor-pointer rounded-lg border-2 border-solid border-gray-3 bg-transparent px-4 py-2 font-mulish font-bold text-text-primary dark:border-black-5 dark:text-text-primary-dark">${t("common_cancel")}</button>
+                    <button type="button" id="section-delete-yes" class="flex-1 cursor-pointer rounded-lg border-0 bg-danger px-4 py-2 font-mulish font-bold text-text-primary-dark">${t("restaurant_profile_menu_sections_delete_confirm_button")}</button>
+                  </div>
+                </div>
+              </div>`
+            : ""
+        }
+      </div>
+      <div class="flex gap-3">
+        <button type="button" id="edit-cancel" class="flex-1 cursor-pointer rounded-lg border-2 border-solid border-gray-3 bg-transparent px-4 py-2.5 font-mulish font-bold text-text-primary dark:border-black-5 dark:text-text-primary-dark">${t("common_cancel")}</button>
+        <button type="button" id="edit-save" class="flex-1 cursor-pointer rounded-lg border-0 bg-accent-soft px-4 py-2.5 font-mulish font-bold text-text-primary-dark">${t("restaurant_save_button")}</button>
+      </div>
+    </div>`;
+  listEl.classList.add("hidden");
+  editEl.classList.remove("hidden");
+  editEl.classList.add("flex");
+  editEl.hidden = false;
+  contentEl.scrollTop = 0;
+  bindSectionEdit();
+  paintSectionPreview();
+  editEl.querySelector("#section-name")?.focus();
+}
+
+function paintSectionPreview() {
+  const { draft, position, total } = currentEdit;
+  const preview = editEl.querySelector("#section-preview");
+  if (!preview) return;
+  preview.setAttribute("style", window.restaurantSections.headerStyle(draft));
+  editEl.querySelector("#section-preview-title").textContent =
+    draft.title || t("restaurant_profile_menu_sections_name_placeholder");
+  editEl.querySelector("#section-darkness-value").textContent =
+    `${draft.darkness}%`;
+  editEl.querySelector("#section-order-value").textContent = t(
+    "restaurant_profile_menu_sections_order_value",
+    position + 1,
+    total,
+  );
+  editEl.querySelector("#section-order-up").disabled = position <= 0;
+  editEl.querySelector("#section-order-down").disabled = position >= total - 1;
+}
+
+function bindSectionEdit() {
+  const { draft } = currentEdit;
+  const feedback = editEl.querySelector("#section-feedback");
+  editEl.querySelector("#edit-back").addEventListener("click", closeEdit);
+  editEl.querySelector("#edit-cancel").addEventListener("click", closeEdit);
+  editEl.querySelector("#edit-save").addEventListener("click", saveSection);
+  editEl.querySelector("#section-name").addEventListener("input", (event) => {
+    draft.title = event.target.value;
+    paintSectionPreview();
+  });
+  const colorInput = editEl.querySelector("#section-color");
+  const hexInput = editEl.querySelector("#section-color-hex");
+  colorInput.addEventListener("input", () => {
+    draft.color = colorInput.value;
+    hexInput.value = colorInput.value;
+    feedback.textContent = "";
+    paintSectionPreview();
+  });
+  hexInput.addEventListener("input", () => {
+    const normalized = window.restaurantSections.normalizeColor(
+      hexInput.value.startsWith("#") ? hexInput.value : `#${hexInput.value}`,
+    );
+    if (normalized) {
+      draft.color = normalized;
+      colorInput.value = normalized;
+      feedback.textContent = "";
+      paintSectionPreview();
+    }
+  });
+  const imageInput = editEl.querySelector("#section-image-input");
+  editEl
+    .querySelector("#section-image-button")
+    .addEventListener("click", () => imageInput.click());
+  imageInput.addEventListener("change", () => {
+    const file = imageInput.files[0];
+    const supported =
+      file &&
+      (/\.(png|jpe?g|gif|webp|svg|avif)$/i.test(file.name) ||
+        file.type.startsWith("image/"));
+    if (!supported) return;
+    // Cabeçalho é faixa larga: redimensiona/comprime antes de guardar,
+    // senão a foto crua estoura a quota do localStorage do preview.
+    const store = (dataUrl) => {
+      if (currentEdit?.draft !== draft) return;
+      draft.image = dataUrl;
+      const remove = editEl.querySelector("#section-image-remove");
+      if (remove) remove.hidden = false;
+      paintSectionPreview();
+    };
+    if (/svg|gif/i.test(file.type) || file.size < 300_000) {
+      const reader = new FileReader();
+      reader.onload = () => store(reader.result);
+      reader.readAsDataURL(file);
+    } else {
+      createImageBitmap(file)
+        .then((bitmap) => {
+          const scale = Math.min(1, 1280 / bitmap.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(bitmap.width * scale);
+          canvas.height = Math.round(bitmap.height * scale);
+          canvas
+            .getContext("2d")
+            .drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          store(canvas.toDataURL("image/jpeg", 0.82));
+        })
+        .catch(() => {
+          const reader = new FileReader();
+          reader.onload = () => store(reader.result);
+          reader.readAsDataURL(file);
+        });
+    }
+    imageInput.value = "";
+  });
+  editEl
+    .querySelector("#section-image-remove")
+    .addEventListener("click", (event) => {
+      draft.image = "";
+      event.currentTarget.hidden = true;
+      paintSectionPreview();
+    });
+  editEl
+    .querySelector("#section-darkness")
+    .addEventListener("input", (event) => {
+      draft.darkness = Number(event.target.value);
+      paintSectionPreview();
+    });
+  editEl.querySelector("#section-order-up").addEventListener("click", () => {
+    currentEdit.position = Math.max(0, currentEdit.position - 1);
+    paintSectionPreview();
+  });
+  editEl.querySelector("#section-order-down").addEventListener("click", () => {
+    currentEdit.position = Math.min(
+      currentEdit.total - 1,
+      currentEdit.position + 1,
+    );
+    paintSectionPreview();
+  });
+  const deleteButton = editEl.querySelector("#section-delete");
+  if (deleteButton) {
+    const confirmBox = editEl.querySelector("#section-delete-confirm");
+    deleteButton.addEventListener("click", () => {
+      const current = menuSections.find(
+        (entry) => entry.id === currentEdit.sectionId,
+      );
+      const count = current ? sectionItemCount(current) : 0;
+      if (count > 0) {
+        feedback.textContent = t(
+          "restaurant_profile_menu_sections_delete_blocked",
+          count,
+        );
+        toast(feedback.textContent);
+        return;
+      }
+      confirmBox.classList.remove("hidden");
+      confirmBox.classList.add("flex");
+    });
+    editEl
+      .querySelector("#section-delete-cancel")
+      .addEventListener("click", () => {
+        confirmBox.classList.add("hidden");
+        confirmBox.classList.remove("flex");
+      });
+    editEl
+      .querySelector("#section-delete-yes")
+      .addEventListener("click", () => {
+        menuSections = menuSections.filter(
+          (entry) => entry.id !== currentEdit.sectionId,
+        );
+        window.restaurantSections.save(menuSections);
+        toast(t("restaurant_profile_menu_sections_deleted"));
+        closeEdit();
+      });
+  }
+}
+
+function saveSection() {
+  const { draft, sectionId, position } = currentEdit;
+  const feedback = editEl.querySelector("#section-feedback");
+  const fail = (text) => {
+    feedback.textContent = text;
+    toast(text);
+  };
+  const title = draft.title.trim();
+  if (!title) return fail(t("restaurant_profile_menu_sections_name_required"));
+  const hex = editEl.querySelector("#section-color-hex").value.trim();
+  const color = window.restaurantSections.normalizeColor(
+    hex.startsWith("#") ? hex : `#${hex}`,
+  );
+  if (!color)
+    return fail(t("restaurant_profile_menu_sections_color_hex_invalid"));
+  const sections = [...menuSections];
+  const taken = sections.some(
+    (entry) =>
+      entry.id !== sectionId &&
+      entry.title.toLowerCase() === title.toLowerCase(),
+  );
+  if (taken) return fail(t("restaurant_profile_menu_sections_name_taken"));
+
+  const index = sections.findIndex((entry) => entry.id === sectionId);
+  let entry;
+  if (index >= 0) {
+    entry = { ...sections[index], ...draft, title, color };
+    // Renomear não órfã item: nome antigo vira alias de casamento.
+    if (sections[index].title !== title) {
+      // Título novo é dado do restaurante: sai a tradução do padrão e
+      // o título antigo vira alias pros itens já alocados.
+      entry.labelKey = "";
+      if (!entry.aliases.includes(sections[index].title))
+        entry.aliases = [...entry.aliases, sections[index].title];
+    }
+    sections.splice(index, 1);
+  } else {
+    const slug =
+      title
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "sessao";
+    let id = slug;
+    let suffix = 2;
+    while (sections.some((item) => item.id === id)) {
+      id = `${slug}-${suffix}`;
+      suffix += 1;
+    }
+    entry = { ...draft, id, title, color };
+  }
+  sections.splice(Math.min(position, sections.length), 0, entry);
+  try {
+    window.restaurantSections.save(sections);
+    menuSections = sections;
+  } catch {
+    return fail(t("common_save_failed"));
+  }
+  toast(t("restaurant_profile_menu_sections_saved"));
+  closeEdit();
+}
+
 function bindEdit() {
   const { draft } = currentEdit;
   editEl.querySelector("#edit-back").addEventListener("click", closeEdit);
@@ -861,17 +1266,17 @@ addEventListener("restaurant-locale", () => {
   if (!currentEdit) renderList();
 });
 window.restaurantI18n.ready.then(renderList);
-fetch("menu.json")
-  .then((response) => response.json())
-  .then((items) => {
-    const created = JSON.parse(localStorage.getItem("menuNewItems") || "[]");
-    const overrides = JSON.parse(localStorage.getItem("menuOverrides") || "{}");
-    const total = [...items, ...created].filter(
-      (item) => !overrides[item.id]?.deleted,
-    ).length;
-    const orders = JSON.parse(localStorage.getItem("orders") || "[]").filter(
-      (order) => !order.cancelled,
-    ).length;
-    summaryCounts = { total, orders };
-    if (!currentEdit) renderList();
-  });
+window.restaurantSections.loadMenu().then(({ sections, items }) => {
+  menuSections = sections;
+  const created = JSON.parse(localStorage.getItem("menuNewItems") || "[]");
+  const overrides = JSON.parse(localStorage.getItem("menuOverrides") || "{}");
+  allMenuItems = [...items, ...created]
+    .map((item) => ({ ...item, ...(overrides[item.id] || {}) }))
+    .filter((item) => !item.deleted);
+  const total = allMenuItems.length;
+  const orders = JSON.parse(localStorage.getItem("orders") || "[]").filter(
+    (order) => !order.cancelled,
+  ).length;
+  summaryCounts = { total, orders };
+  if (!currentEdit) renderList();
+});

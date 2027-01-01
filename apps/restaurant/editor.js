@@ -21,10 +21,6 @@ const activeClass = {
   Grande: "bg-size-large",
   Média: "bg-size-medium",
   Broto: "bg-size-small",
-  Destaques: "bg-accent-soft",
-  Pizzas: "bg-pizzas",
-  Lanches: "bg-burgers",
-  Porções: "bg-portions",
 };
 // Seletores em grade são todos multi-seleção com array (JSON manda).
 const state = {
@@ -53,6 +49,27 @@ document
   .querySelector(".editor__form")
   ?.addEventListener("submit", (event) => event.preventDefault());
 
+// Sessões do editor são as mesmas do cardápio (sections.js): o que o
+// restaurante criou/renomeou/reordenou no Perfil aparece aqui, na
+// mesma ordem e com a mesma cor. Valor guardado é o id da sessão.
+let menuSections = [];
+function buildSectionOptions() {
+  const grid = grids[groupNames.indexOf("section")];
+  if (!grid) return;
+  grid.innerHTML = menuSections
+    .map(
+      (section) =>
+        `<button type="button" class="selector-option flex flex-row justify-center items-center px-4 gap-1 w-full h-[30px] border-0 rounded-md font-mulish font-bold text-[15px] text-text-primary-dark cursor-pointer box-border bg-black-4" data-value="${section.id}"><span></span></button>`,
+    )
+    .join("");
+  grid.querySelectorAll(".selector-option").forEach((button, index) => {
+    button.querySelector("span").textContent = window.restaurantSections.label(
+      menuSections[index],
+      t,
+    );
+  });
+}
+
 function paintSelectors() {
   for (const grid of grids) {
     const group = grid.dataset.group;
@@ -64,7 +81,13 @@ function paintSelectors() {
       for (const cls of Object.values(activeClass))
         button.classList.remove(cls);
       button.classList.remove("bg-black-4");
-      button.classList.add(active ? activeClass[value] : "bg-black-4");
+      if (group === "section") {
+        const section = menuSections.find((entry) => entry.id === value);
+        button.style.backgroundColor = active ? section?.color || "" : "";
+        if (!active) button.classList.add("bg-black-4");
+      } else {
+        button.classList.add(active ? activeClass[value] : "bg-black-4");
+      }
     }
   }
 }
@@ -400,7 +423,12 @@ document.querySelector(".editor__save")?.addEventListener("click", () => {
 });
 
 async function loadItem() {
-  await window.restaurantI18n.ready;
+  const [menu] = await Promise.all([
+    window.restaurantSections.loadMenu(),
+    window.restaurantI18n.ready,
+  ]);
+  menuSections = menu.sections;
+  buildSectionOptions();
   if (isNewItem) {
     paintSelectors();
     priceFields();
@@ -409,7 +437,7 @@ async function loadItem() {
       .forEach((group) => paintExtraGroup(group));
     return;
   }
-  const items = await (await fetch("menu.json")).json();
+  const items = menu.items;
   const created = JSON.parse(localStorage.getItem("menuNewItems") || "[]");
   const base =
     [...items, ...created].find((entry) => String(entry.id) === itemId) ||
@@ -421,7 +449,9 @@ async function loadItem() {
   document.querySelector(".editor__field textarea").value =
     baseItem.description || "";
   state.status = asArray(baseItem.status);
-  state.section = asArray(baseItem.section);
+  state.section = asArray(baseItem.section).map((value) =>
+    window.restaurantSections.idOf(menuSections, value),
+  );
   state.division = asArray(baseItem.division);
   state.sizes = [
     ...(baseItem.price !== undefined && baseItem.price !== "" ? ["Único"] : []),
@@ -458,6 +488,8 @@ async function loadItem() {
 }
 loadItem();
 addEventListener("restaurant-locale", () => {
+  buildSectionOptions();
+  paintSelectors();
   if (document.querySelector(".editor__variants")?.children.length)
     priceFields();
 });

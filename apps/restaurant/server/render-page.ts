@@ -223,12 +223,6 @@ function translateStatic(
 // navegador rerenderiza por cima com overrides/criados do storage e
 // com busca/filtro/ordenacao salvos; o markup usa as mesmas classes
 // do itemCard/renderMenu do menu.js.
-const MENU_SECTIONS: [string, string, string][] = [
-  ["Destaques", "public/menu-header.jpg", "restaurant_menu_section_highlights"],
-  ["Pizzas", "public/menu-header_2.jpg", "category_pizzas"],
-  ["Lanches", "public/menu-header_3.jpg", "restaurant_menu_section_sandwiches"],
-  ["Porções", "public/menu-header_4.jpg", "category_portions"],
-];
 const SIZE_KEYS: Record<string, string> = {
   Broto: "restaurant_size_small",
   Média: "restaurant_size_medium",
@@ -248,7 +242,12 @@ async function renderMenuSsr(
 ): Promise<string> {
   const stored = await useStorage("assets:data").getItem("menu.json");
   if (!stored) return html;
-  const items: any[] = typeof stored === "string" ? JSON.parse(stored) : stored;
+  // O menu.json é dono do cardápio inteiro: sessões (ordem, título,
+  // cor, imagem, véu) e itens referenciando a sessão pelo id. O SSR
+  // gera primeiro as sessões e cada uma já nasce com seus itens.
+  const menu = typeof stored === "string" ? JSON.parse(stored) : stored;
+  const items: any[] = Array.isArray(menu.items) ? menu.items : [];
+  const menuSections: any[] = Array.isArray(menu.sections) ? menu.sections : [];
   const asArray = (value: any) =>
     Array.isArray(value) ? value : value ? [value] : [];
   const money = (text: any) => {
@@ -293,8 +292,8 @@ async function renderMenuSsr(
     return `<a class="menu-item flex flex-col justify-start items-stretch gap-2 bg-background-secondary no-underline dark:bg-background-secondary-dark @min-[600px]:flex-row @min-[600px]:items-center @min-[600px]:w-full @min-[600px]:h-[130px] @min-[600px]:gap-2.5" href="editor.html?id=${esc(String(data.id))}"><div class="menu-item__image flex flex-col items-start p-1.5 gap-2.5 w-full aspect-square rounded-lg bg-cover bg-center shadow-[inset_0_0_0_999px_rgba(0,0,0,0.26)] box-border @min-[600px]:w-[90px] @min-[600px]:h-[130px] @min-[600px]:flex-none @min-[600px]:aspect-auto" style="background-image:url(${esc(data.image || "public/placeholder.png")})">${badges}</div><div class="menu-item__content flex flex-col items-start gap-1.5 w-full @min-[600px]:w-auto @min-[600px]:flex-1"><h3 class="menu-item__title font-josefin font-bold text-xs leading-[14px] tracking-[-0.02em] text-text-primary m-0 dark:text-text-primary-dark @min-[600px]:text-[17px] @min-[600px]:leading-[18px]">${esc(data.title)}</h3><p class="menu-item__description font-josefin font-normal text-[10px] leading-[10px] text-text-secondary m-0 dark:text-text-secondary-dark @min-[600px]:text-[15px] @min-[600px]:leading-[15px] @min-[600px]:font-semibold">${esc(data.description)}</p><div class="menu-item__prices flex flex-col items-start gap-1 w-full"><div class="menu-item__price flex flex-row items-center gap-1 h-[13px]"><span class="menu-item__price-value flex items-end gap-px font-mulish font-bold text-accent-soft"><span class="menu-item__currency text-[11px] leading-[13px]">R$</span><span class="menu-item__value text-[13px] leading-[13px]">${esc(money(shownPrice))}</span></span>${size}</div>${old}</div></div></a>`;
   };
 
-  const sizeSelector = (sectionName: string) => {
-    if (sectionName !== "Pizzas") return "";
+  const sizeSelector = (sectionId: string) => {
+    if (sectionId !== "pizzas") return "";
     const tones: Record<string, string> = {
       small:
         "bg-[color-mix(in_srgb,var(--color-size-small)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-small)_60%,black)]",
@@ -328,16 +327,31 @@ async function renderMenuSsr(
       .join("")}</div>`;
   };
 
-  const sectionsHtml = MENU_SECTIONS.map(([name, header, labelKey]) => {
-    const sectionItems = items
-      .filter(
-        (entry) =>
-          asArray(entry.section).includes(name) &&
-          !asArray(entry.status).includes("Desativado"),
-      )
-      .sort((a, b) => a.id - b.id);
-    return `<section class="menu-section flex flex-col items-stretch gap-4 w-full"><div class="menu-header relative flex flex-col justify-center items-center w-full max-w-full h-[60px] rounded-lg bg-cover bg-center before:content-[''] before:absolute before:inset-0 before:bg-text-primary/26 before:rounded-[inherit] @min-[600px]:h-20 @min-[600px]:rounded-xl" style="background-image:url(${header})"><h2 class="menu-header__title relative z-[1] font-ultra font-normal text-[32px] leading-[41px] flex items-center text-center text-text-primary-dark m-0 @min-[600px]:text-[50px] @min-[600px]:leading-[64px]">${esc(t(labelKey))}</h2></div>${sizeSelector(name)}<div class="menu-items grid grid-cols-3 gap-2.5 w-full @min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] @min-[600px]:gap-5">${sectionItems.map(card).join("")}</div></section>`;
-  }).join("");
+  const sectionsHtml = menuSections
+    .map((sectionData: any) => {
+      const sectionItems = items
+        .filter(
+          (entry) =>
+            asArray(entry.section).some(
+              (value: string) =>
+                value === sectionData.id || value === sectionData.title,
+            ) && !asArray(entry.status).includes("Desativado"),
+        )
+        .sort((a, b) => a.id - b.id);
+      const alpha = ((Number(sectionData.darkness) || 0) / 100).toFixed(2);
+      const color = /^#[0-9a-f]{6}$/i.test(sectionData.color || "")
+        ? sectionData.color
+        : "#fca336";
+      const image = sectionData.image
+        ? `,url('${esc(String(sectionData.image)).replaceAll("'", "%27")}')`
+        : "";
+      const style = `background-color:${color};background-image:linear-gradient(rgba(0,0,0,${alpha}),rgba(0,0,0,${alpha}))${image};box-shadow:inset 0 -4px 0 ${color}`;
+      const title = sectionData.labelKey
+        ? t(sectionData.labelKey)
+        : sectionData.title;
+      return `<section class="menu-section flex flex-col items-stretch gap-4 w-full" data-section-id="${esc(String(sectionData.id))}"><div class="menu-header relative flex flex-col justify-center items-center w-full max-w-full h-[60px] overflow-hidden rounded-lg bg-cover bg-center @min-[600px]:h-20 @min-[600px]:rounded-xl" style="${style}"><h2 class="menu-header__title relative z-[1] font-ultra font-normal text-[32px] leading-[41px] flex items-center text-center text-text-primary-dark m-0 @min-[600px]:text-[50px] @min-[600px]:leading-[64px]">${esc(title)}</h2></div>${sizeSelector(sectionData.id)}<div class="menu-items grid grid-cols-3 gap-2.5 w-full @min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] @min-[600px]:gap-5">${sectionItems.map(card).join("")}</div></section>`;
+    })
+    .join("");
 
   return html.replace(
     /(<div class="menu-content[^"]*">)<\/div>/,

@@ -23,6 +23,7 @@ const files = [
   "menu.js",
   "orders.js",
   "profile.js",
+  "sections.js",
   "menu.json",
   "robots.txt",
   "sitemap.xml",
