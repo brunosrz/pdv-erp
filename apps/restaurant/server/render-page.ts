@@ -88,13 +88,23 @@ export async function renderPage(event: any, page: string): Promise<string> {
     html = html.replaceAll("Sabores da Canastra", name);
   if (locale === "en")
     html = html.replace('content="pt_BR"', 'content="en_US"');
-  html = translateStatic(
-    html,
-    page,
-    locale,
-    name,
-    translator(await catalog(locale)),
-  );
+  const t = translator(await catalog(locale));
+  html = translateStatic(html, page, locale, name, t);
+
+  // Logo trocada pequena (data URL ate ~3 KB) viaja em cookie e ja
+  // vem no header/favicon do HTML; imagem grande continua so no
+  // navegador (cookie nao aguenta) ate existir upload no backend.
+  const storeIcon = cookies["restaurant-store-icon"] || "";
+  if (/^data:image\/(png|jpeg|gif|webp|svg\+xml|avif);/.test(storeIcon)) {
+    html = html
+      .replace('src="brand/favicon.svg"', `src="${esc(storeIcon)}"`)
+      .replace(
+        '<link rel="icon" type="image/svg+xml" href="brand/favicon.svg" />',
+        `<link rel="icon" href="${esc(storeIcon)}" />`,
+      );
+  }
+
+  if (page === "menu.html") html = await renderMenuSsr(html, locale, t);
 
   event.node.res.setHeader("content-type", "text/html; charset=utf-8");
   event.node.res.setHeader("cache-control", "private, no-cache");
@@ -204,4 +214,133 @@ function translateStatic(
     },
   );
   return html;
+}
+
+// --- Cardapio no servidor ---------------------------------------------
+// Espelha a visao padrao do menu.js (secoes, tamanho Media, sem busca/
+// filtro/ordenacao) a partir do menu.json do build, pra primeira
+// pintura ja vir com os itens e o crawler enxergar o cardapio. O
+// navegador rerenderiza por cima com overrides/criados do storage e
+// com busca/filtro/ordenacao salvos; o markup usa as mesmas classes
+// do itemCard/renderMenu do menu.js.
+const MENU_SECTIONS: [string, string, string][] = [
+  ["Destaques", "public/menu-header.jpg", "restaurant_menu_section_highlights"],
+  ["Pizzas", "public/menu-header_2.jpg", "category_pizzas"],
+  ["Lanches", "public/menu-header_3.jpg", "restaurant_menu_section_sandwiches"],
+  ["Porções", "public/menu-header_4.jpg", "category_portions"],
+];
+const SIZE_KEYS: Record<string, string> = {
+  Broto: "restaurant_size_small",
+  Média: "restaurant_size_medium",
+  Grande: "restaurant_size_large",
+  Único: "restaurant_size_single",
+};
+const STATUS_BADGES: Record<string, [string, string, string]> = {
+  Promoção: ["bg-promotion", "tag", "restaurant_status_promotion"],
+  Novidade: ["bg-news", "sparkles", "restaurant_status_news"],
+  Limitado: ["bg-limited", "timer", "restaurant_status_limited"],
+};
+
+async function renderMenuSsr(
+  html: string,
+  locale: string,
+  t: (key: string, ...params: string[]) => string,
+): Promise<string> {
+  const stored = await useStorage("assets:data").getItem("menu.json");
+  if (!stored) return html;
+  const items: any[] = typeof stored === "string" ? JSON.parse(stored) : stored;
+  const asArray = (value: any) =>
+    Array.isArray(value) ? value : value ? [value] : [];
+  const money = (text: any) => {
+    const clean = String(text ?? "").trim();
+    const value = Number(
+      clean.includes(",") ? clean.replace(/\./g, "").replace(",", ".") : clean,
+    );
+    return Number.isFinite(value) && clean
+      ? new Intl.NumberFormat(locale, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }).format(value)
+      : clean;
+  };
+  const sizeLabel = (size: string) => t(SIZE_KEYS[size] || size);
+  const activeSize = "Média";
+
+  const card = (data: any) => {
+    const variant =
+      data.variants?.find((entry: any) => entry.size === activeSize) ||
+      data.variants?.[0];
+    const shownPrice = variant?.price || data.price;
+    const shownOld = variant?.oldPrice || data.oldPrice;
+    const badges = asArray(data.status)
+      .filter((status: string) => STATUS_BADGES[status])
+      .map((status: string) => {
+        const [tone, icon, key] = STATUS_BADGES[status];
+        return `<span class="badge inline-flex flex-row justify-center items-center py-[3px] px-1.5 gap-1 h-4 min-h-4 max-h-4 rounded-md text-text-primary-dark cursor-pointer ${tone}"><i data-lucide="${icon}" class="badge__icon w-2.5 h-2.5 flex-none text-text-primary-dark"></i><span class="badge__label font-mulish font-bold text-[8px] leading-[18px] flex items-end">${esc(t(key))}</span></span>`;
+      })
+      .join("");
+    const size = variant
+      ? `<span class="menu-item__size flex items-center px-1 h-[13px] rounded-[2px] font-alfa text-[7px] leading-none text-text-primary-dark ${variant.size === "Grande" ? "bg-size-large" : variant.size === "Broto" ? "bg-size-small" : "bg-size-medium"}">${esc(sizeLabel(variant.size))}</span>`
+      : "";
+    let old = "";
+    if (shownOld) {
+      const price = (value: any) => parseFloat(String(value).replace(",", "."));
+      const percent = Math.round(
+        (1 - price(shownPrice) / price(shownOld)) * 100,
+      );
+      old = `<div class="menu-item__old-price flex flex-row items-center gap-1 h-2.5"><span class="menu-item__old-value relative font-mulish font-bold text-[10px] leading-[10px] text-inactive line-through">R$ ${esc(money(shownOld))}</span><span class="menu-item__percent flex items-center py-0.5 px-1 bg-accent-soft rounded-[2px] font-mulish font-bold text-[8px] leading-[10px] h-2.5 box-border text-text-primary-dark">-${percent}%</span></div>`;
+    }
+    return `<a class="menu-item flex flex-col justify-start items-stretch gap-2 bg-background-secondary no-underline dark:bg-background-secondary-dark @min-[600px]:flex-row @min-[600px]:items-center @min-[600px]:w-full @min-[600px]:h-[130px] @min-[600px]:gap-2.5" href="editor.html?id=${esc(String(data.id))}"><div class="menu-item__image flex flex-col items-start p-1.5 gap-2.5 w-full aspect-square rounded-lg bg-cover bg-center shadow-[inset_0_0_0_999px_rgba(0,0,0,0.26)] box-border @min-[600px]:w-[90px] @min-[600px]:h-[130px] @min-[600px]:flex-none @min-[600px]:aspect-auto" style="background-image:url(${esc(data.image || "public/placeholder.png")})">${badges}</div><div class="menu-item__content flex flex-col items-start gap-1.5 w-full @min-[600px]:w-auto @min-[600px]:flex-1"><h3 class="menu-item__title font-josefin font-bold text-xs leading-[14px] tracking-[-0.02em] text-text-primary m-0 dark:text-text-primary-dark @min-[600px]:text-[17px] @min-[600px]:leading-[18px]">${esc(data.title)}</h3><p class="menu-item__description font-josefin font-normal text-[10px] leading-[10px] text-text-secondary m-0 dark:text-text-secondary-dark @min-[600px]:text-[15px] @min-[600px]:leading-[15px] @min-[600px]:font-semibold">${esc(data.description)}</p><div class="menu-item__prices flex flex-col items-start gap-1 w-full"><div class="menu-item__price flex flex-row items-center gap-1 h-[13px]"><span class="menu-item__price-value flex items-end gap-px font-mulish font-bold text-accent-soft"><span class="menu-item__currency text-[11px] leading-[13px]">R$</span><span class="menu-item__value text-[13px] leading-[13px]">${esc(money(shownPrice))}</span></span>${size}</div>${old}</div></div></a>`;
+  };
+
+  const sizeSelector = (sectionName: string) => {
+    if (sectionName !== "Pizzas") return "";
+    const tones: Record<string, string> = {
+      small:
+        "bg-[color-mix(in_srgb,var(--color-size-small)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-small)_60%,black)]",
+      medium:
+        "bg-[color-mix(in_srgb,var(--color-size-medium)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-medium)_60%,black)]",
+      large:
+        "bg-[color-mix(in_srgb,var(--color-size-large)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-large)_60%,black)]",
+    };
+    const activeTones: Record<string, string> = {
+      small: "bg-size-small dark:bg-size-small",
+      medium: "bg-size-medium dark:bg-size-medium",
+      large: "bg-size-large dark:bg-size-large",
+    };
+    const options = (
+      [
+        ["Broto", "4", "small"],
+        ["Média", "8", "medium"],
+        ["Grande", "12", "large"],
+      ] as [string, string, string][]
+    ).filter(([label]) =>
+      items.some((entry) =>
+        entry.variants?.some((variant: any) => variant.size === label),
+      ),
+    );
+    if (!options.length) return "";
+    return `<div class="size-selector flex flex-row gap-2.5">${options
+      .map(
+        ([label, slices, tone]) =>
+          `<button class="size-selector__option flex flex-row justify-center items-center px-2.5 w-[110px] h-[25px] border-none rounded-md font-alfa text-[11px] text-text-primary-dark cursor-pointer ${tones[tone]}${activeSize === label ? ` size-selector__option--active ${activeTones[tone]}` : ""}" data-size="${esc(label)}">${esc(t("restaurant_menu_size_slices", sizeLabel(label), slices))}</button>`,
+      )
+      .join("")}</div>`;
+  };
+
+  const sectionsHtml = MENU_SECTIONS.map(([name, header, labelKey]) => {
+    const sectionItems = items
+      .filter(
+        (entry) =>
+          asArray(entry.section).includes(name) &&
+          !asArray(entry.status).includes("Desativado"),
+      )
+      .sort((a, b) => a.id - b.id);
+    return `<section class="menu-section flex flex-col items-stretch gap-4 w-full"><div class="menu-header relative flex flex-col justify-center items-center w-full max-w-full h-[60px] rounded-lg bg-cover bg-center before:content-[''] before:absolute before:inset-0 before:bg-text-primary/26 before:rounded-[inherit] @min-[600px]:h-20 @min-[600px]:rounded-xl" style="background-image:url(${header})"><h2 class="menu-header__title relative z-[1] font-ultra font-normal text-[32px] leading-[41px] flex items-center text-center text-text-primary-dark m-0 @min-[600px]:text-[50px] @min-[600px]:leading-[64px]">${esc(t(labelKey))}</h2></div>${sizeSelector(name)}<div class="menu-items grid grid-cols-3 gap-2.5 w-full @min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] @min-[600px]:gap-5">${sectionItems.map(card).join("")}</div></section>`;
+  }).join("");
+
+  return html.replace(
+    /(<div class="menu-content[^"]*">)<\/div>/,
+    `$1${sectionsHtml}</div>`,
+  );
 }

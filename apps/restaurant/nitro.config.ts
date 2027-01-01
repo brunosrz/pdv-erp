@@ -10,6 +10,7 @@ export default defineNitroConfig({
   serverAssets: [
     { baseName: "pages", dir: "dist", pattern: "**/*.html" },
     { baseName: "messages", dir: "dist/messages", pattern: "*.json" },
+    { baseName: "data", dir: "dist", pattern: "menu.json" },
   ],
   compressPublicAssets: { gzip: true, brotli: true },
   routeRules: {

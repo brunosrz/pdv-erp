@@ -74,6 +74,12 @@ function persist(message = t("restaurant_profile_setting_saved")) {
   mirrorCookie("restaurant-locale", settings.locale);
   if (settings.storeName)
     mirrorCookie("restaurant-store-name", settings.storeName);
+  // Logo pequena viaja em cookie pro SSR ja entregar no header;
+  // imagem grande fica so no storage (cookie estouraria).
+  if (settings.storeIcon && settings.storeIcon.length <= 3000)
+    mirrorCookie("restaurant-store-icon", settings.storeIcon);
+  else
+    document.cookie = "restaurant-store-icon=; Path=/; Max-Age=0; SameSite=Lax";
   dispatchEvent(new Event("restaurant-settings"));
   renderList();
   if (message) toast(message);
