@@ -22,12 +22,12 @@ function applyDevice(key) {
 
 if (matchMedia("(min-width: 768px)").matches) {
   const select = document.createElement("div");
-  select.className = "device-select group fixed bottom-[76px] left-4 z-[80] flex flex-col w-fit transition-[width] duration-[250ms] ease-in-out [&.open]:w-[180px]";
+  select.className = "device-select group fixed bottom-[76px] left-4 z-[80] flex flex-col motion-safe:transition-[width] motion-safe:duration-[280ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]";
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "flex items-center justify-between gap-3 w-full h-9 px-3 border-0 rounded-md bg-[#181818] text-[#fffdfa] font-josefin text-base font-medium cursor-pointer dark:bg-[#fffdfa] dark:text-[#181818]";
+  button.className = "flex items-center justify-between gap-3 w-full h-9 px-3 border-0 rounded-md bg-black-1 text-paper font-josefin text-base font-medium cursor-pointer dark:bg-paper dark:text-black-1";
   const menu = document.createElement("div");
-  menu.className = "device-menu hidden flex-col -order-1 min-w-[180px] mb-1 overflow-hidden rounded-md bg-[#fffdfa] text-[#181818] group-[.open]:flex [&_button]:py-2 [&_button]:px-3 [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-inherit [&_button]:font-josefin [&_button]:text-base [&_button]:text-left [&_button]:cursor-pointer [&_button:hover]:bg-accent-soft [&_button:hover]:text-white";
+  menu.className = "device-menu flex flex-col -order-1 w-[180px] mb-1 overflow-hidden rounded-md bg-paper text-black-1 opacity-0 translate-y-1 pointer-events-none max-h-0 group-[.open]:max-h-[320px] motion-safe:transition-[opacity,transform,max-height] motion-safe:duration-[220ms] motion-safe:ease-out group-[.open]:opacity-100 group-[.open]:translate-y-0 group-[.open]:pointer-events-auto [&_button]:py-2 [&_button]:px-3 [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-text-primary dark:text-text-primary-dark [&_button]:font-josefin [&_button]:text-base [&_button]:text-left [&_button]:cursor-pointer [&_button:hover]:bg-accent-soft [&_button:hover]:text-text-primary-dark";
   let current = localStorage.getItem("device") || "galaxy";
   const label = () => devices[current]?.name || "Desktop";
   button.innerHTML = `<span>${label()}</span><span aria-hidden="true">▾</span>`;
@@ -40,15 +40,38 @@ if (matchMedia("(min-width: 768px)").matches) {
       current = key;
       button.innerHTML = `<span>${label()}</span><span aria-hidden="true">▾</span>`;
       select.classList.remove("open");
+      syncWidth();
       applyDevice(key);
     });
     menu.append(option);
   }
-  button.addEventListener("click", () => select.classList.toggle("open"));
+  const syncWidth = () => {
+    select.style.width = select.classList.contains("open")
+      ? "180px"
+      : `${button.scrollWidth}px`;
+  };
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    select.classList.toggle("open");
+    syncWidth();
+  });
+  document.addEventListener("click", (event) => {
+    if (!select.contains(event.target)) {
+      select.classList.remove("open");
+      syncWidth();
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      select.classList.remove("open");
+      syncWidth();
+    }
+  });
   select.append(menu, button);
   document.body.append(select);
   if (devices[current] && devices[current].width >= innerWidth)
     current = "none";
   button.innerHTML = `<span>${label()}</span><span aria-hidden="true">▾</span>`;
   applyDevice(current);
+  syncWidth();
 }

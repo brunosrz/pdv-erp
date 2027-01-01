@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Restaurante — Perfil</title>
+    <meta
+      name="description"
+      content="Cardápio do restaurante: destaques, pizzas, lanches e porções."
+    />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="manifest" href="site.webmanifest" />
+    <script src="vendor/tailwind-browser.js"></script>
+    <link rel="stylesheet" href="css/fonts.css" />
+    <!-- Tema gerado de css/theme.css; o Tailwind de navegador só processa style inline. -->
+    <style type="text/tailwindcss">
+/* Tema Tailwind: paleta e fontes do Figma de Bruno.
+   Dark por classe body.dark, como o JS já alterna. */
+
+@custom-variant dark (&:where(body.dark, body.dark *));
+@custom-variant desktop { @media (min-width: 1024px) { &:where(body:not(.device-frame), body:not(.device-frame) *) { @slot; } } }
+
+@theme {
+  --color-black-1: #181818;
+  --color-black-2: #1d1d1d;
+  --color-black-3: #202020;
+  --color-black-4: #303030;
+  --color-black-5: #404040;
+  --color-gray-1: #eeeeee;
+  --color-gray-2: #dddddd;
+  --color-gray-3: #ccc7c1;
+  --color-gray-4: #bbbbbb;
+  --color-gray-5: #707070;
+  --color-inactive: #606060;
+  --color-text-primary: #000000;
+  --color-text-secondary: #181818;
+  --color-text-primary-dark: #ffffff;
+  --color-text-secondary-dark: #eeeeee;
+  --color-accent: #fe8800;
+  --color-accent-soft: #fca336;
+  --color-news: #b60a0a;
+  --color-promotion: #150ab6;
+  --color-limited: #0ab68b;
+  --color-pizzas: #cf0134;
+  --color-burgers: #cf4712;
+  --color-portions: #570aa0;
+  --color-size-large: #00a589;
+  --color-size-medium: #ff0059;
+  --color-size-small: #019ac9;
+  --color-sizes: #bb0029;
+  --color-check: #00d36a;
+  --color-active-background: #00d6ea;
+  --color-header-background: #fca336;
+  --color-background-primary: #fff3e5;
+  --color-background-secondary: #fff9f1;
+  --color-background-primary-dark: #181818;
+  --color-background-secondary-dark: #1d1d1d;
+  --color-footer-background: #404040;
+  --color-status-start: #57b06c;
+  --color-status-ready: #ffb339;
+  --color-status-delivering: #9cb0e9;
+  --color-status-finished: #ef4b4b;
+  --color-paper: #fffdfa;
+  --color-success: #22c55e;
+  --color-danger: #e11d48;
+
+  --font-mulish: "Mulish", sans-serif;
+  --font-josefin: "Josefin Sans", sans-serif;
+  --font-ultra: "Ultra", serif;
+  --font-alfa: "Alfa Slab One", serif;
+  --font-berkshire: "Berkshire Swash", serif;
+}
+
+/* CSS mínimo declarado: base e frame de dispositivo.
+   Não vira utilitário puro porque depende de body.device-frame
+   e das variáveis --device-* que o device.js define. */
+@layer base {
+  body {
+    margin: 0;
+    font-family: var(--font-mulish);
+    background: var(--color-background-secondary);
+  }
+  body.dark {
+    background: var(--color-background-secondary-dark);
+  }
+  main {
+    container-type: inline-size;
+  }
+}
+
+@media (min-width: 768px) {
+  body.device-frame {
+    margin: 0;
+    padding: 5px 0;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--color-background-secondary-dark);
+  }
+  body.device-frame.dark {
+    background: #1e1e1e;
+  }
+  body.device-frame main {
+    position: relative;
+    width: min(var(--device-width), calc(100vw - 10px));
+    height: min(var(--device-height), calc(100vh - 10px));
+    min-height: 0;
+    margin: 0 auto;
+    border: 2px solid #181818;
+    border-radius: var(--device-radius);
+    overflow: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary);
+  }
+  body.device-frame.dark main {
+    border-color: var(--color-gray-4);
+    background: var(--color-background-secondary-dark);
+    color: var(--color-text-primary-dark);
+  }
+  body.device-frame .app-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: 100%;
+  }
+  body.device-frame .add-item {
+    position: absolute;
+    right: 12.5px;
+    bottom: 76px;
+    left: auto;
+  }
+  /* Variante da app bar desta tela: fixa no rodapé do aparelho. */
+  body.device-frame .editor__actions {
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    translate: none;
+    transform: none;
+    width: 100%;
+    flex: none;
+    margin-top: auto;
+  }
+}
+
+body.device-frame main::-webkit-scrollbar {
+  display: none;
+}
+body.device-frame main {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+body.device-frame .menu-content,
+body.device-frame .home__content {
+  overflow-y: auto;
+  scrollbar-width: none;
+  flex: 1;
+}
+
+/* Animações: transições curtas onde cabem, sem exagero. */
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  .top-bar,
+  .app-bar,
+  .editor__actions,
+  .editor__form,
+  .menu-item,
+  .order,
+  .search,
+  .editor__field {
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease;
+  }
+  .menu-item,
+  .order {
+    animation: rise 220ms ease both;
+  }
+  .dropdown__menu.open,
+  .device-menu {
+    animation: pop 160ms ease both;
+    transform-origin: top left;
+  }
+  .upload-modal:not([hidden]),
+  .delete-modal:not([hidden]) {
+    animation: fade 160ms ease both;
+  }
+  .upload-modal:not([hidden]) > div,
+  .delete-modal:not([hidden]) > div {
+    animation: pop 180ms ease both;
+  }
+  button,
+  .app-bar__item,
+  .add-item,
+  .editor__cancel {
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      transform 120ms ease,
+      opacity 150ms ease;
+  }
+  button:active,
+  .app-bar__item:active,
+  .add-item:active {
+    transform: scale(0.97);
+  }
+  .menu-item:hover,
+  .order:hover {
+    transform: translateY(-2px);
+  }
+  .app-bar__item:hover,
+  .add-item:hover {
+    opacity: 0.85;
+  }
+  .extra-toggle {
+    transition: transform 150ms ease;
+  }
+  .extra-toggle:active {
+    transform: scale(1.25);
+  }
+  .upload-box {
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+  body.device-frame main {
+    transition:
+      width 250ms ease,
+      height 250ms ease,
+      border-radius 250ms ease;
+  }
+  .feedback-toast {
+    opacity: 0;
+    translate: 0 8px;
+    transition:
+      opacity 200ms ease,
+      translate 200ms ease;
+  }
+  .feedback-toast.is-visible {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+    </style>
+  </head>
+  <body>
+<script>
+if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+</script>
+    <main class="home flex flex-col items-stretch w-full max-w-full min-h-screen mx-auto pb-16 font-mulish bg-transparent @container">
+      <header class="top-bar sticky top-0 z-50 w-full border-b border-solid border-text-primary/7 bg-background-secondary dark:bg-background-secondary-dark">
+        <div class="top-bar__inner flex h-16 items-center justify-between gap-3 px-[12.5px] box-border max-w-full @min-[600px]:px-8 desktop:px-16">
+          <a class="logo inline-flex items-center gap-2 text-accent font-bold no-underline flex-none [&_svg]:w-7 [&_svg]:h-7" href="index.html">brunosrz</a
+          ><label class="search flex items-center gap-2 border border-solid border-gray-3 rounded-lg py-1.5 px-2.5 font-mulish text-sm font-normal flex-1 min-w-0 hover:text-accent-soft hover:border-accent-soft focus-within:text-accent-soft focus-within:border-accent-soft dark:bg-background-primary-dark dark:border-black-5 dark:text-text-primary-dark [&_svg]:w-[18px] [&_svg]:h-[18px] [&_svg]:flex-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:text-text-primary dark:[&_input]:text-text-primary-dark [&_input]:font-inherit [&_input]:flex-1 [&_input]:min-w-0 [&_input]:outline-none [&_kbd]:font-inherit [&_kbd]:flex-none desktop:max-w-[560px]"
+            ><i data-lucide="search"></i><input placeholder="Buscar..." /><kbd
+              >Ctrl K</kbd
+            ></label
+          ><button
+            class="theme-toggle flex-none static z-20 rounded-[10px] py-1.5 px-3 border-0 bg-transparent text-text-primary dark:text-text-primary-dark w-10 h-10 flex items-center justify-center cursor-pointer hover:bg-gray-1 dark:hover:bg-black-4"
+            onclick="document.body.classList.toggle('dark');localStorage.setItem('theme',document.body.classList.contains('dark')?'dark':'light');this.querySelector('svg')?.remove();const i=document.createElement('i');i.dataset.lucide=document.body.classList.contains('dark')?'sun':'moon';this.append(i);lucide.createIcons()"
+          >
+            <i data-lucide="moon" class="theme-icon"></i>
+          </button>
+        </div>
+      </header>
+      <section class="flex flex-col gap-5 px-[12.5px] py-5 @min-[600px]:px-8 desktop:px-16">
+        <h1 class="m-0 font-josefin font-bold text-[28px] text-text-primary dark:text-text-primary-dark">Perfil</h1>
+        <div class="flex flex-col gap-2 rounded-xl border-2 border-solid border-gray-3 dark:border-black-5 p-5 bg-background-secondary dark:bg-background-secondary-dark">
+          <p class="m-0 font-josefin font-bold text-xl text-accent">brunosrz</p>
+          <p class="m-0 font-mulish text-text-primary dark:text-text-primary-dark">Restaurante — painel do cardápio e dos pedidos.</p>
+          <p class="m-0 font-mulish text-inactive dark:text-gray-4" id="profile-summary">Carregando resumo…</p>
+        </div>
+        <div class="flex flex-col gap-3">
+          <a class="flex justify-between items-center rounded-xl border-2 border-solid border-gray-3 dark:border-black-5 p-4 no-underline font-mulish font-semibold text-text-primary dark:text-text-primary-dark bg-background-secondary dark:bg-background-secondary-dark" href="index.html">Pedidos recentes <span>→</span></a>
+          <a class="flex justify-between items-center rounded-xl border-2 border-solid border-gray-3 dark:border-black-5 p-4 no-underline font-mulish font-semibold text-text-primary dark:text-text-primary-dark bg-background-secondary dark:bg-background-secondary-dark" href="menu.html">Cardápio <span>→</span></a>
+          <a class="flex justify-between items-center rounded-xl border-2 border-solid border-gray-3 dark:border-black-5 p-4 no-underline font-mulish font-semibold text-text-primary dark:text-text-primary-dark bg-background-secondary dark:bg-background-secondary-dark" href="new-item.html">Novo item <span>→</span></a>
+        </div>
+      </section>
+      <nav class="app-bar fixed inset-x-0 bottom-0 flex flex-row justify-center gap-[min(150px,72px)] items-center w-full h-16 py-3 px-5 box-border bg-background-secondary font-mulish z-10 dark:bg-background-secondary-dark">
+        <a class="app-bar__item flex flex-col justify-center items-center gap-[9px] bg-transparent border-0 font-mulish font-bold text-[10px] leading-[13px] text-center text-inactive cursor-pointer no-underline h-10 dark:text-gray-4 [&_svg]:w-6 [&_svg]:h-6" href="index.html"
+          ><svg
+            class="app-bar__icon h-6 w-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V21h14V9.5" /></svg
+          ><span>Início</span></a
+        >
+        <a class="app-bar__item flex flex-col justify-center items-center gap-[9px] bg-transparent border-0 font-mulish font-bold text-[10px] leading-[13px] text-center text-inactive cursor-pointer no-underline h-10 dark:text-gray-4 [&_svg]:w-6 [&_svg]:h-6 " href="menu.html"
+          ><svg
+            class="app-bar__icon h-6 w-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              d="M6 3v8M3 3v4a3 3 0 0 0 6 0V3M6 11v10M18 3c-2 0-3 3-3 6 0 2 1 3 3 3v9"
+            /></svg
+          ><span>Cardápio</span></a
+        >
+        <a class="app-bar__item flex flex-col justify-center items-center gap-[9px] bg-transparent border-0 font-mulish font-bold text-[10px] leading-[13px] text-center text-inactive cursor-pointer no-underline h-10 dark:text-gray-4 [&_svg]:w-6 [&_svg]:h-6 app-bar__item--active" href="profile.html"
+          ><svg
+            class="app-bar__icon h-6 w-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6" /></svg
+          ><span>Perfil</span></a
+        >
+      </nav>
+    </main>
+    <script src="vendor/lucide.js"></script>
+    <script>
+      lucide.createIcons();
+      if (document.body.classList.contains("dark")) {
+        const toggle = document.querySelector(".theme-toggle");
+        toggle.querySelector("svg")?.remove();
+        const icon = document.createElement("i");
+        icon.dataset.lucide = "sun";
+        toggle.append(icon);
+        lucide.createIcons();
+      }
+    </script>
+  <script>
+function toggleDropdown(event,button){
+ event.stopPropagation();
+ const menu=button.nextElementSibling, was=menu.classList.contains('open');
+ document.querySelectorAll('.dropdown__menu').forEach(m=>m.classList.remove('open'));
+ if(!was)menu.classList.add('open');
+}
+document.addEventListener('click',()=>document.querySelectorAll('.dropdown__menu').forEach(m=>m.classList.remove('open')));
+</script>
+<script>
+fetch("menu.json").then(r=>r.json()).then(items=>{
+  const created=JSON.parse(localStorage.getItem("menuNewItems")||"[]");
+  const overrides=JSON.parse(localStorage.getItem("menuOverrides")||"{}");
+  const total=[...items,...created].filter(i=>!overrides[i.id]?.deleted).length;
+  const orders=(JSON.parse(localStorage.getItem("orders")||"[]")).filter(o=>!o.cancelled).length;
+  document.querySelector("#profile-summary").textContent = total + " itens no cardápio · " + orders + " pedidos registrados neste aparelho.";
+});
+</script><script src="device.js"></script></body>
+</html>

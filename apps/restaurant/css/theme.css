@@ -2,7 +2,7 @@
    Dark por classe body.dark, como o JS já alterna. */
 
 @custom-variant dark (&:where(body.dark, body.dark *));
-@custom-variant desktop (@media (min-width: 1024px) { &:where(body:not(.device-frame), body:not(.device-frame) *) });
+@custom-variant desktop { @media (min-width: 1024px) { &:where(body:not(.device-frame), body:not(.device-frame) *) { @slot; } } }
 
 @theme {
   --color-black-1: #181818;
@@ -44,6 +44,9 @@
   --color-status-ready: #ffb339;
   --color-status-delivering: #9cb0e9;
   --color-status-finished: #ef4b4b;
+  --color-paper: #fffdfa;
+  --color-success: #22c55e;
+  --color-danger: #e11d48;
 
   --font-mulish: "Mulish", sans-serif;
   --font-josefin: "Josefin Sans", sans-serif;
@@ -117,6 +120,7 @@
     position: sticky;
     bottom: 0;
     left: 0;
+    translate: none;
     transform: none;
     width: 100%;
     flex: none;
@@ -136,4 +140,107 @@ body.device-frame .home__content {
   overflow-y: auto;
   scrollbar-width: none;
   flex: 1;
+}
+
+/* Animações: transições curtas onde cabem, sem exagero. */
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  .top-bar,
+  .app-bar,
+  .editor__actions,
+  .editor__form,
+  .menu-item,
+  .order,
+  .search,
+  .editor__field {
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease;
+  }
+  .menu-item,
+  .order {
+    animation: rise 220ms ease both;
+  }
+  .dropdown__menu.open,
+  .device-menu {
+    animation: pop 160ms ease both;
+    transform-origin: top left;
+  }
+  .upload-modal:not([hidden]),
+  .delete-modal:not([hidden]) {
+    animation: fade 160ms ease both;
+  }
+  .upload-modal:not([hidden]) > div,
+  .delete-modal:not([hidden]) > div {
+    animation: pop 180ms ease both;
+  }
+  button,
+  .app-bar__item,
+  .add-item,
+  .editor__cancel {
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      transform 120ms ease,
+      opacity 150ms ease;
+  }
+  button:active,
+  .app-bar__item:active,
+  .add-item:active {
+    transform: scale(0.97);
+  }
+  .menu-item:hover,
+  .order:hover {
+    transform: translateY(-2px);
+  }
+  .app-bar__item:hover,
+  .add-item:hover {
+    opacity: 0.85;
+  }
+  .extra-toggle {
+    transition: transform 150ms ease;
+  }
+  .extra-toggle:active {
+    transform: scale(1.25);
+  }
+  .upload-box {
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+  body.device-frame main {
+    transition:
+      width 250ms ease,
+      height 250ms ease,
+      border-radius 250ms ease;
+  }
+  .feedback-toast {
+    opacity: 0;
+    translate: 0 8px;
+    transition:
+      opacity 200ms ease,
+      translate 200ms ease;
+  }
+  .feedback-toast.is-visible {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
 }

@@ -63,88 +63,156 @@ function code() {
 function money(v) {
   return v.toFixed(2).replace(".", ",");
 }
-async function generateOrders() {
-  const menu = (
-    await fetch("menu.json")
-      .then((r) => r.json())
-      .catch(() => [])
-  ).filter((i) => i.title !== "Item do cardápio");
+
+let menuCache = [];
+let orderQuery = "";
+const normalizeText = (text) =>
+  text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function loadOrders() {
+  const orders = JSON.parse(localStorage.getItem("orders") || "null");
+  if (Array.isArray(orders))
+    orders.forEach((order) => {
+      order.id = String(order.id);
+    });
+  return orders;
+}
+function saveOrders(orders) {
+  localStorage.setItem("orders", JSON.stringify(orders));
+}
+function extraPrice(extra) {
+  const match = String(extra || "").match(/R\$\s*([\d.,]+)/);
+  return match ? parseFloat(match[1].replace(",", ".")) : 0;
+}
+function orderTotal(order) {
+  const unit = parseFloat(
+    String(order.item.variants?.[1]?.price || order.item.price || 48).replace(",", "."),
+  );
+  return (unit + extraPrice(order.extra)) * (order.count || 1);
+}
+function newOrder(index) {
+  const item = menuCache[index % Math.max(menuCache.length, 1)] || {
+    title: "Frango c/ Catupiry + Bebida",
+    price: 48,
+  };
+  return {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    name: NAMES[Math.floor(Math.random() * NAMES.length)],
+    code: code(),
+    time: new Date().toISOString(),
+    item,
+    status: "Iniciar",
+    drink: ["Coca Cola 2L", "Fanta Laranja 2L", "Suco Natural de Maracujá - 500ml"][index % 3],
+    extra: ["Bacon 100g + R$ 12,00", "Cheddar + R$ 10,00", ""][index % 3],
+    count: 1 + Math.floor(Math.random() * 5),
+  };
+}
+function renderOrders() {
   const list = document.querySelector(".home__orders");
   if (!list) return;
-  const now = Date.now();
-  const saved = JSON.parse(localStorage.getItem("orders") || "null");
-  const orders =
-    saved ||
-    NAMES.slice(0, 2 + Math.floor(Math.random() * 4)).map((name, i) => {
-      const item = menu[i % Math.max(menu.length, 1)] || {
-        title: "Frango c/ Catupiry + Bebida",
-        price: 48,
-      };
-      const status = FLOW[Math.floor(Math.random() * 4)];
-      const count = 1 + Math.floor(Math.random() * 5);
-      const drink = [
-        "Coca Cola 2L",
-        "Fanta Laranja 2L",
-        "Suco Natural de Maracujá - 500ml",
-      ][i % 3];
-      const extra = ["Bacon 100g + R$ 12,00", "Cheddar + R$ 10,00", ""][i % 3];
-      return {
-        name,
-        code: code(),
-        time: new Date(now - i * 60000),
-        item,
-        status,
-        drink,
-        extra,
-        count,
-      };
-    });
-  orders.sort((a, b) => FLOW.indexOf(a.status) - FLOW.indexOf(b.status));
-  localStorage.setItem("orders", JSON.stringify(orders));
-  list.innerHTML = orders
-    .map(
-      (o) =>
-        `<article class="order group box-border flex flex-col items-start w-full py-5 px-[12.5px] gap-[18px] bg-background-secondary border-2 border-solid border-status-start rounded-lg font-mulish text-text-primary dark:bg-background-secondary-dark dark:text-text-primary-dark data-[status=Iniciar]:border-status-start data-[status=Pronto]:border-status-ready data-[status='Em_entrega']:border-status-delivering data-[status='Pedido_Finalizado']:border-status-finished" data-status="${o.status}"><header class="order__header flex flex-row justify-between items-end self-stretch gap-[23px]"><span class="order__number font-medium text-lg leading-[23px]">${o.name}</span><span class="order__status font-semibold text-base leading-[14px] uppercase text-status-start group-data-[status=Iniciar]:text-status-start group-data-[status=Pronto]:text-status-ready group-data-[status='Em_entrega']:text-status-delivering group-data-[status='Pedido_Finalizado']:text-status-finished">${o.code}</span><span class="order__time font-medium text-lg leading-[23px]">${new Date(o.time).toTimeString().slice(0, 5)}</span></header><ul class="order__items flex flex-col items-start self-stretch gap-3.5 list-none m-0 p-0"><li class="order__item flex flex-row items-start self-stretch gap-1.5 font-normal text-lg leading-[23px]"><span>1 -</span><span>${o.item.title}${o.extra ? `<br />${o.extra}` : ""}${o.item.title.includes("+ Bebida") ? `<br />Bebida inclusa: ${o.drink}` : ""}</span></li></ul><p class="order__total flex flex-col items-start self-stretch gap-2.5 font-normal text-lg leading-[23px] m-0">Total:<br /><span class="order__price flex flex-row items-center gap-[3px]"><span class="order__currency flex items-end font-medium text-base leading-[18px]">R$</span> <span class="order__value flex items-end font-medium text-xl leading-[18px]">${money(parseFloat(String(o.item.price || 48).replace(",", ".")))}</span></span></p><div class="order__actions flex flex-row justify-between items-center self-stretch"><button class="status-button flex flex-col justify-center items-center min-w-[120px] h-9 min-h-9 px-5 border-0 rounded-md font-mulish font-semibold text-[17px] leading-[21px] text-center text-text-primary-dark cursor-pointer data-[status=Iniciar]:bg-status-start data-[status=Pronto]:bg-status-ready data-[status='Em_entrega']:bg-status-delivering data-[status='Pedido_Finalizado']:bg-status-finished" data-status="${o.status}">${o.status}</button>${o.status !== "Pedido Finalizado" ? '<button class="cancel-button flex flex-row justify-center items-center min-w-[120px] h-9 min-h-9 px-5 bg-transparent border-2 border-solid border-text-primary rounded-md font-mulish font-semibold text-[17px] leading-[21px] text-center text-text-primary cursor-pointer dark:border-text-primary-dark dark:text-text-primary-dark">Cancelar</button>' : ""}</div></article>`,
+  const orders = (loadOrders() || []).filter((order) => !order.cancelled);
+  const visible = orders
+    .filter(
+      (order) =>
+        !orderQuery ||
+        normalizeText(`${order.name} ${order.code} ${order.item.title}`).includes(orderQuery),
     )
-    .join("");
-  list.querySelectorAll(".status-button").forEach((b) =>
-    b.addEventListener("click", () => {
-      const card = b.closest(".order");
-      const next = FLOW[Math.min(FLOW.indexOf(card.dataset.status) + 1, 3)];
-      card.dataset.status = next;
-      const savedOrders = JSON.parse(localStorage.getItem("orders") || "[]");
-      const idx = [...list.children].indexOf(card);
-      if (savedOrders[idx]) {
-        savedOrders[idx].status = next;
-        localStorage.setItem("orders", JSON.stringify(savedOrders));
-      }
-      b.dataset.status = next;
-      b.textContent = next;
-      if (next === "Pedido Finalizado")
-        card.querySelector(".cancel-button")?.remove();
-      [...list.children]
-        .sort(
-          (a, c) =>
-            FLOW.indexOf(a.dataset.status) - FLOW.indexOf(c.dataset.status),
+    .sort((a, b) => FLOW.indexOf(a.status) - FLOW.indexOf(b.status));
+  list.innerHTML = visible.length
+    ? visible
+        .map(
+          (o) =>
+            `<article class="order group box-border flex flex-col items-start w-full py-5 px-[12.5px] gap-[18px] bg-background-secondary border-2 border-solid border-status-start rounded-lg font-mulish text-text-primary dark:bg-background-secondary-dark dark:text-text-primary-dark data-[status=Iniciar]:border-status-start data-[status=Pronto]:border-status-ready data-[status='Em_entrega']:border-status-delivering data-[status='Pedido_Finalizado']:border-status-finished" data-status="${o.status}" data-order-id="${o.id}"><header class="order__header flex flex-row justify-between items-end self-stretch gap-[23px]"><span class="order__number font-medium text-lg leading-[23px]">${o.name}</span><span class="order__status font-semibold text-base leading-[14px] uppercase text-status-start group-data-[status=Iniciar]:text-status-start group-data-[status=Pronto]:text-status-ready group-data-[status='Em_entrega']:text-status-delivering group-data-[status='Pedido_Finalizado']:text-status-finished">${o.code}</span><span class="order__time font-medium text-lg leading-[23px]">${new Date(o.time).toTimeString().slice(0, 5)}</span></header><ul class="order__items flex flex-col items-start self-stretch gap-3.5 list-none m-0 p-0"><li class="order__item flex flex-row items-start self-stretch gap-1.5 font-normal text-lg leading-[23px]"><span>${o.count || 1} -</span><span>${o.item.title}${o.extra ? `<br />${o.extra}` : ""}${o.item.title.includes("+ Bebida") && o.drink ? `<br />Bebida inclusa: ${o.drink}` : ""}</span></li></ul><p class="order__total flex flex-col items-start self-stretch gap-2.5 font-normal text-lg leading-[23px] m-0">Total:<br /><span class="order__price flex flex-row items-center gap-[3px]"><span class="order__currency flex items-end font-medium text-base leading-[18px]">R$</span> <span class="order__value flex items-end font-medium text-xl leading-[18px]">${money(orderTotal(o))}</span></span></p><div class="order__actions flex flex-row justify-between items-center self-stretch"><button class="status-button flex flex-col justify-center items-center min-w-[120px] h-9 min-h-9 px-5 border-0 rounded-md font-mulish font-semibold text-[17px] leading-[21px] text-center text-text-primary-dark cursor-pointer data-[status=Iniciar]:bg-status-start data-[status=Pronto]:bg-status-ready data-[status='Em_entrega']:bg-status-delivering data-[status='Pedido_Finalizado']:bg-status-finished" data-status="${o.status}">${o.status}</button>${o.status !== "Pedido Finalizado" ? '<button class="cancel-button flex flex-row justify-center items-center min-w-[120px] h-9 min-h-9 px-5 bg-transparent border-2 border-solid border-text-primary rounded-md font-mulish font-semibold text-[17px] leading-[21px] text-center text-text-primary cursor-pointer dark:border-text-primary-dark dark:text-text-primary-dark">Cancelar</button>' : ""}</div></article>`,
         )
-        .forEach((el) => list.append(el));
-      if (next === "Em entrega")
-        setTimeout(
-          () => {
-            card.dataset.status = "Pedido Finalizado";
-            b.dataset.status = "Pedido Finalizado";
-            b.textContent = "Pedido Finalizado";
-            card.querySelector(".cancel-button")?.remove();
-          },
-          120000 + Math.random() * 480000,
-        );
+        .join("")
+    : `<p class="font-mulish text-text-primary dark:text-text-primary-dark">Nenhum pedido encontrado.</p>`;
+  list.querySelectorAll(".status-button").forEach((button) =>
+    button.addEventListener("click", () => {
+      const id = button.closest(".order").dataset.orderId;
+      const orders = loadOrders() || [];
+      const order = orders.find((entry) => entry.id === id);
+      if (!order) return;
+      order.status = FLOW[Math.min(FLOW.indexOf(order.status) + 1, 3)];
+      if (order.status === "Em entrega")
+        order.deliverAt = Date.now() + 120000 + Math.random() * 480000;
+      saveOrders(orders);
+      renderOrders();
     }),
   );
-  list
-    .querySelectorAll(".cancel-button")
-    .forEach((b) =>
-      b.addEventListener("click", () => b.closest(".order").remove()),
-    );
+  list.querySelectorAll(".cancel-button").forEach((button) =>
+    button.addEventListener("click", () => {
+      const id = button.closest(".order").dataset.orderId;
+      const orders = loadOrders() || [];
+      const order = orders.find((entry) => entry.id === id);
+      if (order) order.cancelled = true;
+      saveOrders(orders);
+      renderOrders();
+    }),
+  );
 }
+async function generateOrders() {
+  menuCache = (
+    await fetch("menu.json").then((r) => r.json()).catch(() => [])
+  ).filter((i) => i.title !== "Item do cardápio");
+  let orders = loadOrders();
+  if (!orders) {
+    orders = NAMES.slice(0, 2 + Math.floor(Math.random() * 4)).map((name, i) => {
+      const order = newOrder(i);
+      order.name = name;
+      order.status = FLOW[Math.floor(Math.random() * 4)];
+      order.time = new Date(Date.now() - i * 60000).toISOString();
+      if (order.status === "Em entrega")
+        order.deliverAt = Date.now() + 120000 + Math.random() * 480000;
+      return order;
+    });
+    saveOrders(orders);
+  } else if (orders.some((order) => !order.id)) {
+    orders.forEach((order, i) => (order.id = order.id || `legacy-${i}-${order.code}`));
+    saveOrders(orders);
+  }
+  renderOrders();
+}
+const searchInput = document.querySelector(".search input");
+searchInput?.addEventListener("input", () => {
+  orderQuery = normalizeText(searchInput.value.trim());
+  renderOrders();
+});
+document.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    searchInput?.focus();
+    searchInput?.select();
+  }
+  if (event.key === "Escape" && document.activeElement === searchInput) {
+    searchInput.value = "";
+    orderQuery = "";
+    renderOrders();
+    searchInput.blur();
+  }
+});
 generateOrders();
-setInterval(generateOrders, 60000);
+// Entrega finaliza pelo relógio salvo, sobrevivendo a re-renderizações.
+setInterval(() => {
+  const orders = loadOrders() || [];
+  let changed = false;
+  for (const order of orders) {
+    if (
+      order.status === "Em entrega" &&
+      order.deliverAt &&
+      Date.now() >= order.deliverAt
+    ) {
+      order.status = "Pedido Finalizado";
+      changed = true;
+    }
+  }
+  if (changed) {
+    saveOrders(orders);
+    renderOrders();
+  }
+}, 1000);
+// Pedido novo a cada minuto, sem ressuscitar cancelado ou finalizado.
+setInterval(() => {
+  const orders = loadOrders() || [];
+  orders.push(newOrder(orders.length));
+  saveOrders(orders);
+  renderOrders();
+}, 60000);

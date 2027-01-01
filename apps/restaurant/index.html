@@ -40,7 +40,7 @@
    Dark por classe body.dark, como o JS já alterna. */
 
 @custom-variant dark (&:where(body.dark, body.dark *));
-@custom-variant desktop (@media (min-width: 1024px) { &:where(body:not(.device-frame), body:not(.device-frame) *) });
+@custom-variant desktop { @media (min-width: 1024px) { &:where(body:not(.device-frame), body:not(.device-frame) *) { @slot; } } }
 
 @theme {
   --color-black-1: #181818;
@@ -82,6 +82,9 @@
   --color-status-ready: #ffb339;
   --color-status-delivering: #9cb0e9;
   --color-status-finished: #ef4b4b;
+  --color-paper: #fffdfa;
+  --color-success: #22c55e;
+  --color-danger: #e11d48;
 
   --font-mulish: "Mulish", sans-serif;
   --font-josefin: "Josefin Sans", sans-serif;
@@ -155,6 +158,7 @@
     position: sticky;
     bottom: 0;
     left: 0;
+    translate: none;
     transform: none;
     width: 100%;
     flex: none;
@@ -175,6 +179,109 @@ body.device-frame .home__content {
   scrollbar-width: none;
   flex: 1;
 }
+
+/* Animações: transições curtas onde cabem, sem exagero. */
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  .top-bar,
+  .app-bar,
+  .editor__actions,
+  .editor__form,
+  .menu-item,
+  .order,
+  .search,
+  .editor__field {
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease;
+  }
+  .menu-item,
+  .order {
+    animation: rise 220ms ease both;
+  }
+  .dropdown__menu.open,
+  .device-menu {
+    animation: pop 160ms ease both;
+    transform-origin: top left;
+  }
+  .upload-modal:not([hidden]),
+  .delete-modal:not([hidden]) {
+    animation: fade 160ms ease both;
+  }
+  .upload-modal:not([hidden]) > div,
+  .delete-modal:not([hidden]) > div {
+    animation: pop 180ms ease both;
+  }
+  button,
+  .app-bar__item,
+  .add-item,
+  .editor__cancel {
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      transform 120ms ease,
+      opacity 150ms ease;
+  }
+  button:active,
+  .app-bar__item:active,
+  .add-item:active {
+    transform: scale(0.97);
+  }
+  .menu-item:hover,
+  .order:hover {
+    transform: translateY(-2px);
+  }
+  .app-bar__item:hover,
+  .add-item:hover {
+    opacity: 0.85;
+  }
+  .extra-toggle {
+    transition: transform 150ms ease;
+  }
+  .extra-toggle:active {
+    transform: scale(1.25);
+  }
+  .upload-box {
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+  body.device-frame main {
+    transition:
+      width 250ms ease,
+      height 250ms ease,
+      border-radius 250ms ease;
+  }
+  .feedback-toast {
+    opacity: 0;
+    translate: 0 8px;
+    transition:
+      opacity 200ms ease,
+      translate 200ms ease;
+  }
+  .feedback-toast.is-visible {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
     </style>
   </head>
   <body>
@@ -185,15 +292,15 @@ if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark'
       <header class="top-bar sticky top-0 z-50 w-full border-b border-solid border-text-primary/7 bg-background-secondary dark:bg-background-secondary-dark">
         <div class="top-bar__inner flex h-16 items-center justify-between gap-3 px-[12.5px] box-border max-w-full @min-[600px]:px-8 desktop:px-16">
           <a class="logo inline-flex items-center gap-2 text-accent font-bold no-underline flex-none [&_svg]:w-7 [&_svg]:h-7" href="index.html">brunosrz</a
-          ><label class="search flex items-center gap-2 border border-solid border-gray-3 rounded-lg py-1.5 px-2.5 font-mulish text-sm font-normal flex-1 min-w-0 hover:text-accent-soft hover:border-accent-soft focus-within:text-accent-soft focus-within:border-accent-soft dark:bg-background-primary-dark dark:border-black-5 dark:text-text-primary-dark [&_svg]:w-[18px] [&_svg]:h-[18px] [&_svg]:flex-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:text-inherit [&_input]:font-inherit [&_input]:flex-1 [&_input]:min-w-0 [&_input]:outline-none [&_kbd]:font-inherit [&_kbd]:flex-none desktop:max-w-[560px]"
+          ><label class="search flex items-center gap-2 border border-solid border-gray-3 rounded-lg py-1.5 px-2.5 font-mulish text-sm font-normal flex-1 min-w-0 hover:text-accent-soft hover:border-accent-soft focus-within:text-accent-soft focus-within:border-accent-soft dark:bg-background-primary-dark dark:border-black-5 dark:text-text-primary-dark [&_svg]:w-[18px] [&_svg]:h-[18px] [&_svg]:flex-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:text-text-primary dark:[&_input]:text-text-primary-dark [&_input]:font-inherit [&_input]:flex-1 [&_input]:min-w-0 [&_input]:outline-none [&_kbd]:font-inherit [&_kbd]:flex-none desktop:max-w-[560px]"
             ><i data-lucide="search"></i><input placeholder="Buscar..." /><kbd
               >Ctrl K</kbd
             ></label
           ><button
-            class="theme-toggle flex-none static z-20 rounded-[10px] py-1.5 px-3 border-0 bg-transparent text-inherit w-10 h-10 flex items-center justify-center cursor-pointer hover:bg-gray-1 dark:hover:bg-black-4"
+            class="theme-toggle flex-none static z-20 rounded-[10px] py-1.5 px-3 border-0 bg-transparent text-text-primary dark:text-text-primary-dark w-10 h-10 flex items-center justify-center cursor-pointer hover:bg-gray-1 dark:hover:bg-black-4"
             onclick="document.body.classList.toggle('dark');localStorage.setItem('theme',document.body.classList.contains('dark')?'dark':'light');this.querySelector('svg')?.remove();const i=document.createElement('i');i.dataset.lucide=document.body.classList.contains('dark')?'sun':'moon';this.append(i);lucide.createIcons()"
           >
-            <i data-lucide="moon"></i>
+            <i data-lucide="moon" class="theme-icon"></i>
           </button>
         </div>
       </header>
@@ -262,7 +369,7 @@ if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark'
 </div>
       </section>
       <nav class="app-bar fixed inset-x-0 bottom-0 flex flex-row justify-center gap-[min(150px,72px)] items-center w-full h-16 py-3 px-5 box-border bg-background-secondary font-mulish z-10 dark:bg-background-secondary-dark">
-        <a class="app-bar__item flex flex-col justify-center items-center gap-[9px] bg-transparent border-0 font-mulish font-bold text-[10px] leading-[13px] text-center text-inactive cursor-pointer no-underline h-10 dark:text-gray-4 [&_svg]:w-6 [&_svg]:h-6 app-bar__item--active" href="#"
+        <a class="app-bar__item flex flex-col justify-center items-center gap-[9px] bg-transparent border-0 font-mulish font-bold text-[10px] leading-[13px] text-center text-inactive cursor-pointer no-underline h-10 dark:text-gray-4 [&_svg]:w-6 [&_svg]:h-6 app-bar__item--active" href="index.html"
           ><svg
             class="app-bar__icon h-6 w-6"
             viewBox="0 0 24 24"
@@ -287,7 +394,7 @@ if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark'
             /></svg
           ><span>Cardápio</span></a
         >
-        <a class="app-bar__item flex flex-col justify-center items-center gap-[9px] bg-transparent border-0 font-mulish font-bold text-[10px] leading-[13px] text-center text-inactive cursor-pointer no-underline h-10 dark:text-gray-4 [&_svg]:w-6 [&_svg]:h-6" href="#"
+        <a class="app-bar__item flex flex-col justify-center items-center gap-[9px] bg-transparent border-0 font-mulish font-bold text-[10px] leading-[13px] text-center text-inactive cursor-pointer no-underline h-10 dark:text-gray-4 [&_svg]:w-6 [&_svg]:h-6" href="profile.html"
           ><svg
             class="app-bar__icon h-6 w-6"
             viewBox="0 0 24 24"
@@ -304,6 +411,14 @@ if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark'
     <script src="vendor/lucide.js"></script>
     <script>
       lucide.createIcons();
+      if (document.body.classList.contains("dark")) {
+        const toggle = document.querySelector(".theme-toggle");
+        toggle.querySelector("svg")?.remove();
+        const icon = document.createElement("i");
+        icon.dataset.lucide = "sun";
+        toggle.append(icon);
+        lucide.createIcons();
+      }
     </script>
   <script>
 document.querySelectorAll('.status-button').forEach(b=>b.addEventListener('click',()=>{const flow=['Iniciar','Pronto','Em entrega','Pedido Finalizado'];const next=flow[Math.min(flow.indexOf(b.textContent)+1,3)];b.textContent=next;b.dataset.status=next;b.closest('.order').dataset.status=next;const list=b.closest('.home__orders');[...list.children].sort((a,c)=>flow.indexOf(a.dataset.status||a.querySelector('.status-button').textContent)-flow.indexOf(c.dataset.status||c.querySelector('.status-button').textContent)).forEach(el=>list.append(el));if(next==='Pedido Finalizado')b.closest('.order').querySelector('.cancel-button')?.remove()}));
