@@ -39,6 +39,12 @@ jobs:
       - name: Install locked web dependencies
         run: pnpm install --frozen-lockfile
 
+      # O pre-commit e os hooks locais usam uv/uvx (utils em Python,
+      # sem pyproject: uv run --no-project). Sem instalar o uv, o
+      # passo morre com exit 127 (uvx: command not found).
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+
       - name: Check repository configuration
         run: >-
           SKIP=ui-lint,erp-lint,pdv-lint,sync-lint,api-lint,markdownlint
