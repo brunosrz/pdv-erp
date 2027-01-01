@@ -162,3 +162,7 @@ expediente antes de ativar produção. D1 Time Travel é a primeira opção para
 recuperações pontuais. Alertas externos dependem do provisionamento futuro da
 conta. O Worker API é privado sem rota `workers.dev`; ERP e PDV o acessam por
 Service Bindings internos configurados por ambiente.
+
+## Ecossistema com o Delivery
+
+Regras de negócio e papel de cada aplicativo, ERP, PDV, cliente, restaurante e entregador, em [ecossistema-delivery-erp-pdv.md](ecossistema-delivery-erp-pdv.md).

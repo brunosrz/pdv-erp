@@ -1,0 +1,1552 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="escuro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bruno Soares — Engenheiro de Software e IA Aplicada</title>
+    <meta
+      name="description"
+      content="Engenheiro de software independente criando produtos com IA, ferramentas para desenvolvimento e sistemas full stack."
+    />
+    <meta name="theme-color" content="#111113" />
+    <meta name="author" content="Bruno Soares" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://brunosrz.com/labs/html/" />
+    <link
+      rel="alternate"
+      hreflang="pt-BR"
+      href="https://brunosrz.com/labs/html/"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://brunosrz.com/labs/html/?lang=en"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://brunosrz.com/labs/html/"
+    />
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="brunosrz" />
+    <meta property="profile:first_name" content="Bruno" />
+    <meta property="profile:last_name" content="Soares" />
+    <meta property="profile:username" content="brunosrz" />
+    <meta
+      property="og:title"
+      content="Bruno Soares — Engenheiro de Software e IA Aplicada"
+    />
+    <meta
+      property="og:description"
+      content="Engenheiro de software independente criando produtos com IA, ferramentas para desenvolvimento e sistemas full stack."
+    />
+    <meta property="og:url" content="https://brunosrz.com/labs/html/" />
+    <meta
+      property="og:image"
+      content="https://brunosrz.com/labs/html/social-card.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta
+      property="og:image:alt"
+      content="brunosrz — Bruno Soares, engenheiro de software"
+    />
+    <meta property="og:locale" content="pt_BR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Bruno Soares — Engenheiro de Software e IA Aplicada"
+    />
+    <meta
+      name="twitter:description"
+      content="Engenheiro de software independente criando produtos com IA, ferramentas para desenvolvimento e sistemas full stack."
+    />
+    <meta
+      name="twitter:image"
+      content="https://brunosrz.com/labs/html/social-card.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="brunosrz — Bruno Soares, engenheiro de software"
+    />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "@id": "https://brunosrz.com/labs/html/#profile",
+        "url": "https://brunosrz.com/labs/html/",
+        "name": "Bruno Soares — Engenheiro de Software e IA Aplicada",
+        "description": "Engenheiro de software independente criando produtos com IA, ferramentas para desenvolvimento e sistemas full stack.",
+        "inLanguage": "pt-BR",
+        "mainEntity": {
+          "@type": "Person",
+          "@id": "https://brunosrz.com/#person",
+          "name": "Bruno Soares",
+          "alternateName": "brunosrz",
+          "url": "https://brunosrz.com/",
+          "image": "https://brunosrz.com/labs/html/social-card.png",
+          "jobTitle": "Engenheiro de software independente",
+          "sameAs": ["https://github.com/brunosrz"]
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
+    />
+    <link rel="stylesheet" href="css/geral.css?v=idioma-ativo" />
+    <!-- Dependências do playground servidas local, das mesmas
+         versões do lab tanstack (package.json + bun install na
+         raiz): captura/equivalência não pode depender de CDN. -->
+    <link rel="stylesheet" href="node_modules/@xterm/xterm/css/xterm.css" />
+    <!-- playground.css é compilado de playground.less (sem CDN:
+         captura/gabarito não pode depender de rede pra ter CSS) -->
+    <link rel="stylesheet" href="css/playground.css?v=pdf-zoom-interno" />
+    <script>
+      // Anti-flash do estado persistente: aplica a aba salva do
+      // playground antes da primeira pintura, pra recarregar já
+      // cair no painel certo (o js/main.js restaura o resto).
+      try {
+        const salvo = JSON.parse(localStorage.getItem("brunosrz-lab-v1"));
+        if (salvo && (salvo.tema === "claro" || salvo.tema === "escuro")) {
+          document.documentElement.dataset.tema = salvo.tema;
+        }
+        const abas = ["editor", "terminal", "grafo", "markdown", "pdf", "jogo"];
+        if (salvo && abas.indexOf(salvo.aba) > 0) {
+          const estilo = document.createElement("style");
+          // O main.js remove isto na primeira ativarAba: sem remover,
+          // o !important congela o painel salvo e clicar numa aba só
+          // troca depois do reload (bug real, 26/12/2026).
+          estilo.id = "anti-flash-aba";
+          estilo.textContent =
+            ".tab-painel{display:none!important}" +
+            '.tab-painel[data-painel="' +
+            salvo.aba +
+            '"]{display:block!important}' +
+            ".playground .tabs button[aria-selected=true]{background:transparent;color:var(--muted);box-shadow:none}" +
+            '.playground .tabs button[data-aba="' +
+            salvo.aba +
+            '"]{background:#232329;color:#8fc7ff}';
+          document.head.appendChild(estilo);
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <header class="topo">
+      <div class="topo-inner">
+        <a class="logo" href="#inicio" aria-label="brunosrz — início">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 20V4h7a5 5 0 0 1 0 10H4m0 0h8a5 5 0 0 1 0 6H4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          brunosrz
+        </a>
+        <nav id="navegacao" class="topo-nav" aria-label="Navegação principal">
+          <a href="#inicio">Sobre</a>
+          <a href="#projetos">Projetos</a>
+          <a href="#trajetoria">Trajetória</a>
+          <div class="nav-labs">
+            <button
+              class="nav-labs-botao"
+              id="nav-labs-botao"
+              type="button"
+              aria-haspopup="true"
+              aria-expanded="false"
+            >
+              Labs
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            <div class="labs-menu" id="labs-menu" hidden>
+              <a class="labs-item" href="#playground">TanStack</a>
+              <a class="labs-item atual" aria-current="page" href="#playground"
+                >HTML</a
+              >
+              <a class="labs-item" href="#playground">vinext</a>
+              <a class="labs-item" href="#playground">Remix</a>
+              <a class="labs-item" href="#playground">Vue + Nuxt</a>
+              <a class="labs-item" href="#playground">Svelte</a>
+              <a class="labs-item" href="#playground">Angular</a>
+              <a class="labs-item" href="#playground">Astro</a>
+              <a class="labs-item" href="#playground">Solid</a>
+              <a class="labs-item" href="#playground">Qwik</a>
+            </div>
+          </div>
+          <a class="nav-contato" href="#contato">
+            Contato
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M7 17 17 7M8 7h9v9" />
+            </svg>
+          </a>
+        </nav>
+        <div class="topo-acoes">
+          <button
+            class="seletor-idioma"
+            id="botao-tema"
+            type="button"
+            aria-label="Tema"
+          >
+            <svg
+              id="tema-icone"
+              viewBox="0 0 24 24"
+              width="15"
+              height="15"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+              />
+            </svg>
+          </button>
+          <button
+            class="seletor-idioma"
+            id="seletor-idioma"
+            type="button"
+            aria-label="Switch language to English"
+          >
+            <span class="seletor-ativo" id="idioma-pt">PT</span>
+            <span class="seletor-divisor" aria-hidden="true">/</span>
+            <span id="idioma-en">EN</span>
+          </button>
+          <button
+            class="menu-botao"
+            type="button"
+            aria-label="Abrir menu"
+            aria-expanded="false"
+            aria-controls="navegacao"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="inicio">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow revela">
+            <span class="ponto" aria-hidden="true"></span>
+            Engenheiro de software · IA aplicada · Produtos
+          </p>
+          <h1 class="revela">
+            Transformo ideias complexas em <span>software útil.</span>
+          </h1>
+          <p class="hero-texto revela">
+            Sou Bruno Soares, engenheiro de software independente que desenvolve
+            produtos com IA, sistemas backend e interfaces cuidadosas. Conecto
+            decisões de produto a código que roda.
+          </p>
+          <div class="hero-ctas revela">
+            <a class="btn btn-primario" href="#projetos">
+              Conheça meus projetos
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14m-6-6 6 6-6 6" />
+              </svg>
+            </a>
+            <a class="btn btn-claro" href="#playground">
+              Abrir o playground
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M7 17 17 7M8 7h9v9" />
+              </svg>
+            </a>
+          </div>
+          <p class="hero-status revela">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20" />
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+            </svg>
+            São João Batista do Glória, MG · Brasil
+          </p>
+        </div>
+
+        <div class="hero-visual revela">
+          <div class="hero-monograma" aria-hidden="true">b</div>
+          <div class="hero-terminal" aria-hidden="true">
+            <div class="hero-terminal-topo">
+              <small>~/brunosrz/portfolio</small>
+            </div>
+            <div class="hero-terminal-conteudo">
+              <p><span class="prompt">$</span> whoami</p>
+              <p class="saida">construindo em público</p>
+              <p><span class="prompt">01</span> visão de produto</p>
+              <p><span class="prompt">02</span> engenharia profunda</p>
+              <p><span class="prompt">03</span> IA com responsabilidade</p>
+            </div>
+          </div>
+          <p class="hero-badge">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"
+              />
+            </svg>
+            Aberto a novos desafios
+          </p>
+        </div>
+      </section>
+
+      <section id="projetos" class="secao">
+        <p class="eyebrow">Projetos</p>
+        <h2>O que eu construo</h2>
+        <!-- Conteúdo estático (o JS redesenha igual): sem JS e na captura
+             do briefingjs os cards existem de verdade. -->
+        <div class="grade" id="grade-projetos">
+          <article class="card">
+            <div class="card-topo">
+              <span class="card-icone">
+                <img
+                  src="imagens/vectora.svg"
+                  alt="Logo do Vectora"
+                  width="30"
+                  height="30"
+                />
+              </span>
+              <span class="badges"
+                ><span class="badge">ai-assistant</span
+                ><span class="badge">developer-tools</span></span
+              >
+            </div>
+            <h3>Vectora</h3>
+            <p>
+              Espaço para explorar runtimes de agentes, workbenches de
+              desenvolvimento e IA sob controle humano.
+            </p>
+            <a href="https://github.com/vectora-company/vectora"
+              >Ver projeto →</a
+            >
+          </article>
+          <article class="card">
+            <div class="card-topo">
+              <span class="card-icone">
+                <img
+                  src="imagens/briefingjs.svg"
+                  alt="Logo do briefingjs"
+                  width="30"
+                  height="30"
+                />
+              </span>
+              <span class="badges"><span class="badge">figma</span></span>
+            </div>
+            <h3>briefingjs</h3>
+            <p>
+              Código ⇄ Figma sem redesenhar: plugin, builder que builda o app
+              inteiro, extensão de navegador e de VS Code.
+            </p>
+            <a href="https://github.com/brunosrz/briefingjs">Ver projeto →</a>
+          </article>
+          <article class="card">
+            <div class="card-topo">
+              <span class="card-icone">
+                <img
+                  src="imagens/bau-de-berries.webp"
+                  alt="Logo do bau-de-berries"
+                  width="30"
+                  height="30"
+                />
+              </span>
+              <span class="badges"
+                ><span class="badge">social-network</span
+                ><span class="badge">game-store</span></span
+              >
+            </div>
+            <h3>bau-de-berries</h3>
+            <p>
+              Rede social de um grupo de desenvolvimento de jogos, a caminho de
+              virar loja de jogos e assets; monorepo com backend em Workers.
+            </p>
+            <a href="https://github.com/brunosrz/bau-de-berries"
+              >Ver projeto →</a
+            >
+          </article>
+          <article class="card">
+            <div class="card-topo">
+              <span class="card-icone">
+                <img
+                  src="imagens/ability-system.svg"
+                  alt="Logo do AbilitySystem"
+                  width="30"
+                  height="30"
+                />
+              </span>
+              <span class="badges"
+                ><span class="badge">game-development</span
+                ><span class="badge">multiplayer</span></span
+              >
+            </div>
+            <h3>AbilitySystem</h3>
+            <p>
+              Framework open source, orientado a dados, para Godot 4.x em C++ e
+              GDExtension: hierarquia de tags, fases de habilidades e predição
+              multiplayer.
+            </p>
+            <a href="https://github.com/brunosrz/AbilitySystem"
+              >Ver projeto →</a
+            >
+          </article>
+          <article class="card">
+            <div class="card-topo">
+              <span class="card-icone">
+                <img
+                  src="imagens/hotel.webp"
+                  alt="Logo do hotel"
+                  width="30"
+                  height="30"
+                />
+              </span>
+              <span class="badges"
+                ><span class="badge">hotel</span
+                ><span class="badge">landing-page</span></span
+              >
+            </div>
+            <h3>hotel</h3>
+            <p>
+              Projeto de 2022 para o Casa Grande Hotel: design no Figma,
+              primeira versão em WordPress e agora refeito em HTML/CSS
+              responsivo, com SEO completo.
+            </p>
+            <a href="https://github.com/brunosrz/hotel">Ver projeto →</a>
+          </article>
+          <article class="card">
+            <div class="card-topo">
+              <span class="card-icone">
+                <img
+                  src="imagens/vectora-bot.svg"
+                  alt="Logo do Vectora Bot"
+                  width="30"
+                  height="30"
+                />
+              </span>
+              <span class="badges"
+                ><span class="badge">ai-agent</span
+                ><span class="badge">self-hosted</span></span
+              >
+            </div>
+            <h3>Vectora Bot</h3>
+            <p>
+              Agente de IA self-hosted para GitHub, WhatsApp, Slack, Discord e
+              Telegram, rodando o próprio modelo.
+            </p>
+            <a href="https://github.com/vectora-company/vectora-bot"
+              >Ver projeto →</a
+            >
+          </article>
+        </div>
+      </section>
+
+      <section id="trajetoria" class="secao">
+        <p class="eyebrow">Trajetória</p>
+        <h2>Frentes em paralelo, desde 2020.</h2>
+        <p class="leitura">
+          Comecei em 2020 com Java, publiquei jogo no GameMaker, trabalhei com
+          WordPress, aprendi Godot, passei por FlutterFlow, WeWeb e Figma e em
+          2024 passei a programar sites com Next.js e Hono; hoje meu foco é a
+          interseção entre engenharia de engines e agentes de IA. As barras são
+          proporcionais ao tempo, de 2020 até hoje, e as frentes seguem em
+          paralelo. Clique numa frente — ela fica salva pra quando você voltar.
+        </p>
+        <!-- Conteúdo estático (o JS redesenha igual): sem JS e na captura
+             do briefingjs a trajetória existe de verdade. Barras = do início
+             da frente até hoje, sem ponto final. -->
+        <div class="trajetoria">
+          <ol class="trajetoria-paradas" aria-label="Frentes da trajetória">
+            <li>
+              <button type="button" data-parada="vectora" aria-pressed="true">
+                <span class="parada-topo">
+                  <span class="parada-marco">desde mai/2026 · ativa</span>
+                  <span class="parada-titulo">Vectora — produto principal</span>
+                </span>
+                <span class="parada-trilha" style="--inicio: 45%"></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-parada="sistemas" aria-pressed="false">
+                <span class="parada-topo">
+                  <span class="parada-marco">desde 2025 · ativa</span>
+                  <span class="parada-titulo">Sistemas offline-first</span>
+                </span>
+                <span class="parada-trilha" style="--inicio: 0%"></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-parada="jogos" aria-pressed="false">
+                <span class="parada-topo">
+                  <span class="parada-marco">desde 2025 · ativa</span>
+                  <span class="parada-titulo">Jogos e motor no Godot</span>
+                </span>
+                <span class="parada-trilha" style="--inicio: 0%"></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-parada="web" aria-pressed="false">
+                <span class="parada-topo">
+                  <span class="parada-marco">desde out/2026 · ativa</span>
+                  <span class="parada-titulo">Web e produtos públicos</span>
+                </span>
+                <span class="parada-trilha" style="--inicio: 68%"></span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                data-parada="briefingjs"
+                aria-pressed="false"
+              >
+                <span class="parada-topo">
+                  <span class="parada-marco">desde dez/2026 · ativa</span>
+                  <span class="parada-titulo"
+                    >briefingjs — uma frente entre várias</span
+                  >
+                </span>
+                <span class="parada-trilha" style="--inicio: 92%"></span>
+              </button>
+            </li>
+          </ol>
+          <article class="trajetoria-detalhe" aria-live="polite">
+            <p class="detalhe-marco" id="trajetoria-marco">
+              desde mai/2026 · ativa
+            </p>
+            <h3 id="trajetoria-titulo">Vectora — produto principal</h3>
+            <p id="trajetoria-texto">
+              O Vectora é o produto principal: runtime de agentes e workbench de
+              desenvolvimento em que cada passo vira evento observável e escrita
+              só roda com aprovação humana. Começou no vectora-old, hoje é uma
+              org com engine e Vectora Bot — e segue em desenvolvimento ativo.
+            </p>
+            <p class="badges" id="trajetoria-tags">
+              <span class="badge">ai-assistant</span>
+              <span class="badge">developer-tools</span>
+            </p>
+            <a
+              id="trajetoria-link"
+              href="https://github.com/vectora-company/vectora"
+              >Ver projeto →</a
+            >
+          </article>
+        </div>
+      </section>
+
+      <section id="dados" class="secao">
+        <p class="eyebrow">Dados</p>
+        <h2>Repos e tecnologias</h2>
+        <div class="duas dados-grade">
+          <figure class="grafico">
+            <svg
+              id="grafico-svg"
+              data-briefingjs-reconhecido="grafico"
+              viewBox="0 0 320 200"
+              role="img"
+              aria-label="Gráfico de repos públicos por linguagem principal"
+            >
+              <rect
+                x="18"
+                y="25.0"
+                width="34"
+                height="140.0"
+                rx="6"
+                fill="var(--blue)"
+                opacity="1.00"
+              ></rect>
+              <text
+                x="35"
+                y="17.0"
+                text-anchor="middle"
+                fill="var(--text)"
+                font-size="12"
+                font-weight="700"
+              >
+                8
+              </text>
+              <text
+                x="35"
+                y="188"
+                text-anchor="middle"
+                fill="var(--muted)"
+                font-size="10.5"
+              >
+                TypeScript
+              </text>
+              <rect
+                x="68"
+                y="60.0"
+                width="34"
+                height="105.0"
+                rx="6"
+                fill="var(--blue)"
+                opacity="0.86"
+              ></rect>
+              <text
+                x="85"
+                y="52.0"
+                text-anchor="middle"
+                fill="var(--text)"
+                font-size="12"
+                font-weight="700"
+              >
+                6
+              </text>
+              <text
+                x="85"
+                y="188"
+                text-anchor="middle"
+                fill="var(--muted)"
+                font-size="10.5"
+              >
+                Python
+              </text>
+              <rect
+                x="118"
+                y="112.5"
+                width="34"
+                height="52.5"
+                rx="6"
+                fill="var(--blue)"
+                opacity="0.66"
+              ></rect>
+              <text
+                x="135"
+                y="104.5"
+                text-anchor="middle"
+                fill="var(--text)"
+                font-size="12"
+                font-weight="700"
+              >
+                3
+              </text>
+              <text
+                x="135"
+                y="188"
+                text-anchor="middle"
+                fill="var(--muted)"
+                font-size="10.5"
+              >
+                HTML
+              </text>
+              <rect
+                x="168"
+                y="130.0"
+                width="34"
+                height="35.0"
+                rx="6"
+                fill="var(--blue)"
+                opacity="0.59"
+              ></rect>
+              <text
+                x="185"
+                y="122.0"
+                text-anchor="middle"
+                fill="var(--text)"
+                font-size="12"
+                font-weight="700"
+              >
+                2
+              </text>
+              <text
+                x="185"
+                y="188"
+                text-anchor="middle"
+                fill="var(--muted)"
+                font-size="10.5"
+              >
+                C++
+              </text>
+              <rect
+                x="218"
+                y="130.0"
+                width="34"
+                height="35.0"
+                rx="6"
+                fill="var(--blue)"
+                opacity="0.59"
+              ></rect>
+              <text
+                x="235"
+                y="122.0"
+                text-anchor="middle"
+                fill="var(--text)"
+                font-size="12"
+                font-weight="700"
+              >
+                2
+              </text>
+              <text
+                x="235"
+                y="188"
+                text-anchor="middle"
+                fill="var(--muted)"
+                font-size="10.5"
+              >
+                GDScript
+              </text>
+              <rect
+                x="268"
+                y="147.5"
+                width="34"
+                height="17.5"
+                rx="6"
+                fill="var(--blue)"
+                opacity="0.52"
+              ></rect>
+              <text
+                x="285"
+                y="139.5"
+                text-anchor="middle"
+                fill="var(--text)"
+                font-size="12"
+                font-weight="700"
+              >
+                1
+              </text>
+              <text
+                x="285"
+                y="188"
+                text-anchor="middle"
+                fill="var(--muted)"
+                font-size="10.5"
+              >
+                Rust
+              </text>
+            </svg>
+            <figcaption>
+              Repos públicos por linguagem principal · brunosrz +
+              vectora-company (27 repos)
+            </figcaption>
+          </figure>
+          <div class="tabela-wrap">
+            <table id="tabela-repos">
+              <thead>
+                <tr>
+                  <th>
+                    <button type="button" data-ordena="nome">Repo</button>
+                  </th>
+                  <th>
+                    <button type="button" data-ordena="stack">Stack</button>
+                  </th>
+                  <th>
+                    <button type="button" data-ordena="tipo">Tópicos</button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>AbilitySystem</td>
+                  <td>C++ + GDExtension</td>
+                  <td>game-development, multiplayer</td>
+                </tr>
+                <tr>
+                  <td>bau-de-berries</td>
+                  <td>TanStack + Workers</td>
+                  <td>social-network, game-store</td>
+                </tr>
+                <tr>
+                  <td>hotel</td>
+                  <td>HTML + CSS</td>
+                  <td>hotel, landing-page</td>
+                </tr>
+                <tr>
+                  <td>briefingjs</td>
+                  <td>TypeScript</td>
+                  <td>figma</td>
+                </tr>
+                <tr>
+                  <td>Vectora</td>
+                  <td>TanStack + Rust</td>
+                  <td>ai-assistant, developer-tools</td>
+                </tr>
+                <tr>
+                  <td>Vectora Bot</td>
+                  <td>TypeScript + Bun</td>
+                  <td>ai-agent, self-hosted</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <section class="carrossel" aria-label="Projetos em destaque">
+          <button
+            type="button"
+            class="carrossel-seta esq"
+            aria-label="Anterior"
+          >
+            ‹
+          </button>
+          <div class="carrossel-trilho" id="carrossel-trilho">
+            <article class="carrossel-item">
+              <span class="badges"
+                ><span class="badge">ai-assistant</span
+                ><span class="badge">developer-tools</span></span
+              >
+              <h3>Vectora</h3>
+              <p>
+                Espaço para explorar runtimes de agentes, workbenches de
+                desenvolvimento e IA sob controle humano.
+              </p>
+            </article>
+            <article class="carrossel-item">
+              <span class="badges"><span class="badge">figma</span></span>
+              <h3>briefingjs</h3>
+              <p>
+                Código ⇄ Figma sem redesenhar: plugin, builder que builda o app
+                inteiro, extensão de navegador e de VS Code.
+              </p>
+            </article>
+            <article class="carrossel-item">
+              <span class="badges"
+                ><span class="badge">social-network</span
+                ><span class="badge">game-store</span></span
+              >
+              <h3>bau-de-berries</h3>
+              <p>
+                Rede social de um grupo de desenvolvimento de jogos, a caminho
+                de virar loja de jogos e assets; monorepo com backend em
+                Workers.
+              </p>
+            </article>
+            <article class="carrossel-item">
+              <span class="badges"
+                ><span class="badge">game-development</span
+                ><span class="badge">multiplayer</span></span
+              >
+              <h3>AbilitySystem</h3>
+              <p>
+                Framework open source, orientado a dados, para Godot 4.x em C++
+                e GDExtension: hierarquia de tags, fases de habilidades e
+                predição multiplayer.
+              </p>
+            </article>
+            <article class="carrossel-item">
+              <span class="badges"
+                ><span class="badge">hotel</span
+                ><span class="badge">landing-page</span></span
+              >
+              <h3>hotel</h3>
+              <p>
+                Projeto de 2022 para o Casa Grande Hotel: design no Figma,
+                primeira versão em WordPress e agora refeito em HTML/CSS
+                responsivo, com SEO completo.
+              </p>
+            </article>
+            <article class="carrossel-item">
+              <span class="badges"
+                ><span class="badge">ai-agent</span
+                ><span class="badge">self-hosted</span></span
+              >
+              <h3>Vectora Bot</h3>
+              <p>
+                Agente de IA self-hosted para GitHub, WhatsApp, Slack, Discord e
+                Telegram, rodando o próprio modelo.
+              </p>
+            </article>
+          </div>
+          <button type="button" class="carrossel-seta dir" aria-label="Próximo">
+            ›
+          </button>
+        </section>
+      </section>
+
+      <section id="playground" class="secao playground">
+        <p class="eyebrow">Laboratório</p>
+        <h2>Playground</h2>
+        <p class="leitura">
+          Mexa, quebre, recarregue — cada aba é um pedaço do que eu construo,
+          rodando de verdade nesta página, e o estado sobrevive ao reload.
+        </p>
+        <div class="tabs" role="tablist" aria-label="Playground">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-aba="editor"
+          >
+            Editor
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-aba="terminal"
+          >
+            Terminal
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-aba="grafo"
+          >
+            Grafo
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-aba="markdown"
+          >
+            Markdown
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-aba="pdf">
+            PDF
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-aba="jogo"
+          >
+            Jogo
+          </button>
+        </div>
+
+        <div class="tab-painel pg-janela" data-painel="editor">
+          <div class="pg-topo">
+            <span class="pg-titulo">~/brunosrz/playground/editor</span>
+            <span class="pg-acoes">
+              <button
+                type="button"
+                class="pg-acao secundaria"
+                id="resetar-codigo"
+              >
+                Resetar
+              </button>
+              <button type="button" class="pg-acao" id="rodar-codigo">
+                Rodar
+              </button>
+            </span>
+          </div>
+          <div class="editor-abas" role="tablist" aria-label="Arquivos">
+            <button
+              type="button"
+              data-arquivo="briefingjs"
+              role="tab"
+              aria-selected="true"
+            >
+              briefingjs.ts
+            </button>
+            <button
+              type="button"
+              data-arquivo="vectora"
+              role="tab"
+              aria-selected="false"
+            >
+              vectora.rs
+            </button>
+            <button
+              type="button"
+              data-arquivo="imagens"
+              role="tab"
+              aria-selected="false"
+            >
+              otimizar_imagens.py
+            </button>
+            <button
+              type="button"
+              data-arquivo="healthcheck"
+              role="tab"
+              aria-selected="false"
+            >
+              healthcheck.go
+            </button>
+            <button
+              type="button"
+              data-arquivo="ability"
+              role="tab"
+              aria-selected="false"
+            >
+              player_fighter.gd
+            </button>
+          </div>
+          <div class="editor-grade">
+            <div
+              id="monaco"
+              role="application"
+              aria-label="Editor de código Monaco"
+            ></div>
+            <div class="editor-saida">
+              <p class="pg-rotulo">Saída</p>
+              <div
+                id="saida-xterm"
+                role="log"
+                aria-label="Saída do código (terminal)"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-painel pg-janela" data-painel="terminal" hidden>
+          <div class="pg-topo">
+            <span class="pg-titulo">~/brunosrz/playground/terminal</span>
+            <span class="pg-meta">xterm.js</span>
+          </div>
+          <div
+            id="xterm"
+            role="application"
+            aria-label="Terminal interativo"
+          ></div>
+          <p class="dica pg-status">
+            Comandos: help, print("oi"), 2+10, projetos, briefingjs build
+          </p>
+        </div>
+
+        <div class="tab-painel pg-janela" data-painel="grafo" hidden>
+          <div class="pg-topo">
+            <span class="pg-titulo">~/brunosrz/playground/grafo</span>
+            <span class="pg-meta" id="grafo-meta">dados reais dos repos</span>
+          </div>
+          <div class="grafo-barra">
+            <button
+              type="button"
+              class="pg-acao secundaria"
+              id="grafo-voltar"
+              disabled
+            >
+              ← Voltar
+            </button>
+            <nav class="grafo-trilha" id="grafo-trilha" aria-label="Grafo">
+              <button type="button" class="atual">brunosrz</button>
+            </nav>
+            <span class="grafo-busca">
+              <input
+                id="grafo-busca"
+                list="grafo-busca-lista"
+                placeholder="Buscar no grafo"
+                aria-label="Buscar no grafo"
+              />
+              <datalist id="grafo-busca-lista"></datalist>
+            </span>
+            <span class="grafo-zoom">
+              <button
+                type="button"
+                id="grafo-zoom-menos"
+                aria-label="Diminuir zoom do grafo"
+              >
+                −
+              </button>
+              <span id="grafo-zoom-nivel">100%</span>
+              <button
+                type="button"
+                id="grafo-zoom-mais"
+                aria-label="Aumentar zoom do grafo"
+              >
+                +
+              </button>
+              <button type="button" id="grafo-centralizar">Ver tudo</button>
+            </span>
+          </div>
+          <div class="grafo-grade">
+            <svg
+              id="grafo-svg"
+              data-briefingjs-reconhecido="grafo"
+              viewBox="0 0 900 560"
+              role="img"
+              aria-label="Grafo do ecossistema de projetos"
+            >
+              <text class="grafo-vazio" id="grafo-vazio" x="450" y="280">
+                Carregando grafo…
+              </text>
+            </svg>
+            <aside id="grafo-detalhe">
+              <h3>Carregando grafo…</h3>
+              <p>Buscando o grafo.json com os nós reais dos clones locais.</p>
+            </aside>
+          </div>
+          <p class="dica pg-status" id="grafo-status">
+            Dados reais dos clones locais (tools/gerar-grafo.py). Todos os nós
+            na mesma tela: clique e a câmera dá zoom no nó e nos vizinhos;
+            arraste um nó ou o fundo, roda dá zoom, Esc volta.
+          </p>
+        </div>
+
+        <div class="tab-painel pg-janela" data-painel="markdown" hidden>
+          <div class="pg-topo">
+            <span class="pg-titulo">~/brunosrz/playground/markdown</span>
+            <span class="pg-meta">ao vivo</span>
+            <button
+              type="button"
+              class="pg-acao secundaria"
+              id="resetar-markdown"
+            >
+              Resetar
+            </button>
+          </div>
+          <div class="markdown-grade">
+            <div class="pg-subpainel">
+              <p class="pg-rotulo">Fonte</p>
+              <textarea
+                id="markdown-fonte"
+                rows="12"
+                aria-label="Markdown editável"
+              >
+# briefingjs
+
+**Código ⇄ Figma**, sem redesenhar.
+
+- Plugin pro Figma
+- Builder que builda o app inteiro
+- Extensão de navegador
+- Extensão de VS Code
+
+&gt; Promessa não é entrega: a gente mede.</textarea>
+            </div>
+            <div class="pg-subpainel">
+              <p class="pg-rotulo">Prévia</p>
+              <div id="markdown-saida" class="markdown-saida">
+                <h1>briefingjs</h1>
+                <p><strong>Código ⇄ Figma</strong>, sem redesenhar.</p>
+                <ul>
+                  <li>Plugin pro Figma</li>
+                  <li>Builder que builda o app inteiro</li>
+                  <li>Extensão de navegador</li>
+                  <li>Extensão de VS Code</li>
+                </ul>
+                <blockquote>Promessa não é entrega: a gente mede.</blockquote>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-painel pg-janela" data-painel="pdf" hidden>
+          <div class="pg-topo">
+            <span class="pg-titulo"
+              >~/brunosrz/playground/relatorio-briefingjs.pdf</span
+            >
+            <span class="pg-meta">pdfjs</span>
+          </div>
+          <div class="pdf-corpo">
+            <canvas
+              id="pdf-canvas"
+              aria-label="Relatório técnico do briefingjs em PDF"
+            ></canvas>
+            <div class="pdf-controles">
+              <button type="button" id="pdf-anterior">Anterior</button>
+              <span id="pdf-pagina">Página 1</span>
+              <button type="button" id="pdf-proxima">Próxima</button>
+              <button type="button" id="pdf-zoom-menos">Zoom −</button>
+              <button type="button" id="pdf-zoom-mais">Zoom +</button>
+            </div>
+          </div>
+          <p class="dica pg-status" id="pdf-aviso">
+            Relatório técnico do briefingjs em PDF via pdfjs. Arraste pra
+            navegar; a roda do mouse dá zoom dentro da página.
+          </p>
+        </div>
+
+        <div class="tab-painel pg-janela" data-painel="jogo" hidden>
+          <div class="pg-topo">
+            <span class="pg-titulo">~/brunosrz/playground/jogo</span>
+            <span class="pg-meta">canvas</span>
+          </div>
+          <div class="jogo-grade">
+            <div class="jogo-info">
+              <h3>Cobrinha, a minha do Godot</h3>
+              <p class="leitura">
+                A Cobrinha que eu fiz na Godot, refeita aqui: tabuleiro 18×18,
+                comidas e obstáculos configuráveis e as músicas originais
+                revezando. Pontos são o tamanho dela; recorde, tempo e partida
+                ficam salvos.
+              </p>
+              <div class="jogo-placar">
+                <div>
+                  <p class="jogo-rotulo">Pontos</p>
+                  <p class="jogo-numero" id="jogo-pontos">3</p>
+                </div>
+                <div>
+                  <p class="jogo-rotulo">Recorde</p>
+                  <p class="jogo-numero" id="jogo-recorde">3</p>
+                </div>
+                <div>
+                  <p class="jogo-rotulo">Tempo</p>
+                  <p class="jogo-numero" id="jogo-tempo">0:00</p>
+                </div>
+                <div>
+                  <p class="jogo-rotulo">Melhor tempo</p>
+                  <p class="jogo-numero" id="jogo-melhor-tempo">0:00</p>
+                </div>
+              </div>
+              <div class="jogo-opcoes">
+                <label class="jogo-opcao">
+                  <span>Comidas</span>
+                  <input
+                    id="jogo-comidas"
+                    type="range"
+                    min="1"
+                    max="8"
+                    step="1"
+                    value="2"
+                  />
+                  <output id="jogo-comidas-valor" for="jogo-comidas">2</output>
+                </label>
+                <label class="jogo-opcao">
+                  <span>Obstáculos</span>
+                  <input
+                    id="jogo-obstaculos"
+                    type="range"
+                    min="0"
+                    max="12"
+                    step="1"
+                    value="2"
+                  />
+                  <output id="jogo-obstaculos-valor" for="jogo-obstaculos">
+                    2
+                  </output>
+                </label>
+                <label class="jogo-opcao">
+                  <span>Volume</span>
+                  <input
+                    id="jogo-volume"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="50"
+                  />
+                  <output id="jogo-volume-valor" for="jogo-volume">50%</output>
+                </label>
+              </div>
+              <div class="jogo-acoes">
+                <button type="button" class="pg-acao" id="jogo-alternar">
+                  Continuar
+                </button>
+                <button
+                  type="button"
+                  class="pg-acao secundaria"
+                  id="jogo-reiniciar"
+                >
+                  Reiniciar
+                </button>
+                <button type="button" class="pg-acao secundaria" id="jogo-mudo">
+                  Mutar
+                </button>
+              </div>
+              <p class="dica" id="jogo-status" aria-live="polite">
+                Pausado — aperte as setas, WASD ou espaço para continuar.
+              </p>
+            </div>
+            <div class="jogo-palco">
+              <canvas
+                id="jogo-canvas"
+                tabindex="0"
+                aria-label="Jogo da Cobrinha jogável"
+              ></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contato no padrão da página de contato do
+           infinity-projects-studio-entertainment: duas colunas, lista
+           numerada com ícones à esquerda e card à direita — aqui o
+           card carrega o formulário validado na mão. -->
+      <section id="contato" class="secao contato">
+        <div class="contato-info">
+          <p class="eyebrow">Vamos conversar</p>
+          <h2 class="contato-titulo">
+            Tem um problema interessante
+            <span>para resolver?</span>
+          </h2>
+          <p class="leitura">
+            Estou aberto a conversas sobre engenharia de software, IA aplicada,
+            ferramentas para devs e desenvolvimento de produtos. Conte o que
+            você está criando.
+          </p>
+          <div class="contato-itens">
+            <div class="contato-item">
+              <span class="contato-marca">01</span>
+              <span class="contato-icone">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+              <div>
+                <h3>Conversa direta</h3>
+                <p>
+                  Sem intermediário: você fala com quem projeta, constrói e
+                  entrega.
+                </p>
+              </div>
+            </div>
+            <div class="contato-item">
+              <span class="contato-marca">02</span>
+              <span class="contato-icone">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+              <div>
+                <h3>Problema antes da solução</h3>
+                <p>
+                  Primeiro entender o que precisa existir; a stack vem depois, a
+                  serviço do produto.
+                </p>
+              </div>
+            </div>
+            <div class="contato-item">
+              <span class="contato-marca">03</span>
+              <span class="contato-icone">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3ZM19 15l.9 2.6L22.5 18.5l-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9L19 15Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+              <div>
+                <h3>Feature, não só código</h3>
+                <p>
+                  Entrega com a qualidade e a agilidade que ela precisa: testes,
+                  CI e distribuição.
+                </p>
+              </div>
+            </div>
+          </div>
+          <button
+            class="btn btn-claro"
+            type="button"
+            data-abre-dialog
+            style="margin-top: 24px"
+          >
+            Vamos conversar
+          </button>
+        </div>
+        <div class="contato-card">
+          <div class="contato-card-topo">
+            <span class="contato-card-rotulo">Mensagem</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect
+                x="2"
+                y="4"
+                width="20"
+                height="16"
+                rx="2"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+              />
+              <path
+                d="m22 7-10 6L2 7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <h3 class="contato-card-titulo">Conte o que você está criando</h3>
+          <p class="contato-card-texto">
+            Preencha e a mensagem sai pronta; respondo pelo e-mail que você
+            deixar.
+          </p>
+          <form id="form-contato" novalidate>
+            <label>
+              Nome
+              <input name="nome" type="text" autocomplete="name" required />
+              <span class="erro" data-erro="nome"></span>
+            </label>
+            <label>
+              E-mail
+              <input name="email" type="email" autocomplete="email" required />
+              <span class="erro" data-erro="email"></span>
+            </label>
+            <label>
+              WhatsApp
+              <input
+                name="whatsapp"
+                type="tel"
+                autocomplete="tel"
+                inputmode="tel"
+                placeholder="(11) 99999-9999"
+                required
+              />
+              <span class="erro" data-erro="whatsapp"></span>
+            </label>
+            <label>
+              Mensagem
+              <textarea name="mensagem" rows="3" required></textarea>
+              <span class="erro" data-erro="mensagem"></span>
+            </label>
+            <button class="btn btn-primario contato-enviar" type="submit">
+              Enviar
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M7 17 17 7M8 7h9v9"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+            <p class="form-ok" id="form-ok" hidden>
+              Mensagem pronta pra enviar. Obrigado!
+            </p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="rodape-inner">
+        <a
+          class="logo rodape-logo"
+          href="#inicio"
+          aria-label="brunosrz — início"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 20V4h7a5 5 0 0 1 0 10H4m0 0h8a5 5 0 0 1 0 6H4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          brunosrz
+        </a>
+        <bruno-status class="rodape-status">
+          Engenheiro de software independente · IA aplicada
+        </bruno-status>
+        <a class="voltar-topo" href="#inicio">
+          Voltar ao topo
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 19V5m-7 7 7-7 7 7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+        <span class="rodape-copy">© 2026</span>
+      </div>
+    </footer>
+
+    <dialog id="dialog-contato" aria-labelledby="dialog-titulo">
+      <h2 id="dialog-titulo">Vamos conversar</h2>
+      <p>
+        Aberto a conversas sobre engenharia de software, IA aplicada,
+        ferramentas para devs e desenvolvimento de produtos.
+      </p>
+      <div class="dialog-acoes">
+        <a class="btn btn-primario" href="https://github.com/brunosrz"
+          >Meu GitHub</a
+        >
+        <button type="button" class="btn btn-claro" id="fecha-dialog">
+          Fechar
+        </button>
+      </div>
+    </dialog>
+
+    <script src="node_modules/@xterm/xterm/lib/xterm.js"></script>
+    <script src="node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+    <script src="node_modules/mathjs/lib/browser/math.js"></script>
+    <script src="node_modules/monaco-editor/min/vs/loader.js"></script>
+    <!-- Lit sem bundler: importmap resolve os bare specifiers
+         pros arquivos locais do node_modules deste lab. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "lit": "./node_modules/lit/index.js",
+          "lit-element": "./node_modules/lit-element/index.js",
+          "lit-element/": "./node_modules/lit-element/",
+          "lit-html": "./node_modules/lit-html/lit-html.js",
+          "lit-html/": "./node_modules/lit-html/",
+          "@lit/reactive-element": "./node_modules/@lit/reactive-element/reactive-element.js",
+          "@lit/reactive-element/": "./node_modules/@lit/reactive-element/"
+        }
+      }
+    </script>
+    <!-- ?v= quebra o cache do navegador local quando o JS muda -->
+    <script type="module" src="js/main.js?v=dist-raiz"></script>
+  </body>
+</html>

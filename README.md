@@ -224,3 +224,7 @@ iniciam outros workflows. O fluxo de release não publica os aplicativos.
 - [Contrato JSON do sistema Python legado](docs/json-contract.md)
 - Planos de negócio, divulgação, delivery, investimentos e receitas nos
   arquivos Markdown da raiz.
+
+## Ecossistema com o Delivery
+
+Regras de negócio e papel de cada aplicativo, ERP, PDV, cliente, restaurante e entregador, em [docs/ecossistema-delivery-erp-pdv.md](docs/ecossistema-delivery-erp-pdv.md).
