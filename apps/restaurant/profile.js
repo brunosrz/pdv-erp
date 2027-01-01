@@ -189,7 +189,7 @@ function renderList() {
               <span class="font-mulish text-sm text-inactive dark:text-gray-4">Pausar fecha a loja para novos pedidos.</span>
             </span>${toggleSwitch("storeOpen", "Loja aberta", settings.storeOpen)}
           </div>`,
-        "@min-[820px]:col-span-7 @min-[820px]:row-span-3",
+        "@min-[820px]:col-span-6 @min-[820px]:row-span-3",
       )}
       ${section(
         "Delivery",
@@ -203,17 +203,17 @@ function renderList() {
             "Taxa, pedido mínimo e preparo",
             `R$ ${settings.deliveryFee} · mín. R$ ${settings.minOrder} · ${settings.prepTime} min`,
           ),
-        "@min-[820px]:col-span-5",
+        "@min-[820px]:col-span-6",
       )}
       ${section(
         "Formas de pagamento",
         row("pagamento", "Formas aceitas", paymentSummary()),
-        "@min-[820px]:col-span-5",
+        "@min-[820px]:col-span-6",
       )}
       ${section(
         "Pedidos",
         row("notificacoes", "Notificações", notifySummary()),
-        "@min-[820px]:col-span-5",
+        "@min-[820px]:col-span-6",
       )}
       ${section(
         "Preferências",
