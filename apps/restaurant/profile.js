@@ -1,6 +1,12 @@
 // Perfil: configurações da loja, persistidas neste aparelho.
 const defaults = {
   storeName: "brunosrz",
+  storeIcon: "",
+  storeAddress: "",
+  storeWhatsapp: "",
+  storeEmail: "",
+  username: "brunosrz",
+  passwordHash: "",
   storeFormat: "ambos",
   storeOpen: true,
   openTime: "18:00",
@@ -55,15 +61,14 @@ function applyTheme() {
 function paint() {
   document.querySelector("#store-name-label").textContent =
     settings.storeName || "brunosrz";
+  const icon = settings.storeIcon || "public/placeholder.png";
+  document.querySelector("#store-icon-preview").src = icon;
+  document.querySelector("#store-icon-thumb").src = icon;
   const status = document.querySelector("#store-status");
   status.textContent = settings.storeOpen ? "Aberta" : "Pausada";
   status.className = `rounded-md px-2.5 py-1 font-mulish font-bold text-sm text-text-primary-dark ${settings.storeOpen ? "bg-success" : "bg-danger"}`;
-  document
-    .querySelectorAll("[data-toggle], [data-erp-toggle]")
-    .forEach((button) => {
-      const on = Boolean(
-        settings[button.dataset.toggle || button.dataset.erpToggle],
-      );
+  document.querySelectorAll("[data-toggle]").forEach((button) => {
+    const on = Boolean(settings[button.dataset.toggle]);
     button.setAttribute("aria-checked", String(on));
     button.classList.toggle("bg-accent-soft", on);
     button.classList.toggle("bg-gray-3", !on);
@@ -72,15 +77,8 @@ function paint() {
       ? "translateX(20px)"
       : "translateX(0)";
   });
-  document.querySelectorAll("[data-erp-value]").forEach((el) => {
-    el.textContent = settings[el.dataset.erpValue] ?? "";
-  });
-  document
-    .querySelectorAll("[data-erp-chip], [data-chip]")
-    .forEach((button) => {
-    const on =
-      settings[button.dataset.chip || button.dataset.erpChip] ===
-      button.dataset.value;
+  document.querySelectorAll("[data-chip]").forEach((button) => {
+    const on = settings[button.dataset.chip] === button.dataset.value;
     button.classList.toggle("bg-accent-soft", on);
     button.classList.toggle("text-text-primary-dark", on);
     button.classList.toggle("bg-gray-2", !on);
@@ -141,10 +139,82 @@ document.querySelectorAll("[data-day]").forEach((button) =>
 );
 document.querySelectorAll("[data-field]").forEach((input) =>
   input.addEventListener("change", () => {
-    settings[input.dataset.field] = input.value.trim();
+    const value = input.value.trim();
+    if (
+      input.dataset.field === "storeEmail" &&
+      value &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+    ) {
+      paint();
+      toast("E-mail inválido");
+      return;
+    }
+    if (
+      input.dataset.field === "storeWhatsapp" &&
+      value &&
+      value.replace(/\D/g, "").length < 10
+    ) {
+      paint();
+      toast("WhatsApp incompleto");
+      return;
+    }
+    settings[input.dataset.field] = value;
     save();
   }),
 );
+
+// Ícone da loja: upload com preview, guardado neste aparelho.
+const iconInput = document.querySelector("#store-icon-input");
+document
+  .querySelector("#store-icon-button")
+  .addEventListener("click", () => iconInput.click());
+iconInput.addEventListener("change", () => {
+  const file = iconInput.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    settings.storeIcon = reader.result;
+    save("Ícone da loja salvo");
+  };
+  reader.readAsDataURL(file);
+  iconInput.value = "";
+});
+
+// Troca de senha do preview: só o hash fica no storage, nunca o texto.
+async function hashPassword(text) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(text),
+  );
+  return [...new Uint8Array(digest)]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+document
+  .querySelector("#change-password")
+  .addEventListener("click", async () => {
+    const current = document.querySelector("#pwd-current");
+    const next = document.querySelector("#pwd-new");
+    const confirm = document.querySelector("#pwd-confirm");
+    const feedback = document.querySelector("#password-feedback");
+    const fail = (text) => {
+      feedback.textContent = text;
+      toast(text);
+    };
+    if (
+      settings.passwordHash &&
+      (await hashPassword(current.value)) !== settings.passwordHash
+    )
+      return fail("Senha atual incorreta");
+    if (next.value.length < 4)
+      return fail("A nova senha precisa de pelo menos 4 caracteres");
+    if (next.value !== confirm.value)
+      return fail("A confirmação não bate com a nova senha");
+    settings.passwordHash = await hashPassword(next.value);
+    current.value = next.value = confirm.value = "";
+    feedback.textContent = "Senha alterada neste aparelho.";
+    save("Senha alterada");
+  });
 document
   .querySelector("#logout")
   .addEventListener("click", () =>
