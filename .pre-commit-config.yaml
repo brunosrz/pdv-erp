@@ -69,7 +69,7 @@ repos:
         language: node
         additional_dependencies: [prettier@3.9.10]
         types_or: [javascript, jsx, ts, tsx, json, yaml, markdown, css]
-        files: ^(apps/(erp|pdv|api)/(src|test)/|apps/restaurant/|packages/(ui|pdv-sync|i18n)/(src|test)/|scripts/).+\.(js|jsx|ts|tsx|mjs|cjs|mts|css|html|json)$
+        files: ^(apps/(erp|pdv|api)/(src|test)/|apps/restaurant/|packages/(ui|sync|i18n)/(src|test)/|utils/).+\.(js|jsx|ts|tsx|mjs|cjs|mts|css|html|json)$
         exclude: (^|/)routeTree\.gen\.ts$|(^|/)worker-configuration\.d\.ts$
       - id: ui-lint
         name: Shared UI ESLint
@@ -97,7 +97,7 @@ repos:
         entry: pnpm lint:sync
         language: system
         types_or: [javascript, jsx, ts, tsx]
-        files: ^packages/pdv-sync/.*\.(js|jsx|ts|tsx)$
+        files: ^packages/sync/.*\.(js|jsx|ts|tsx)$
         pass_filenames: false
       - id: api-lint
         name: API ESLint

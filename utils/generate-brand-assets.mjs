@@ -4,8 +4,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Resvg } from "@resvg/resvg-js";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const brandDirectory = join(root, "assets", "brand");
-const fontsDirectory = join(root, "assets", "fonts");
+const brandDirectory = join(root, "packages", "assets", "brand");
+const fontsDirectory = join(root, "packages", "assets", "fonts");
 const fontFiles = [
   join(fontsDirectory, "Lobster-Regular.ttf"),
   join(fontsDirectory, "Oswald-SemiBold.ttf"),
@@ -95,7 +95,7 @@ async function writePng(svg, destination, width) {
 function runSvgFormatter(paths) {
   const result = spawnSync(
     "uv",
-    ["run", "python", "scripts/optimize_svg_files.py", ...paths],
+    ["run", "python", "utils/optimize_svg_files.py", ...paths],
     {
       cwd: root,
       stdio: "inherit",

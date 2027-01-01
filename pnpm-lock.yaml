@@ -210,7 +210,7 @@ importers:
         version: 2.4.0
       "@sabores/pdv-sync":
         specifier: workspace:*
-        version: link:../../packages/pdv-sync
+        version: link:../../packages/sync
       hono:
         specifier: ^4.10.6
         version: 4.13.14
@@ -407,7 +407,7 @@ importers:
         version: link:../../packages/i18n
       "@sabores/pdv-sync":
         specifier: workspace:*
-        version: link:../../packages/pdv-sync
+        version: link:../../packages/sync
       "@sabores/ui":
         specifier: workspace:*
         version: link:../../packages/ui
@@ -517,7 +517,7 @@ importers:
 
   packages/i18n: {}
 
-  packages/pdv-sync:
+  packages/sync:
     devDependencies:
       "@eslint/js":
         specifier: ^10.0.1

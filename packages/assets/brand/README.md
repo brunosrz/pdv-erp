@@ -3,7 +3,7 @@
 Os vetores desta pasta são a fonte de verdade para logo, favicon e cartões de
 compartilhamento do ERP e do PDV. A marca principal e os cartões usam o SVG
 editável completo enviado para o projeto, incluindo a faixa vermelha e o slogan.
-A fonte original fica versionada em `assets/brand/logo.svg` e é publicada como
+A fonte original fica versionada em `packages/assets/brand/logo.svg` e é publicada como
 `logo.svg` nos dois apps. Os cartões identificam cada app abaixo da linha
 divisória.
 
@@ -18,10 +18,10 @@ e a licença SIL Open Font License incluídos nos apps; o desenho do logotipo n�
 depende de fontes instaladas nem de requisições externas.
 
 As fontes de origem e suas licenças SIL Open Font License estão em
-`assets/fonts/`. Para regenerar SVG, PNG transparentes, ICO, manifestos,
+`packages/assets/fonts/`. Para regenerar SVG, PNG transparentes, ICO, manifestos,
 `robots.txt` e `_headers` publicados pelos dois apps, execute
 `pnpm assets:brand`. A origem vetorial do favicon enviada para o projeto está
-em `assets/brand/favicon.svg`. O ERP recebe um marcador azul no favicon; o PDV
+em `packages/assets/brand/favicon.svg`. O ERP recebe um marcador azul no favicon; o PDV
 recebe o mesmo marcador em vermelho.
 
 Os apps exigem login. Por isso, os metadados incluem títulos, descrições,
