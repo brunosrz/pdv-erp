@@ -22,12 +22,15 @@ function applyDevice(key) {
 
 if (matchMedia("(min-width: 768px)").matches) {
   const select = document.createElement("div");
-  select.className = "device-select group fixed bottom-[76px] left-4 z-[80] flex flex-col motion-safe:transition-[width] motion-safe:duration-[280ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]";
+  select.className =
+    "device-select group fixed bottom-[76px] left-4 z-[80] flex flex-col motion-safe:transition-[width] motion-safe:duration-[280ms] motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]";
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "flex items-center justify-between gap-3 w-full h-9 px-3 border-0 rounded-md bg-black-1 text-paper font-josefin text-base font-medium cursor-pointer dark:bg-paper dark:text-black-1";
+  button.className =
+    "flex items-center justify-between gap-3 w-full whitespace-nowrap h-9 px-3 border-0 rounded-md bg-black-1 text-paper font-josefin text-base font-medium cursor-pointer dark:bg-paper dark:text-black-1";
   const menu = document.createElement("div");
-  menu.className = "device-menu flex flex-col -order-1 w-[180px] mb-1 overflow-hidden rounded-md bg-paper text-black-1 opacity-0 translate-y-1 pointer-events-none max-h-0 group-[.open]:max-h-[320px] motion-safe:transition-[opacity,transform,max-height] motion-safe:duration-[220ms] motion-safe:ease-out group-[.open]:opacity-100 group-[.open]:translate-y-0 group-[.open]:pointer-events-auto [&_button]:py-2 [&_button]:px-3 [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-text-primary dark:text-text-primary-dark [&_button]:font-josefin [&_button]:text-base [&_button]:text-left [&_button]:cursor-pointer [&_button:hover]:bg-accent-soft [&_button:hover]:text-text-primary-dark";
+  menu.className =
+    "device-menu flex flex-col -order-1 w-full mb-1 overflow-hidden rounded-md bg-paper text-black-1 opacity-0 translate-y-1 pointer-events-none max-h-0 group-[.open]:max-h-[320px] motion-safe:transition-[opacity,transform,max-height] motion-safe:duration-[220ms] motion-safe:ease-out group-[.open]:opacity-100 group-[.open]:translate-y-0 group-[.open]:pointer-events-auto [&_button]:py-2 [&_button]:px-3 [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-text-primary dark:text-text-primary-dark [&_button]:font-josefin [&_button]:text-base [&_button]:text-left [&_button]:cursor-pointer [&_button:hover]:bg-accent-soft [&_button:hover]:text-text-primary-dark";
   let current = localStorage.getItem("device") || "galaxy";
   const label = () => devices[current]?.name || "Desktop";
   button.innerHTML = `<span>${label()}</span><span aria-hidden="true">▾</span>`;
@@ -46,9 +49,12 @@ if (matchMedia("(min-width: 768px)").matches) {
     menu.append(option);
   }
   const syncWidth = () => {
-    select.style.width = select.classList.contains("open")
-      ? "180px"
-      : `${button.scrollWidth}px`;
+    if (select.classList.contains("open")) {
+      select.style.width = "180px";
+      return;
+    }
+    select.style.width = "auto";
+    select.style.width = `${button.offsetWidth}px`;
   };
   button.addEventListener("click", (event) => {
     event.stopPropagation();
