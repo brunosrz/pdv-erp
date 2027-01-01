@@ -2,7 +2,13 @@
    Dark por classe body.dark, como o JS já alterna. */
 
 @custom-variant dark (&:where(body.dark, body.dark *));
-@custom-variant desktop { @media (min-width: 1024px) { &:where(body:not(.device-frame), body:not(.device-frame) *) { @slot; } } }
+@custom-variant desktop {
+  @media (min-width: 1024px) {
+    &:where(body:not(.device-frame), body:not(.device-frame) *) {
+      @slot;
+    }
+  }
+}
 
 @theme {
   --color-black-1: #181818;
