@@ -299,6 +299,18 @@ body.device-frame .profile-content {
   <body>
 <script>
 if (localStorage.getItem('theme') !== 'light') document.body.classList.add('dark');
+// Frame de dispositivo antes da primeira pintura: sem isso a pagina
+// nasce em largura cheia e pisca ate o device.js aplicar o frame.
+(function () {
+  var devices = { iphone: [390, 844, 48], pixel: [412, 915, 36], galaxy: [360, 800, 32], ipad: [768, 1024, 24], galaxyTab: [800, 1280, 24], laptop: [1280, 800, 16], desktop: [1440, 900, 12] };
+  var device = devices[localStorage.getItem('device') || 'galaxy'];
+  if (device && device[0] < innerWidth && matchMedia('(min-width: 768px)').matches) {
+    document.body.classList.add('device-frame');
+    document.body.style.setProperty('--device-width', device[0] + 'px');
+    document.body.style.setProperty('--device-height', device[1] + 'px');
+    document.body.style.setProperty('--device-radius', device[2] + 'px');
+  }
+})();
 </script>
     <main class="home flex flex-col items-stretch w-full max-w-full min-h-screen mx-auto pb-16 font-mulish bg-transparent @container">
       <header class="top-bar sticky top-0 z-50 w-full border-b border-solid border-text-primary/7 bg-background-secondary dark:bg-background-secondary-dark">
