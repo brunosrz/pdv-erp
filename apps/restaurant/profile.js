@@ -2,12 +2,12 @@
 // daquela informação (Salvar confirma, Cancelar/Esc descarta o rascunho).
 // Preview sem backend: tudo persiste só neste aparelho.
 const defaults = {
-  storeName: "brunosrz",
+  storeName: "Sabores da Canastra",
   storeIcon: "",
   storeAddress: "",
   storeWhatsapp: "",
   storeEmail: "",
-  username: "brunosrz",
+  username: "saboresdacanastra",
   passwordHash: "",
   storeFormat: "ambos",
   storeOpen: true,
@@ -150,7 +150,7 @@ function renderList() {
     <button type="button" data-open="loja" class="flex items-center gap-4 rounded-xl border-2 border-solid border-gray-3 bg-background-secondary p-5 text-left cursor-pointer dark:border-black-5 dark:bg-background-secondary-dark hover:bg-gray-2 dark:hover:bg-black-4 motion-safe:transition-colors motion-safe:duration-150">
       <img src="${esc(icon)}" alt="Ícone da loja" class="h-16 w-16 flex-none rounded-xl border-2 border-solid border-gray-3 object-cover dark:border-black-5" />
       <span class="flex min-w-0 flex-1 flex-col gap-1">
-        <span class="truncate font-josefin text-xl font-bold text-accent">${esc(settings.storeName || "brunosrz")}</span>
+        <span class="truncate font-josefin text-xl font-bold text-accent">${esc(settings.storeName || "Sabores da Canastra")}</span>
         <span class="font-mulish text-sm text-inactive dark:text-gray-4">${esc(summaryText)}</span>
       </span>${chevron}
     </button>

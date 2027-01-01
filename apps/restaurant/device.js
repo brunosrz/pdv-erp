@@ -1,21 +1,132 @@
-// Logo e nome da loja no header: ícone trocado no Perfil vence; sem troca, o favicon.
-// Reage na hora quando o Perfil salva, sem precisar recarregar a página.
-function syncStoreHeader() {
+// Identidade da loja (nome e logo do Perfil) aplicada no header e no SEO
+// da página: title, description, Open Graph, Twitter, favicon e JSON-LD.
+// A URL é fixa (https://restaurant.brunosrz.com): canonical, og:url e
+// og:image absolutos do HTML estático não mudam com a troca de nome/logo.
+// Sem troca, vale o padrão do restaurante fictício já presente no HTML
+// estático (Sabores da Canastra + brand/favicon.svg). Reage na hora quando o Perfil salva,
+// sem recarregar. Preview sem backend: crawler lê o HTML estático servido;
+// no produto real o SEO vem do servidor/API com os dados da loja.
+const STORE_BASE_URL = "https://restaurant.brunosrz.com";
+const STORE_SOCIAL_IMAGE = `${STORE_BASE_URL}/social-card.png`;
+const STORE_DEFAULT_LOGO = `${STORE_BASE_URL}/brand/favicon.svg`;
+const STORE_PAGES = {
+  "index.html": [
+    "Pedidos",
+    "pedidos recebidos, preparo, entrega e cardápio de delivery",
+  ],
+  "menu.html": ["Cardápio", "destaques, pizzas, lanches e porções para pedir"],
+  "profile.html": [
+    "Perfil",
+    "configurações da loja, funcionamento, delivery e conta",
+  ],
+  "editor.html": ["Editor", "edição de item do cardápio"],
+  "new-item.html": ["Novo item", "cadastro de novo item do cardápio"],
+};
+const defaultIcons = [
+  ...document.querySelectorAll(
+    'link[rel="icon"], link[rel="apple-touch-icon"]',
+  ),
+].map((link) => ({
+  link,
+  href: link.getAttribute("href"),
+  type: link.getAttribute("type"),
+  sizes: link.getAttribute("sizes"),
+}));
+
+function setMeta(selector, attr, value) {
+  let meta = document.head.querySelector(selector);
+  if (!meta) {
+    meta = document.createElement("meta");
+    const [, name] = selector.match(/\[(?:name|property)="([^"]+)"\]/);
+    meta.setAttribute(
+      selector.includes("property=") ? "property" : "name",
+      name,
+    );
+    document.head.append(meta);
+  }
+  meta.setAttribute(attr, value);
+}
+
+function syncStoreIdentity() {
+  let storeSettings = {};
   try {
-    const storeSettings = JSON.parse(
+    storeSettings = JSON.parse(
       localStorage.getItem("restaurantSettings") || "{}",
     );
-    const storeLogo = document.querySelector(".store-logo");
-    if (storeLogo) storeLogo.src = storeSettings.storeIcon || "favicon.svg";
-    const storeName = document.querySelector(".store-name");
-    if (storeName && storeSettings.storeName)
-      storeName.textContent = storeSettings.storeName;
   } catch {
-    // Storage indisponível: header fica com favicon e nome padrão.
+    // Storage indisponível: fica o padrão do HTML estático.
   }
+  const name = (storeSettings.storeName || "").trim() || "Sabores da Canastra";
+  const logo = storeSettings.storeIcon || "brand/favicon.svg";
+  const page = location.pathname.split("/").pop() || "index.html";
+  const [label, about] = STORE_PAGES[page] || [
+    "Restaurante",
+    "cardápio e pedidos de delivery",
+  ];
+  const title = `${name} — ${label}`;
+  const description = `${title}: ${about}.`;
+
+  const storeLogo = document.querySelector(".store-logo");
+  if (storeLogo) {
+    storeLogo.src = logo;
+    storeLogo.alt = name;
+  }
+  const storeName = document.querySelector(".store-name");
+  if (storeName) storeName.textContent = name;
+
+  document.title = title;
+  setMeta('meta[name="description"]', "content", description);
+  setMeta('meta[property="og:site_name"]', "content", name);
+  setMeta('meta[property="og:title"]', "content", title);
+  setMeta('meta[property="og:description"]', "content", description);
+  // og:image/twitter:image ficam no social-card absoluto do domínio fixo:
+  // logo trocada no preview é data URL, que crawler não lê como imagem.
+  setMeta('meta[property="og:image"]', "content", STORE_SOCIAL_IMAGE);
+  setMeta('meta[property="og:image:alt"]', "content", name);
+  setMeta('meta[name="twitter:title"]', "content", title);
+  setMeta('meta[name="twitter:description"]', "content", description);
+  setMeta('meta[name="twitter:image"]', "content", STORE_SOCIAL_IMAGE);
+  setMeta('meta[name="twitter:image:alt"]', "content", name);
+
+  for (const { link, href, type, sizes } of defaultIcons) {
+    if (storeSettings.storeIcon) {
+      link.href = logo;
+      link.removeAttribute("type");
+      link.removeAttribute("sizes");
+    } else {
+      link.setAttribute("href", href);
+      if (type) link.setAttribute("type", type);
+      if (sizes) link.setAttribute("sizes", sizes);
+    }
+  }
+
+  let jsonld = document.querySelector("#store-jsonld");
+  if (!jsonld) {
+    jsonld = document.createElement("script");
+    jsonld.type = "application/ld+json";
+    jsonld.id = "store-jsonld";
+    document.head.append(jsonld);
+  }
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "@id": `${STORE_BASE_URL}/#restaurant`,
+    url: `${STORE_BASE_URL}/`,
+    name,
+    slogan: "Sabor caseiro, feito em família!",
+    description: `${name}: pedidos recebidos, preparo, entrega e cardápio de delivery.`,
+    inLanguage: "pt-BR",
+    logo: storeSettings.storeIcon || STORE_DEFAULT_LOGO,
+    image: STORE_SOCIAL_IMAGE,
+    hasMenu: `${STORE_BASE_URL}/menu.html`,
+  };
+  if (storeSettings.storeAddress) data.address = storeSettings.storeAddress;
+  if (storeSettings.storeEmail) data.email = storeSettings.storeEmail;
+  if (storeSettings.storeWhatsapp) data.telephone = storeSettings.storeWhatsapp;
+  jsonld.textContent = JSON.stringify(data);
 }
-syncStoreHeader();
-addEventListener("restaurant-settings", syncStoreHeader);
+syncStoreIdentity();
+addEventListener("restaurant-settings", syncStoreIdentity);
 
 const devices = {
   none: null,

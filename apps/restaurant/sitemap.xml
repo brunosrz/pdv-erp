@@ -1,2 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>/</loc></url></urlset>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml"
+>
+  <url>
+    <loc>https://restaurant.brunosrz.com/</loc>
+    <xhtml:link
+      rel="alternate"
+      hreflang="pt-BR"
+      href="https://restaurant.brunosrz.com/"
+    />
+    <xhtml:link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://restaurant.brunosrz.com/"
+    />
+  </url>
+  <url>
+    <loc>https://restaurant.brunosrz.com/menu.html</loc>
+    <xhtml:link
+      rel="alternate"
+      hreflang="pt-BR"
+      href="https://restaurant.brunosrz.com/menu.html"
+    />
+    <xhtml:link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://restaurant.brunosrz.com/menu.html"
+    />
+  </url>
+  <url>
+    <loc>https://restaurant.brunosrz.com/profile.html</loc>
+    <xhtml:link
+      rel="alternate"
+      hreflang="pt-BR"
+      href="https://restaurant.brunosrz.com/profile.html"
+    />
+    <xhtml:link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://restaurant.brunosrz.com/profile.html"
+    />
+  </url>
+</urlset>

@@ -22,7 +22,9 @@ As fontes de origem e suas licenças SIL Open Font License estão em
 `robots.txt` e `_headers` publicados pelos dois apps, execute
 `pnpm assets:brand`. A origem vetorial do favicon enviada para o projeto está
 em `packages/assets/brand/favicon.svg`. O ERP recebe um marcador azul no favicon; o PDV
-recebe o mesmo marcador em vermelho.
+recebe o mesmo marcador em vermelho. A variante `favicon-sem-bolinha.svg` é o
+mesmo desenho do favicon, sem a bolinha preta flutuante no canto superior
+direito.
 
 Os apps exigem login. Por isso, os metadados incluem títulos, descrições,
 URLs canônicas e imagens sociais, mas as páginas permanecem fora dos índices
