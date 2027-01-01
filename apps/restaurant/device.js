@@ -230,10 +230,25 @@ if (matchMedia("(min-width: 768px)").matches) {
     }
   });
   select.append(menu, button);
+  // Nasce invisivel e so aparece ja na largura certa: sem isso ele
+  // pinta na largura cheia e encolhe quando o syncWidth mede.
+  select.style.visibility = "hidden";
   document.body.append(select);
   if (devices[current] && devices[current].width >= innerWidth)
     current = "none";
   button.innerHTML = `<span>${label()}</span><span aria-hidden="true">▾</span>`;
   applyDevice(current);
+  // Sem transicao na primeira medida: a largura inicial nao anima,
+  // so abrir/fechar anima.
+  select.style.transition = "none";
   syncWidth();
+  // So aparece depois que a fonte carrega e a largura e remedida:
+  // medir com fonte reserva da largura maior e ele encolhe depois.
+  document.fonts.ready.then(() => {
+    syncWidth();
+    requestAnimationFrame(() => {
+      select.style.transition = "";
+      select.style.visibility = "";
+    });
+  });
 }
