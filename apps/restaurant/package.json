@@ -1,24 +1,15 @@
 {
-  "name": "@briefingjs/lab-html",
+  "name": "@sabores/restaurant",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Stack de teste do briefingjs: html — mesmo site de referência das outras stacks.",
+  "description": "Protótipo do restaurante Sabores da Canastra em HTML, CSS e JavaScript, com build estático e SSR Nitro.",
   "scripts": {
-    "serve": "uv run --no-project python -m http.server 8000"
+    "build": "node build.mjs",
+    "dev": "pnpm build && python3 -m http.server 8000 --directory dist",
+    "serve": "python3 -m http.server 8000 --directory dist"
   },
-  "dependencies": {
-    "@gdscript-analyzer/wasm": "0.6.1",
-    "@lit/reactive-element": "^2.1.2",
-    "@xterm/addon-fit": "^0.11.0",
-    "@xterm/xterm": "^6.0.0",
-    "lit": "^3.0.0",
-    "lit-element": "^4.2.2",
-    "lit-html": "^3.3.3",
-    "mathjs": "^14",
-    "monaco-editor": "^0.58.0",
-    "pdfjs-dist": "^6.5.438",
-    "tree-sitter-wasms": "0.1.13",
-    "web-tree-sitter": "0.25.10"
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5"
   }
 }

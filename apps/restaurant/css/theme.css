@@ -1,3 +1,7 @@
+@import "tailwindcss";
+@source "../*.html";
+@source "../*.js";
+
 /* Tema Tailwind: paleta e fontes do Figma de Bruno.
    Dark por classe body.dark, como o JS já alterna. */
 

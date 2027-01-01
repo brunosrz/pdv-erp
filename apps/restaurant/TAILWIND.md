@@ -1,9 +1,9 @@
 # Migração Tailwind — inventário e regressão
 
-Missão: trocar todo o `css/main.css` por Tailwind vendorado em `vendor/`,
-preservando funcionamento de JS, `menu.json` e `localStorage`.
-Cada etapa é um commit certeiro, testado localmente com
-`cd apps/restaurant; python3 -m http.server 8000` antes do push.
+Missão: trocar todo o `css/main.css` por Tailwind, preservando
+funcionamento de JS, `menu.json` e `localStorage`. O Tailwind 4.3.5
+agora compila no build (`pnpm build:restaurant`) e gera
+`dist/css/app.css`; não há compilador no navegador.
 
 ## Componentes
 
@@ -37,9 +37,8 @@ Cada etapa é um commit certeiro, testado localmente com
 
 ## Fecho
 
-Migração concluída: `css/main.css` deletado. Restou CSS mínimo
-declarado em `css/theme.css` (inline nas páginas, pois o Tailwind
-de navegador só processa `<style type="text/tailwindcss">`):
-tema `@theme`, variantes `dark`/`desktop`, base do body e o frame
-de dispositivo, que depende de `body.device-frame` e das variáveis
-`--device-*` do `device.js`.
+Migração concluída: `css/main.css` deletado e o Tailwind de navegador
+removido. `css/theme.css` é a entrada do build: tema `@theme`,
+variantes `dark`/`desktop`, base do body e o frame de dispositivo,
+que depende de `body.device-frame` e das variáveis `--device-*` do
+`device.js`. As páginas geradas em `dist/` linkam `css/app.css`.
