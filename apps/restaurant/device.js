@@ -1,3 +1,18 @@
+// Logo e nome da loja no header: ícone trocado no Perfil vence; sem troca, o favicon.
+try {
+  const storeSettings = JSON.parse(
+    localStorage.getItem("restaurantSettings") || "{}",
+  );
+  const storeLogo = document.querySelector(".store-logo");
+  if (storeLogo && storeSettings.storeIcon)
+    storeLogo.src = storeSettings.storeIcon;
+  const storeName = document.querySelector(".store-name");
+  if (storeName && storeSettings.storeName)
+    storeName.textContent = storeSettings.storeName;
+} catch {
+  // Storage indisponível: header fica com favicon e nome padrão.
+}
+
 const devices = {
   none: null,
   iphone: { name: "iPhone", width: 390, height: 844, radius: 48 },

@@ -150,7 +150,7 @@ const uploadModal = document.querySelector(".upload-modal");
 const uploadBox = document.querySelector(".upload-box");
 const fileInput = document.createElement("input");
 fileInput.type = "file";
-fileInput.accept = "image/*";
+fileInput.accept = "image/png,image/jpeg,image/gif,image/webp,image/svg+xml,image/avif,.png,.jpg,.jpeg,.gif,.webp,.svg,.avif";
 fileInput.hidden = true;
 document.body.append(fileInput);
 function setImage(src) {
@@ -158,9 +158,12 @@ function setImage(src) {
   imageBox.dataset.image = src || "";
   refreshErrors();
 }
+const isSupportedImage = (file) =>
+  /\.(png|jpe?g|gif|webp|svg|avif)$/i.test(file.name) ||
+  file.type.startsWith("image/");
 fileInput.addEventListener("change", () => {
   const file = fileInput.files[0];
-  if (!file) return;
+  if (!file || !isSupportedImage(file)) return;
   const reader = new FileReader();
   reader.onload = () => {
     setImage(reader.result);
@@ -181,7 +184,7 @@ uploadModal?.addEventListener("click", (event) => {
     uploadBox.classList.toggle("is-drag", name === "dragover");
     if (name === "drop") {
       const file = event.dataTransfer.files[0];
-      if (!file) return;
+      if (!file || !isSupportedImage(file)) return;
       const reader = new FileReader();
       reader.onload = () => {
         setImage(reader.result);

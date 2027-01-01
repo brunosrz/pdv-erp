@@ -321,7 +321,7 @@ const SCREENS = {
         `<div class="flex items-center gap-4">
           <img id="draft-icon-preview" src="${esc(draft.storeIcon || "public/placeholder.png")}" alt="Ícone da loja" class="h-16 w-16 flex-none rounded-xl border-2 border-solid border-gray-3 object-cover dark:border-black-5" />
           <button type="button" id="draft-icon-button" class="cursor-pointer rounded-lg border-2 border-solid border-gray-3 bg-transparent px-3 py-2 font-mulish font-bold text-text-primary dark:border-black-5 dark:text-text-primary-dark">Trocar imagem</button>
-          <input id="draft-icon-input" type="file" accept="image/*" hidden />
+          <input id="draft-icon-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,image/avif,.png,.jpg,.jpeg,.gif,.webp,.svg,.avif" hidden />
         </div>`,
         "Imagem quadrada exibida no perfil.",
       )}
@@ -723,7 +723,11 @@ function bindEdit() {
       .addEventListener("click", () => iconInput.click());
     iconInput.addEventListener("change", () => {
       const file = iconInput.files[0];
-      if (!file) return;
+      const supported =
+        file &&
+        (/\.(png|jpe?g|gif|webp|svg|avif)$/i.test(file.name) ||
+          file.type.startsWith("image/"));
+      if (!supported) return;
       const reader = new FileReader();
       reader.onload = () => {
         draft.storeIcon = reader.result;
