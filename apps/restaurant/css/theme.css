@@ -1,0 +1,139 @@
+/* Tema Tailwind: paleta e fontes do Figma de Bruno.
+   Dark por classe body.dark, como o JS já alterna. */
+
+@custom-variant dark (&:where(body.dark, body.dark *));
+@custom-variant desktop (@media (min-width: 1024px) { &:where(body:not(.device-frame), body:not(.device-frame) *) });
+
+@theme {
+  --color-black-1: #181818;
+  --color-black-2: #1d1d1d;
+  --color-black-3: #202020;
+  --color-black-4: #303030;
+  --color-black-5: #404040;
+  --color-gray-1: #eeeeee;
+  --color-gray-2: #dddddd;
+  --color-gray-3: #ccc7c1;
+  --color-gray-4: #bbbbbb;
+  --color-gray-5: #707070;
+  --color-inactive: #606060;
+  --color-text-primary: #000000;
+  --color-text-secondary: #181818;
+  --color-text-primary-dark: #ffffff;
+  --color-text-secondary-dark: #eeeeee;
+  --color-accent: #fe8800;
+  --color-accent-soft: #fca336;
+  --color-news: #b60a0a;
+  --color-promotion: #150ab6;
+  --color-limited: #0ab68b;
+  --color-pizzas: #cf0134;
+  --color-burgers: #cf4712;
+  --color-portions: #570aa0;
+  --color-size-large: #00a589;
+  --color-size-medium: #ff0059;
+  --color-size-small: #019ac9;
+  --color-sizes: #bb0029;
+  --color-check: #00d36a;
+  --color-active-background: #00d6ea;
+  --color-header-background: #fca336;
+  --color-background-primary: #fff3e5;
+  --color-background-secondary: #fff9f1;
+  --color-background-primary-dark: #181818;
+  --color-background-secondary-dark: #1d1d1d;
+  --color-footer-background: #404040;
+  --color-status-start: #57b06c;
+  --color-status-ready: #ffb339;
+  --color-status-delivering: #9cb0e9;
+  --color-status-finished: #ef4b4b;
+
+  --font-mulish: "Mulish", sans-serif;
+  --font-josefin: "Josefin Sans", sans-serif;
+  --font-ultra: "Ultra", serif;
+  --font-alfa: "Alfa Slab One", serif;
+  --font-berkshire: "Berkshire Swash", serif;
+}
+
+/* CSS mínimo declarado: base e frame de dispositivo.
+   Não vira utilitário puro porque depende de body.device-frame
+   e das variáveis --device-* que o device.js define. */
+@layer base {
+  body {
+    margin: 0;
+    font-family: var(--font-mulish);
+    background: var(--color-background-secondary);
+  }
+  body.dark {
+    background: var(--color-background-secondary-dark);
+  }
+  main {
+    container-type: inline-size;
+  }
+}
+
+@media (min-width: 768px) {
+  body.device-frame {
+    margin: 0;
+    padding: 5px 0;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--color-background-secondary-dark);
+  }
+  body.device-frame.dark {
+    background: #1e1e1e;
+  }
+  body.device-frame main {
+    position: relative;
+    width: min(var(--device-width), calc(100vw - 10px));
+    height: min(var(--device-height), calc(100vh - 10px));
+    min-height: 0;
+    margin: 0 auto;
+    border: 2px solid #181818;
+    border-radius: var(--device-radius);
+    overflow: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary);
+  }
+  body.device-frame.dark main {
+    border-color: var(--color-gray-4);
+    background: var(--color-background-secondary-dark);
+    color: var(--color-text-primary-dark);
+  }
+  body.device-frame .app-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: 100%;
+  }
+  body.device-frame .add-item {
+    position: absolute;
+    right: 12.5px;
+    bottom: 76px;
+    left: auto;
+  }
+  /* Variante da app bar desta tela: fixa no rodapé do aparelho. */
+  body.device-frame .editor__actions {
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: 100%;
+    flex: none;
+    margin-top: auto;
+  }
+}
+
+body.device-frame main::-webkit-scrollbar {
+  display: none;
+}
+body.device-frame main {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+body.device-frame .menu-content,
+body.device-frame .home__content {
+  overflow-y: auto;
+  scrollbar-width: none;
+  flex: 1;
+}

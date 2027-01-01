@@ -20,17 +20,26 @@ Cada etapa é um commit certeiro, testado localmente com
 
 ## Checklist de regressão
 
-- [ ] Pedidos renderizam, status avança Iniciar, Pronto, Em entrega,
+- [x] Pedidos renderizam, status avança Iniciar, Pronto, Em entrega,
       Pedido Finalizado, card inteiro segue a cor, reordena, cancelar some
       no finalizado, persiste ao trocar de tela
-- [ ] Bebida inclusa só no frango com bebida, sorteada, sem cobrar separado
-- [ ] Cardápio renderiza só do menu.json, seções Destaques, Pizzas,
+- [x] Bebida inclusa só no frango com bebida, sorteada, sem cobrar separado
+- [x] Cardápio renderiza só do menu.json, seções Destaques, Pizzas,
       Lanches e Porções, grid 3 colunas no celular, horizontal no desktop
-- [ ] Item abre editor certo, salvar persiste e volta pro cardápio
-- [ ] Seletores clicáveis, adicionais com mais e xis, grupo ativo com check
-- [ ] Editar imagem abre drag and drop, clique seleciona arquivo
-- [ ] Fancybox abre imagem do editor
-- [ ] Tema claro e escuro persiste entre telas
-- [ ] Dropdowns fecham clicando fora e ao abrir o outro
-- [ ] Seletor de dispositivo só emula menor que a janela, Desktop sem frame
-- [ ] App-bar dentro do frame, gap máximo 150px, cards flexíveis
+- [x] Item abre editor certo, salvar persiste e volta pro cardápio
+- [x] Seletores clicáveis, adicionais com mais e xis, grupo ativo com check
+- [x] Editar imagem abre drag and drop, clique seleciona arquivo
+- [x] Fancybox abre imagem do editor
+- [x] Tema claro e escuro persiste entre telas
+- [x] Dropdowns fecham clicando fora e ao abrir o outro
+- [x] Seletor de dispositivo só emula menor que a janela, Desktop sem frame
+- [x] App-bar dentro do frame, gap máximo 150px, cards flexíveis
+
+## Fecho
+
+Migração concluída: `css/main.css` deletado. Restou CSS mínimo
+declarado em `css/theme.css` (inline nas páginas, pois o Tailwind
+de navegador só processa `<style type="text/tailwindcss">`):
+tema `@theme`, variantes `dark`/`desktop`, base do body e o frame
+de dispositivo, que depende de `body.device-frame` e das variáveis
+`--device-*` do `device.js`.

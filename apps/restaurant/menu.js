@@ -13,9 +13,9 @@ const searchInput = document.querySelector(".search input");
 
 function itemCard(data) {
   const link = document.createElement("a");
-  link.className = "menu-item";
+  link.className = "menu-item flex flex-col justify-start items-stretch gap-2 bg-background-secondary no-underline dark:bg-background-secondary-dark @min-[600px]:flex-row @min-[600px]:items-center @min-[600px]:w-full @min-[600px]:h-[130px] @min-[600px]:gap-2.5";
   link.href = `editor.html?id=${data.id}`;
-  link.innerHTML = `<div class="menu-item__image" style="background-image:url(${data.image})"></div><div class="menu-item__content"><h3 class="menu-item__title"></h3><p class="menu-item__description"></p><div class="menu-item__prices"><div class="menu-item__price"><span class="menu-item__price-value"><span class="menu-item__currency">R$</span><span class="menu-item__value"></span></span></div></div></div>`;
+  link.innerHTML = `<div class="menu-item__image flex flex-col items-start p-1.5 gap-2.5 w-full aspect-square rounded-lg bg-cover bg-center shadow-[inset_0_0_0_999px_rgba(0,0,0,0.26)] box-border @min-[600px]:w-[90px] @min-[600px]:h-[130px] @min-[600px]:flex-none @min-[600px]:aspect-auto" style="background-image:url(${data.image})"></div><div class="menu-item__content flex flex-col items-start gap-1.5 w-full @min-[600px]:w-auto @min-[600px]:flex-1"><h3 class="menu-item__title font-josefin font-bold text-xs leading-[14px] tracking-[-0.02em] text-text-primary m-0 dark:text-text-primary-dark @min-[600px]:text-[17px] @min-[600px]:leading-[18px]"></h3><p class="menu-item__description font-josefin font-normal text-[10px] leading-[10px] text-text-secondary m-0 dark:text-text-secondary-dark @min-[600px]:text-[15px] @min-[600px]:leading-[15px] @min-[600px]:font-semibold"></p><div class="menu-item__prices flex flex-col items-start gap-1 w-full"><div class="menu-item__price flex flex-row items-center gap-1 h-[13px]"><span class="menu-item__price-value flex items-end gap-px font-mulish font-bold text-accent-soft"><span class="menu-item__currency text-[11px] leading-[13px]">R$</span><span class="menu-item__value text-[13px] leading-[13px]"></span></span></div></div></div>`;
   link.querySelector(".menu-item__title").textContent = data.title;
   link.querySelector(".menu-item__description").textContent = data.description;
   const variant =
@@ -26,7 +26,7 @@ function itemCard(data) {
   link.querySelector(".menu-item__value").textContent = shownPrice;
   if (variant) {
     const size = document.createElement("span");
-    size.className = `menu-item__size menu-item__size--${variant.size === "Grande" ? "large" : variant.size === "Broto" ? "small" : "medium"}`;
+    size.className = `menu-item__size flex items-center px-1 h-[13px] rounded-[2px] font-alfa text-[7px] leading-none text-text-primary-dark ${variant.size === "Grande" ? "bg-size-large" : variant.size === "Broto" ? "bg-size-small" : "bg-size-medium"}`;
     size.textContent = variant.size;
     link.querySelector(".menu-item__price").append(size);
   }
@@ -34,8 +34,8 @@ function itemCard(data) {
     const price = (value) => parseFloat(String(value).replace(",", "."));
     const percent = Math.round((1 - price(shownPrice) / price(shownOld)) * 100);
     const old = document.createElement("div");
-    old.className = "menu-item__old-price";
-    old.innerHTML = `<span class="menu-item__old-value"></span><span class="menu-item__percent"></span>`;
+    old.className = "menu-item__old-price flex flex-row items-center gap-1 h-2.5";
+    old.innerHTML = `<span class="menu-item__old-value relative font-mulish font-bold text-[10px] leading-[10px] text-inactive line-through"></span><span class="menu-item__percent flex items-center py-0.5 px-1 bg-accent-soft rounded-[2px] font-mulish font-bold text-[8px] leading-[10px] h-2.5 box-border text-text-primary-dark"></span>`;
     old.querySelector(".menu-item__old-value").textContent = `R$ ${shownOld}`;
     old.querySelector(".menu-item__percent").textContent = `-${percent}%`;
     link.querySelector(".menu-item__prices").append(old);
@@ -47,8 +47,8 @@ function itemCard(data) {
   };
   if (badges[data.status]) {
     const badge = document.createElement("span");
-    badge.className = `badge badge--${badges[data.status][0]}`;
-    badge.innerHTML = `<i data-lucide="${badges[data.status][1]}" class="badge__icon"></i><span class="badge__label"></span>`;
+    badge.className = `badge inline-flex flex-row justify-center items-center py-[3px] px-1.5 gap-1 h-4 min-h-4 max-h-4 rounded-md text-text-primary-dark cursor-pointer ${{ promotion: "bg-promotion", news: "bg-news", limited: "bg-limited" }[badges[data.status][0]]}`;
+    badge.innerHTML = `<i data-lucide="${badges[data.status][1]}" class="badge__icon w-2.5 h-2.5 flex-none text-text-primary-dark"></i><span class="badge__label font-mulish font-bold text-[8px] leading-[18px] flex items-end"></span>`;
     badge.querySelector(".badge__label").textContent = data.status;
     link.querySelector(".menu-item__image").append(badge);
   }
@@ -62,7 +62,7 @@ function renderMenu(query = "") {
   if (term || activeFilter) {
     const seen = new Set();
     const list = document.createElement("div");
-    list.className = "menu-items";
+    list.className = "menu-items grid grid-cols-3 gap-2.5 w-full @min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] @min-[600px]:gap-5";
     const price = (data) =>
       parseFloat(
         String(
@@ -98,7 +98,7 @@ function renderMenu(query = "") {
   }
   for (const [name, header] of sections) {
     const section = document.createElement("section");
-    section.className = "menu-section";
+    section.className = "menu-section flex flex-col items-stretch gap-4 w-full";
     const availableSizes =
       name === "Pizzas"
         ? [
@@ -111,7 +111,7 @@ function renderMenu(query = "") {
             ),
           )
         : [];
-    section.innerHTML = `<div class="menu-header" style="background-image:url(${header})"><h2 class="menu-header__title">${name}</h2></div>${availableSizes.length ? `<div class="size-selector">${availableSizes.map(([label, slices, tone]) => `<button class="size-selector__option size-selector__option--${tone}${activeSize === label ? " size-selector__option--active" : ""}" data-size="${label}">${label} - ${slices}</button>`).join("")}</div>` : ""}<div class="menu-items"></div>`;
+    section.innerHTML = `<div class="menu-header relative flex flex-col justify-center items-center w-full max-w-full h-[60px] rounded-lg bg-cover bg-center before:content-[''] before:absolute before:inset-0 before:bg-black/26 before:rounded-[inherit] @min-[600px]:h-20 @min-[600px]:rounded-xl" style="background-image:url(${header})"><h2 class="menu-header__title relative z-[1] font-ultra font-normal text-[32px] leading-[41px] flex items-center text-center text-text-primary-dark m-0 @min-[600px]:text-[50px] @min-[600px]:leading-[64px]">${name}</h2></div>${availableSizes.length ? `<div class="size-selector flex flex-row gap-2.5">${availableSizes.map(([label, slices, tone]) => `<button class="size-selector__option flex flex-row justify-center items-center px-2.5 w-[110px] h-[25px] border-none rounded-md font-alfa text-[11px] text-text-primary-dark cursor-pointer ${{small:"bg-[color-mix(in_srgb,var(--color-size-small)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-small)_60%,black)]",medium:"bg-[color-mix(in_srgb,var(--color-size-medium)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-medium)_60%,black)]",large:"bg-[color-mix(in_srgb,var(--color-size-large)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-large)_60%,black)]"}[tone]}${activeSize === label ? " size-selector__option--active " + {small:"bg-size-small dark:bg-size-small",medium:"bg-size-medium dark:bg-size-medium",large:"bg-size-large dark:bg-size-large"}[tone] : ""}" data-size="${label}">${label} - ${slices}</button>`).join("")}</div>` : ""}<div class="menu-items grid grid-cols-3 gap-2.5 w-full @min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] @min-[600px]:gap-5"></div>`;
     for (const button of section.querySelectorAll(".size-selector__option")) {
       button.addEventListener("click", () => {
         activeSize = button.dataset.size;

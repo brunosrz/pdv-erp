@@ -11,38 +11,179 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="manifest" href="site.webmanifest" />
     <script src="vendor/tailwind-browser.js"></script>
-    <link rel="stylesheet" href="css/palette.css" />
-    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/fonts.css" />
+    <!-- Tema gerado de css/theme.css; o Tailwind de navegador só processa style inline. -->
+    <style type="text/tailwindcss">
+/* Tema Tailwind: paleta e fontes do Figma de Bruno.
+   Dark por classe body.dark, como o JS já alterna. */
+
+@custom-variant dark (&:where(body.dark, body.dark *));
+@custom-variant desktop (@media (min-width: 1024px) { &:where(body:not(.device-frame), body:not(.device-frame) *) });
+
+@theme {
+  --color-black-1: #181818;
+  --color-black-2: #1d1d1d;
+  --color-black-3: #202020;
+  --color-black-4: #303030;
+  --color-black-5: #404040;
+  --color-gray-1: #eeeeee;
+  --color-gray-2: #dddddd;
+  --color-gray-3: #ccc7c1;
+  --color-gray-4: #bbbbbb;
+  --color-gray-5: #707070;
+  --color-inactive: #606060;
+  --color-text-primary: #000000;
+  --color-text-secondary: #181818;
+  --color-text-primary-dark: #ffffff;
+  --color-text-secondary-dark: #eeeeee;
+  --color-accent: #fe8800;
+  --color-accent-soft: #fca336;
+  --color-news: #b60a0a;
+  --color-promotion: #150ab6;
+  --color-limited: #0ab68b;
+  --color-pizzas: #cf0134;
+  --color-burgers: #cf4712;
+  --color-portions: #570aa0;
+  --color-size-large: #00a589;
+  --color-size-medium: #ff0059;
+  --color-size-small: #019ac9;
+  --color-sizes: #bb0029;
+  --color-check: #00d36a;
+  --color-active-background: #00d6ea;
+  --color-header-background: #fca336;
+  --color-background-primary: #fff3e5;
+  --color-background-secondary: #fff9f1;
+  --color-background-primary-dark: #181818;
+  --color-background-secondary-dark: #1d1d1d;
+  --color-footer-background: #404040;
+  --color-status-start: #57b06c;
+  --color-status-ready: #ffb339;
+  --color-status-delivering: #9cb0e9;
+  --color-status-finished: #ef4b4b;
+
+  --font-mulish: "Mulish", sans-serif;
+  --font-josefin: "Josefin Sans", sans-serif;
+  --font-ultra: "Ultra", serif;
+  --font-alfa: "Alfa Slab One", serif;
+  --font-berkshire: "Berkshire Swash", serif;
+}
+
+/* CSS mínimo declarado: base e frame de dispositivo.
+   Não vira utilitário puro porque depende de body.device-frame
+   e das variáveis --device-* que o device.js define. */
+@layer base {
+  body {
+    margin: 0;
+    font-family: var(--font-mulish);
+    background: var(--color-background-secondary);
+  }
+  body.dark {
+    background: var(--color-background-secondary-dark);
+  }
+  main {
+    container-type: inline-size;
+  }
+}
+
+@media (min-width: 768px) {
+  body.device-frame {
+    margin: 0;
+    padding: 5px 0;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--color-background-secondary-dark);
+  }
+  body.device-frame.dark {
+    background: #1e1e1e;
+  }
+  body.device-frame main {
+    position: relative;
+    width: min(var(--device-width), calc(100vw - 10px));
+    height: min(var(--device-height), calc(100vh - 10px));
+    min-height: 0;
+    margin: 0 auto;
+    border: 2px solid #181818;
+    border-radius: var(--device-radius);
+    overflow: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary);
+  }
+  body.device-frame.dark main {
+    border-color: var(--color-gray-4);
+    background: var(--color-background-secondary-dark);
+    color: var(--color-text-primary-dark);
+  }
+  body.device-frame .app-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: 100%;
+  }
+  body.device-frame .add-item {
+    position: absolute;
+    right: 12.5px;
+    bottom: 76px;
+    left: auto;
+  }
+  /* Variante da app bar desta tela: fixa no rodapé do aparelho. */
+  body.device-frame .editor__actions {
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: 100%;
+    flex: none;
+    margin-top: auto;
+  }
+}
+
+body.device-frame main::-webkit-scrollbar {
+  display: none;
+}
+body.device-frame main {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+body.device-frame .menu-content,
+body.device-frame .home__content {
+  overflow-y: auto;
+  scrollbar-width: none;
+  flex: 1;
+}
+    </style>
   </head>
   <body>
 <script>
 if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
 </script>
-    <main class="home">
-      <header class="top-bar">
-        <div class="top-bar__inner">
-          <a class="logo" href="index.html">brunosrz</a
-          ><label class="search"
+    <main class="home flex flex-col items-stretch w-full max-w-full min-h-screen mx-auto pb-16 font-mulish bg-transparent @container">
+      <header class="top-bar sticky top-0 z-50 w-full border-b border-solid border-text-primary/7 bg-background-secondary dark:bg-background-secondary-dark">
+        <div class="top-bar__inner flex h-16 items-center justify-between gap-3 px-[12.5px] box-border max-w-full @min-[600px]:px-8 desktop:px-16">
+          <a class="logo inline-flex items-center gap-2 text-accent font-bold no-underline flex-none [&_svg]:w-7 [&_svg]:h-7" href="index.html">brunosrz</a
+          ><label class="search flex items-center gap-2 border border-solid border-gray-3 rounded-lg py-1.5 px-2.5 font-mulish text-sm font-normal flex-1 min-w-0 hover:text-accent-soft hover:border-accent-soft focus-within:text-accent-soft focus-within:border-accent-soft dark:bg-background-primary-dark dark:border-black-5 dark:text-text-primary-dark [&_svg]:w-[18px] [&_svg]:h-[18px] [&_svg]:flex-none [&_input]:border-0 [&_input]:bg-transparent [&_input]:text-inherit [&_input]:font-inherit [&_input]:flex-1 [&_input]:min-w-0 [&_input]:outline-none [&_kbd]:font-inherit [&_kbd]:flex-none desktop:max-w-[560px]"
             ><i data-lucide="search"></i><input placeholder="Buscar..." /><kbd
               >Ctrl K</kbd
             ></label
           ><button
-            class="theme-toggle"
+            class="theme-toggle flex-none static z-20 rounded-[10px] py-1.5 px-3 border-0 bg-transparent text-inherit w-10 h-10 flex items-center justify-center cursor-pointer hover:bg-gray-1 dark:hover:bg-black-4"
             onclick="document.body.classList.toggle('dark');localStorage.setItem('theme',document.body.classList.contains('dark')?'dark':'light');this.querySelector('svg')?.remove();const i=document.createElement('i');i.dataset.lucide=document.body.classList.contains('dark')?'sun':'moon';this.append(i);lucide.createIcons()"
           >
             <i data-lucide="moon"></i>
           </button>
         </div>
       </header>
-      <div class="menu-toolbar">
-        <div class="dropdown"><button class="filter-button" onclick="toggleDropdown(event,this)">⚙ Sem filtro</button><div class="dropdown__menu"><button>Sem filtro</button><button>Promoções</button><button>Novidades</button><button>Limitados</button></div></div>
-        <div class="dropdown"><button class="listing-button" onclick="toggleDropdown(event,this)">Sem ordenação ▾</button><div class="dropdown__menu dropdown__menu--right"><button>Sem ordenação</button><button>Mais Recentes</button><button>Menor Preço</button><button>Maior Preço</button></div></div>
+      <div class="menu-toolbar flex flex-row justify-between items-center py-3 px-[12.5px] gap-2.5 w-full h-[54px] bg-transparent @min-[600px]:px-8 desktop:px-16">
+        <div class="dropdown relative"><button class="filter-button flex flex-row justify-center items-center px-2 gap-2 h-[30px] min-h-[30px] bg-transparent border-0 rounded font-josefin font-normal text-base leading-4 text-text-primary cursor-pointer dark:text-text-primary-dark" onclick="toggleDropdown(event,this)">⚙ Sem filtro</button><div class="dropdown__menu hidden absolute top-[calc(100%+6px)] left-0 z-20 flex-col min-w-40 p-1.5 border border-solid border-gray-4 rounded-lg bg-background-secondary dark:bg-background-secondary-dark [&.open]:flex [&_button]:p-2 [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-inherit [&_button]:text-left [&_button]:cursor-pointer"><button>Sem filtro</button><button>Promoções</button><button>Novidades</button><button>Limitados</button></div></div>
+        <div class="dropdown relative"><button class="listing-button flex flex-row justify-center items-center px-2 gap-2 h-[30px] min-h-[30px] bg-transparent border-0 rounded font-josefin font-normal text-base leading-4 text-text-primary cursor-pointer dark:text-text-primary-dark" onclick="toggleDropdown(event,this)">Sem ordenação ▾</button><div class="dropdown__menu hidden absolute top-[calc(100%+6px)] left-0 z-20 flex-col min-w-40 p-1.5 border border-solid border-gray-4 rounded-lg bg-background-secondary dark:bg-background-secondary-dark [&.open]:flex [&_button]:p-2 [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-inherit [&_button]:text-left [&_button]:cursor-pointer dropdown__menu--right"><button>Sem ordenação</button><button>Mais Recentes</button><button>Menor Preço</button><button>Maior Preço</button></div></div>
       </div>
-      <div class="menu-content"></div>
-      <nav class="app-bar">
-        <a class="app-bar__item" href="index.html"
+      <div class="menu-content flex flex-col items-stretch w-full gap-5 px-[12.5px] pb-16 md:pb-[76px] @min-[600px]:px-8 desktop:px-16"></div>
+      <nav class="app-bar fixed inset-x-0 bottom-0 flex flex-row justify-center gap-[min(150px,72px)] items-center w-full h-16 py-3 px-5 box-border bg-background-secondary font-mulish z-10 dark:bg-background-secondary-dark">
+        <a class="app-bar__item flex flex-col justify-center items-center gap-[9px] bg-transparent border-0 font-mulish font-bold text-[10px] leading-[13px] text-center text-inactive cursor-pointer no-underline h-10 dark:text-gray-4 [&_svg]:w-6 [&_svg]:h-6" href="index.html"
           ><svg
-            class="app-bar__icon"
+            class="app-bar__icon h-6 w-6"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -52,9 +193,9 @@ if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark'
             <path d="M5 9.5V21h14V9.5" /></svg
           ><span>Início</span></a
         >
-        <a class="app-bar__item app-bar__item--active" href="menu.html"
+        <a class="app-bar__item flex flex-col justify-center items-center gap-[9px] bg-transparent border-0 font-mulish font-bold text-[10px] leading-[13px] text-center text-inactive cursor-pointer no-underline h-10 dark:text-gray-4 [&_svg]:w-6 [&_svg]:h-6 app-bar__item--active" href="menu.html"
           ><svg
-            class="app-bar__icon"
+            class="app-bar__icon h-6 w-6"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -65,9 +206,9 @@ if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark'
             /></svg
           ><span>Cardápio</span></a
         >
-        <a class="app-bar__item" href="#"
+        <a class="app-bar__item flex flex-col justify-center items-center gap-[9px] bg-transparent border-0 font-mulish font-bold text-[10px] leading-[13px] text-center text-inactive cursor-pointer no-underline h-10 dark:text-gray-4 [&_svg]:w-6 [&_svg]:h-6" href="#"
           ><svg
-            class="app-bar__icon"
+            class="app-bar__icon h-6 w-6"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -78,7 +219,7 @@ if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark'
           ><span>Perfil</span></a
         >
       </nav>
-      <a class="add-item" href="new-item.html"><svg width="24" height="24" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" class="add-item__icon-box"/><path d="M12 6v12M6 12h12" class="add-item__icon-plus" stroke-width="2.5" stroke-linecap="round"/></svg> Item</a>
+      <a class="add-item fixed right-4 bottom-[76px] bg-[#181818] text-[#fffdfa] border-0 rounded-md p-1.5 font-josefin font-medium no-underline flex items-center gap-3 w-[90px] h-9 text-[22px] justify-between leading-5 z-10 dark:bg-[#fffdfa] dark:text-[#181818]" href="new-item.html"><svg width="24" height="24" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" class="add-item__icon-box fill-[#fffdfa] dark:fill-[#181818]"/><path d="M12 6v12M6 12h12" class="add-item__icon-plus stroke-[#181818] dark:stroke-[#fffdfa]" stroke-width="2.5" stroke-linecap="round"/></svg> Item</a>
     </main>
     <script src="vendor/lucide.js"></script>
     <script>

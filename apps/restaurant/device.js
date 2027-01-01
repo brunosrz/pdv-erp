@@ -22,11 +22,12 @@ function applyDevice(key) {
 
 if (matchMedia("(min-width: 768px)").matches) {
   const select = document.createElement("div");
-  select.className = "device-select";
+  select.className = "device-select group fixed bottom-[76px] left-4 z-[80] flex flex-col w-fit transition-[width] duration-[250ms] ease-in-out [&.open]:w-[180px]";
   const button = document.createElement("button");
   button.type = "button";
+  button.className = "flex items-center justify-between gap-3 w-full h-9 px-3 border-0 rounded-md bg-[#181818] text-[#fffdfa] font-josefin text-base font-medium cursor-pointer dark:bg-[#fffdfa] dark:text-[#181818]";
   const menu = document.createElement("div");
-  menu.className = "device-menu";
+  menu.className = "device-menu hidden flex-col -order-1 min-w-[180px] mb-1 overflow-hidden rounded-md bg-[#fffdfa] text-[#181818] group-[.open]:flex [&_button]:py-2 [&_button]:px-3 [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-inherit [&_button]:font-josefin [&_button]:text-base [&_button]:text-left [&_button]:cursor-pointer [&_button:hover]:bg-accent-soft [&_button:hover]:text-white";
   let current = localStorage.getItem("device") || "galaxy";
   const label = () => devices[current]?.name || "Desktop";
   button.innerHTML = `<span>${label()}</span><span aria-hidden="true">▾</span>`;
