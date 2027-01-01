@@ -63,6 +63,7 @@ function applyTheme() {
 
 function persist(message = "Configuração salva") {
   localStorage.setItem("restaurantSettings", JSON.stringify(settings));
+  dispatchEvent(new Event("restaurant-settings"));
   renderList();
   if (message) toast(message);
 }
