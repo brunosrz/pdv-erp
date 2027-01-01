@@ -43,6 +43,19 @@
       }
     </script>
     <link rel="manifest" href="site.webmanifest" />
+    <!-- Fundo do tema antes de qualquer CSS/JS: sem isso a pagina
+         pinta branca ate o Tailwind de navegador compilar o tema. -->
+    <style>
+      html { background: #fff9f1; }
+      html.dark { background: #1d1d1d; }
+      @media (min-width: 768px) { html.device-frame { background: #1d1d1d; } html.device-frame.dark { background: #1e1e1e; } }
+    </style>
+    <script>
+      if (localStorage.getItem('theme') !== 'light') document.documentElement.classList.add('dark');
+      var __devices = { iphone: 390, pixel: 412, galaxy: 360, ipad: 768, galaxyTab: 800, laptop: 1280, desktop: 1440 };
+      var __device = __devices[localStorage.getItem('device') || 'galaxy'];
+      if (__device && __device < innerWidth && matchMedia('(min-width: 768px)').matches) document.documentElement.classList.add('device-frame');
+    </script>
     <script src="vendor/tailwind-browser.js"></script>
     <link rel="stylesheet" href="css/fonts.css" />
     <!-- Tema gerado de css/theme.css; o Tailwind de navegador só processa style inline. -->
