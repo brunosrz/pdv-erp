@@ -45,7 +45,8 @@
     "dev:restaurant": "pnpm --filter @sabores/restaurant dev",
     "build:restaurant": "pnpm --filter @sabores/restaurant build",
     "dev:restaurant:ssr": "pnpm --filter @sabores/restaurant dev:ssr",
-    "build:restaurant:ssr": "pnpm --filter @sabores/restaurant build:ssr"
+    "build:restaurant:ssr": "pnpm --filter @sabores/restaurant build:ssr",
+    "test:restaurant": "pnpm --filter @sabores/restaurant test"
   },
   "devDependencies": {
     "@inlang/paraglide-js": "3.0.0",
