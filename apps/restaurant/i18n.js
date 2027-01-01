@@ -10,6 +10,9 @@
   const OG_LOCALE = { "pt-BR": "pt_BR", en: "en_US" };
 
   function storedLocale() {
+    const cookie = document.cookie.match(/(?:^|; )restaurant-locale=([^;]*)/);
+    if (cookie && SUPPORTED.includes(decodeURIComponent(cookie[1])))
+      return decodeURIComponent(cookie[1]);
     try {
       const settings = JSON.parse(
         localStorage.getItem("restaurantSettings") || "{}",

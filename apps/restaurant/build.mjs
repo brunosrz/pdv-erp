@@ -74,4 +74,15 @@ for (const page of pages) {
   }
 }
 
+// O Nitro serve assets públicos antes dos handlers: as páginas HTML
+// ficam fora de dist-public/ para a rota SSR injetar tema, idioma e
+// identidade no servidor. dist/ continua completo pro modo estático.
+const distPublic = path.join(root, "dist-public");
+await rm(distPublic, { recursive: true, force: true });
+await cp(dist, distPublic, {
+  recursive: true,
+  filter: (source) =>
+    path.dirname(source) !== dist || !source.endsWith(".html"),
+});
+
 console.log(`Restaurante gerado em ${path.relative(process.cwd(), dist)}/`);

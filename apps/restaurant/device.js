@@ -155,6 +155,7 @@ function applyDevice(key) {
     document.body.style.setProperty("--device-radius", `${device.radius}px`);
   }
   localStorage.setItem("device", key);
+  document.cookie = `restaurant-device=${encodeURIComponent(key)}; Path=/; Max-Age=31536000; SameSite=Lax`;
 }
 
 if (matchMedia("(min-width: 768px)").matches) {

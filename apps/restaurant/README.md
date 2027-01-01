@@ -43,6 +43,35 @@ Sirva sempre `dist/`; abrir o HTML-fonte direto não encontra o
 - SEO estático com canonical, Open Graph, Twitter Card e JSON-LD de
   `restaurant.brunosrz.com`; editor e novo item usam `noindex`.
 
-Tema, idioma, frame de dispositivo e identidade editável continuam no
-navegador nesta etapa. O SSR com Nitro injeta esses dados no servidor
-sem trocar o HTML nem adotar framework de UI.
+## SSR com Nitro
+
+O Nitro serve o mesmo HTML do build estático, sem framework de UI:
+assets de `dist-public/` (o `dist/` sem as páginas, porque asset
+público vence handler no Nitro) e as cinco páginas como rota SSR que
+injeta no servidor, a partir de cookie espelhado pelo Perfil e pelo
+seletor de dispositivo:
+
+- tema (`restaurant-theme`): classe `dark` já no HTML;
+- idioma (`restaurant-locale`): `lang`, `og:locale`, title/description
+  e o texto estático `data-i18n` traduzidos do catálogo
+  `packages/i18n/messages` — sem flash de português;
+- nome da loja (`restaurant-store-name`): title, metas, JSON-LD e
+  header com a identidade salva (logo continua no navegador, porque a
+  troca no preview é data URL);
+- frame (`restaurant-device`): classe e variáveis `--device-*` prontas.
+
+Sem cookie vale o padrão: Sabores da Canastra, escuro, pt-BR, Galaxy
+S21 FE. SEO continua absoluto para `restaurant.brunosrz.com`
+(canonical, Open Graph, Twitter, JSON-LD, `robots.txt`, `sitemap.xml`
+servidos como estáticos). O que é SSR de verdade: tema, idioma, nome
+e frame no HTML da resposta. O que continua no navegador: cardápio,
+pedidos, editor e o restante do comportamento, como no estático.
+
+```bash
+pnpm build:restaurant:ssr   # build estático + Nitro (.output/)
+pnpm dev:restaurant:ssr     # dev Nitro em http://localhost:3000
+```
+
+Ou dentro de `apps/restaurant`: `pnpm build:ssr`, `pnpm dev:ssr` e,
+para rodar o build de produção, `pnpm start` (porta pela variável
+`PORT`, padrão 3000).

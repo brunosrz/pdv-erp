@@ -38,3 +38,5 @@ apps/erp-start-scaffold/
 # Compiled Paraglide runtime and local inlang cache
 packages/i18n/src/paraglide/
 packages/i18n/project.inlang/cache/
+.output/
+.nitro/

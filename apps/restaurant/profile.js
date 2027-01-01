@@ -53,6 +53,12 @@ function toast(text) {
   toastTimer = setTimeout(() => el.remove(), 2200);
 }
 
+// Espelho em cookie do que o SSR Nitro injeta no servidor: tema,
+// idioma e nome da loja chegam prontos no HTML, sem flash.
+function mirrorCookie(name, value) {
+  document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+}
+
 function applyTheme() {
   const dark =
     settings.themePref === "dark" ||
@@ -60,10 +66,14 @@ function applyTheme() {
       matchMedia("(prefers-color-scheme: dark)").matches);
   document.body.classList.toggle("dark", dark);
   localStorage.setItem("theme", dark ? "dark" : "light");
+  mirrorCookie("restaurant-theme", dark ? "dark" : "light");
 }
 
 function persist(message = t("restaurant_profile_setting_saved")) {
   localStorage.setItem("restaurantSettings", JSON.stringify(settings));
+  mirrorCookie("restaurant-locale", settings.locale);
+  if (settings.storeName)
+    mirrorCookie("restaurant-store-name", settings.storeName);
   dispatchEvent(new Event("restaurant-settings"));
   renderList();
   if (message) toast(message);
@@ -339,6 +349,7 @@ function renderList() {
       if (settings.locale === button.dataset.locale) return;
       settings.locale = button.dataset.locale;
       localStorage.setItem("restaurantSettings", JSON.stringify(settings));
+      mirrorCookie("restaurant-locale", settings.locale);
       dispatchEvent(new Event("restaurant-settings"));
       await window.restaurantI18n.setLocale(settings.locale);
       toast(t("restaurant_profile_setting_saved"));
