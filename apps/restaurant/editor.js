@@ -2,7 +2,14 @@
 const isNewItem = location.pathname.endsWith("new-item.html");
 const itemId = new URLSearchParams(location.search).get("id");
 const extraKeys = ["pizzas", "lanches", "porcoes", "bebidas", "combos"];
-const slices = { Broto: "4 Fatias", Média: "8 Fatias", Grande: "12 Fatias" };
+const slices = { Broto: 4, Média: 8, Grande: 12 };
+const SIZE_KEYS = {
+  Broto: "restaurant_size_small",
+  Média: "restaurant_size_medium",
+  Grande: "restaurant_size_large",
+  Único: "restaurant_size_single",
+};
+const { t } = window.restaurantI18n;
 const fieldClass =
   "editor__field flex flex-col gap-3 border-2 border-solid border-text-primary rounded-xl p-3 bg-text-primary-dark w-full max-w-full box-border h-auto dark:bg-background-primary-dark dark:border-text-primary-dark dark:text-text-primary-dark [&_input]:bg-transparent [&_input]:border-0 [&_input]:text-text-primary dark:[&_input]:text-text-primary-dark [&_input]:font-inherit";
 const activeClass = {
@@ -37,7 +44,9 @@ grids.forEach((grid, index) => {
   grid.dataset.group = groupNames[index];
   grid.querySelectorAll(".selector-option").forEach((button) => {
     button.type = "button";
-    button.dataset.value = button.textContent.trim();
+    button.dataset.value =
+      button.querySelector("[data-value]")?.dataset.value ||
+      button.textContent.trim();
   });
 });
 document
@@ -71,10 +80,10 @@ function priceFields() {
     .map((size) => {
       const key = size || "Único";
       const price = state.prices[key] || {};
-      return `<h2>${size ? `${size} - ${slices[size]}` : "Preço"}</h2>
+      return `<h2>${size ? t("restaurant_editor_price_heading", t(SIZE_KEYS[size]), t("restaurant_editor_slices", slices[size])) : t("restaurant_editor_price_label")}</h2>
         <div class="editor__prices flex gap-[25px] w-full max-w-full box-border h-auto [&>*]:flex-1 [&>*]:min-w-0">
-          <label class="${fieldClass}"><span>Preço Normal</span><input data-price-size="${key}" data-price-kind="oldPrice" value="R$ ${price.oldPrice || price.price || ""}" /></label>
-          <label class="${fieldClass}"><span>Promocional</span><input class="!text-accent-soft font-bold" data-price-size="${key}" data-price-kind="price" value="R$ ${price.price || ""}" /></label>
+          <label class="${fieldClass}"><span>${t("restaurant_editor_regular_price_label")}</span><input data-price-size="${key}" data-price-kind="oldPrice" value="R$ ${price.oldPrice || price.price || ""}" /></label>
+          <label class="${fieldClass}"><span>${t("restaurant_editor_promotional_price_label")}</span><input class="!text-accent-soft font-bold" data-price-size="${key}" data-price-kind="price" value="R$ ${price.price || ""}" /></label>
         </div>`;
     })
     .join("");
@@ -150,7 +159,8 @@ const uploadModal = document.querySelector(".upload-modal");
 const uploadBox = document.querySelector(".upload-box");
 const fileInput = document.createElement("input");
 fileInput.type = "file";
-fileInput.accept = "image/png,image/jpeg,image/gif,image/webp,image/svg+xml,image/avif,.png,.jpg,.jpeg,.gif,.webp,.svg,.avif";
+fileInput.accept =
+  "image/png,image/jpeg,image/gif,image/webp,image/svg+xml,image/avif,.png,.jpg,.jpeg,.gif,.webp,.svg,.avif";
 fileInput.hidden = true;
 document.body.append(fileInput);
 function setImage(src) {
@@ -204,7 +214,11 @@ const deleteButton = document.querySelector(".editor__delete");
 const deleteModal = document.querySelector(".delete-modal");
 if (isNewItem && deleteButton) {
   deleteButton.disabled = true;
-  deleteButton.title = "Item novo ainda não foi salvo";
+  const syncDeleteTitle = () => {
+    deleteButton.title = t("restaurant_editor_new_item_not_saved");
+  };
+  window.restaurantI18n.ready.then(syncDeleteTitle);
+  addEventListener("restaurant-locale", syncDeleteTitle);
   deleteButton.classList.add("opacity-50", "cursor-not-allowed");
 }
 deleteButton?.addEventListener("click", () => {
@@ -220,7 +234,7 @@ document.querySelector(".delete-confirm")?.addEventListener("click", () => {
   const data = JSON.parse(localStorage.getItem("menuOverrides") || "{}");
   data[itemId] = { ...(data[itemId] || {}), deleted: true };
   localStorage.setItem("menuOverrides", JSON.stringify(data));
-  showFeedback("Item excluído");
+  showFeedback(t("restaurant_editor_item_deleted"));
   setTimeout(() => (location.href = "menu.html"), 450);
 });
 
@@ -254,25 +268,25 @@ function missingFields() {
   const image = imageBox?.dataset.image || "";
   if (!image || image.includes("placeholder.png"))
     missing.push({
-      label: "imagem",
+      label: t("restaurant_editor_missing_image"),
       mark: imageBox,
       focus: document.querySelector(".editor__edit"),
     });
   if (!titleInput()?.value.trim())
     missing.push({
-      label: "título",
+      label: t("restaurant_editor_missing_title"),
       mark: titleInput()?.closest(".editor__field"),
       focus: titleInput(),
     });
   if (!descriptionInput()?.value.trim())
     missing.push({
-      label: "descrição",
+      label: t("restaurant_editor_missing_description"),
       mark: descriptionInput()?.closest(".editor__field"),
       focus: descriptionInput(),
     });
   if (!state.sizes.length)
     missing.push({
-      label: "tamanho",
+      label: t("restaurant_editor_missing_size"),
       mark: grids[groupNames.indexOf("sizes")],
       focus:
         grids[groupNames.indexOf("sizes")]?.querySelector(".selector-option"),
@@ -283,13 +297,13 @@ function missingFields() {
     )
   )
     missing.push({
-      label: "preço",
+      label: t("restaurant_editor_missing_price"),
       mark: document.querySelector(".editor__variants"),
       focus: document.querySelector("[data-price-size]"),
     });
   if (!state.section.length)
     missing.push({
-      label: "sessão",
+      label: t("restaurant_editor_missing_section"),
       mark: grids[groupNames.indexOf("section")],
       focus:
         grids[groupNames.indexOf("section")]?.querySelector(".selector-option"),
@@ -331,11 +345,10 @@ document.querySelector(".editor__save")?.addEventListener("click", () => {
   paintErrors(missing);
   if (missing.length) {
     const labels = missing.map((entry) => entry.label);
-    const list =
-      labels.length > 1
-        ? `${labels.slice(0, -1).join(", ")} e ${labels.at(-1)}`
-        : labels[0];
-    showFeedback(`Falta preencher: ${list}`);
+    const list = new Intl.ListFormat(window.restaurantI18n.locale, {
+      type: "conjunction",
+    }).format(labels);
+    showFeedback(t("restaurant_editor_missing_fields", list));
     missing[0].focus?.focus();
     missing[0].mark?.scrollIntoView({ block: "center", behavior: "smooth" });
     return;
@@ -382,11 +395,12 @@ document.querySelector(".editor__save")?.addEventListener("click", () => {
     data[itemId] = { ...(data[itemId] || {}), ...item, deleted: false };
     localStorage.setItem("menuOverrides", JSON.stringify(data));
   }
-  showFeedback("Item salvo");
+  showFeedback(t("restaurant_editor_item_saved"));
   setTimeout(() => (location.href = "menu.html"), 450);
 });
 
 async function loadItem() {
+  await window.restaurantI18n.ready;
   if (isNewItem) {
     paintSelectors();
     priceFields();
@@ -443,6 +457,10 @@ async function loadItem() {
   });
 }
 loadItem();
+addEventListener("restaurant-locale", () => {
+  if (document.querySelector(".editor__variants")?.children.length)
+    priceFields();
+});
 
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;

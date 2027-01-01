@@ -31,10 +31,11 @@ const settings = {
   ...JSON.parse(localStorage.getItem("restaurantSettings") || "{}"),
 };
 
+const { t } = window.restaurantI18n;
 const listEl = document.querySelector("#profile-list");
 const editEl = document.querySelector("#profile-edit");
 const contentEl = document.querySelector(".profile-content");
-let summaryText = "Carregando resumo…";
+let summaryCounts = null;
 let currentEdit = null;
 let listScroll = 0;
 
@@ -61,7 +62,7 @@ function applyTheme() {
   localStorage.setItem("theme", dark ? "dark" : "light");
 }
 
-function persist(message = "Configuração salva") {
+function persist(message = t("restaurant_profile_setting_saved")) {
   localStorage.setItem("restaurantSettings", JSON.stringify(settings));
   dispatchEvent(new Event("restaurant-settings"));
   renderList();
@@ -75,47 +76,68 @@ const esc = (value) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 
-const FORMAT_LABEL = {
-  delivery: "Delivery",
-  fisico: "Físico",
-  ambos: "Os dois",
+const FORMAT_KEYS = {
+  delivery: "restaurant_profile_format_delivery",
+  fisico: "restaurant_profile_format_physical",
+  ambos: "restaurant_profile_format_both",
 };
-const THEME_LABEL = { light: "Claro", dark: "Escuro", auto: "Sistema" };
-const LOCALE_LABEL = { "pt-BR": "Português", en: "English" };
-const DAY_NAMES = {
-  D: "Domingo",
-  S: "Segunda",
-  T: "Terça",
-  Q: "Quarta",
-  Q2: "Quinta",
-  S2: "Sexta",
-  S3: "Sábado",
+// Tema e idioma são seletores diretos na lista de Preferências, sem
+// tela interna: tocar aplica na hora e persiste.
+const THEME_OPTIONS = [
+  ["light", "settings_theme_light"],
+  ["dark", "settings_theme_dark"],
+  ["auto", "settings_theme_system"],
+];
+const LOCALE_OPTIONS = [
+  ["pt-BR", "restaurant_profile_language_portuguese"],
+  ["en", "restaurant_profile_language_english"],
+];
+const DAY_KEYS = {
+  D: "restaurant_profile_day_sunday",
+  S: "restaurant_profile_day_monday",
+  T: "restaurant_profile_day_tuesday",
+  Q: "restaurant_profile_day_wednesday",
+  Q2: "restaurant_profile_day_thursday",
+  S2: "restaurant_profile_day_friday",
+  S3: "restaurant_profile_day_saturday",
 };
+const dayName = (day) => t(DAY_KEYS[day]);
 
 function daysSummary() {
-  if (settings.openDays.length === 7) return "Todos os dias";
-  if (!settings.openDays.length) return "Nenhum dia";
-  return Object.keys(DAY_NAMES)
+  if (settings.openDays.length === 7) return t("restaurant_profile_days_all");
+  if (!settings.openDays.length) return t("restaurant_profile_days_none");
+  return Object.keys(DAY_KEYS)
     .filter((day) => settings.openDays.includes(day))
-    .map((day) => DAY_NAMES[day].slice(0, 3))
+    .map((day) => dayName(day).slice(0, 3))
     .join(", ");
+}
+
+// "18:00" guardado exibido no formato do idioma (6:00 PM em inglês).
+function formatClock(value) {
+  const [hour, minute] = String(value).split(":").map(Number);
+  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return value;
+  return window.restaurantI18n.formatTime(new Date(2000, 0, 1, hour, minute));
 }
 
 function paymentSummary() {
   const on = [
-    settings.payPix && "Pix",
-    settings.payCard && "Cartão",
-    settings.payCash && "Dinheiro",
+    settings.payPix && t("payment_method_pix"),
+    settings.payCard && t("restaurant_profile_payment_card"),
+    settings.payCash && t("payment_method_cash"),
   ].filter(Boolean);
-  return on.length ? on.join(", ") : "Nenhuma forma ativa";
+  return on.length ? on.join(", ") : t("restaurant_profile_payment_none");
 }
 
 function notifySummary() {
   const on = [
-    settings.notifyNewOrder && "Novo pedido",
-    settings.notifySound && "Som",
+    settings.notifyNewOrder && t("restaurant_profile_notify_new_order"),
+    settings.notifySound && t("restaurant_profile_notify_sound"),
   ].filter(Boolean);
-  return on.length ? on.join(" e ") : "Desligadas";
+  return on.length
+    ? new Intl.ListFormat(window.restaurantI18n.locale, {
+        type: "conjunction",
+      }).format(on)
+    : t("restaurant_profile_notify_off");
 }
 
 const chevron =
@@ -140,96 +162,150 @@ function section(title, rows, cell = "") {
   </div>`;
 }
 
+const chipClass = (active) =>
+  `flex-1 cursor-pointer rounded-lg border-0 px-3 py-2 font-mulish font-bold motion-safe:transition-colors motion-safe:duration-150 ${active ? "bg-accent-soft text-text-primary-dark" : "bg-gray-2 text-text-primary dark:bg-black-4 dark:text-text-primary-dark"}`;
+
+// Linha de preferência com seletor inline (tema/idioma): sem tela
+// interna, tocar numa opção aplica na hora.
+function preferenceRow(label, options, current, attr) {
+  return `<div class="flex flex-1 flex-col justify-center gap-2 px-5 py-4">
+    <span class="font-mulish font-semibold text-text-primary dark:text-text-primary-dark">${label}</span>
+    <div class="flex gap-2" role="group" aria-label="${label}">${options
+      .map(
+        ([value, key]) =>
+          `<button type="button" ${attr}="${value}" aria-pressed="${current === value}" class="${chipClass(current === value)}">${t(key)}</button>`,
+      )
+      .join("")}</div>
+  </div>`;
+}
+
 function renderList() {
+  if (!window.restaurantI18n.loaded) return;
   const icon = settings.storeIcon || "brand/favicon.svg";
+  const notInformed = t("restaurant_profile_not_informed");
+  const summary = summaryCounts
+    ? t("restaurant_profile_summary", summaryCounts.total, summaryCounts.orders)
+    : t("restaurant_profile_loading_summary");
   listEl.innerHTML = `
     <div class="flex items-center justify-between gap-4">
-      <h1 class="m-0 font-josefin text-[28px] font-bold text-text-primary dark:text-text-primary-dark">Perfil</h1>
-      <span class="rounded-md px-2.5 py-1 font-mulish text-sm font-bold text-text-primary-dark ${settings.storeOpen ? "bg-success" : "bg-danger"}">${settings.storeOpen ? "Aberta" : "Pausada"}</span>
+      <h1 class="m-0 font-josefin text-[28px] font-bold text-text-primary dark:text-text-primary-dark">${t("restaurant_profile_title")}</h1>
+      <span class="rounded-md px-2.5 py-1 font-mulish text-sm font-bold text-text-primary-dark ${settings.storeOpen ? "bg-success" : "bg-danger"}">${t(settings.storeOpen ? "restaurant_profile_store_open_badge" : "restaurant_profile_store_paused_badge")}</span>
     </div>
     <button type="button" data-open="loja" class="flex items-center gap-4 rounded-xl border-2 border-solid border-gray-3 bg-background-secondary p-5 text-left cursor-pointer dark:border-black-5 dark:bg-background-secondary-dark hover:bg-gray-2 dark:hover:bg-black-4 motion-safe:transition-colors motion-safe:duration-150">
-      <img src="${esc(icon)}" alt="Ícone da loja" class="h-16 w-16 flex-none rounded-xl border-2 border-solid border-gray-3 object-cover dark:border-black-5" />
+      <img src="${esc(icon)}" alt="${t("restaurant_profile_store_icon_alt")}" class="h-16 w-16 flex-none rounded-xl border-2 border-solid border-gray-3 object-cover dark:border-black-5" />
       <span class="flex min-w-0 flex-1 flex-col gap-1">
-        <span class="truncate font-josefin text-xl font-bold text-accent">${esc(settings.storeName || "Sabores da Canastra")}</span>
-        <span class="font-mulish text-sm text-inactive dark:text-gray-4">${esc(summaryText)}</span>
+        <span class="truncate font-josefin text-xl font-bold text-accent">${esc(settings.storeName || t("brand_name"))}</span>
+        <span class="font-mulish text-sm text-inactive dark:text-gray-4">${esc(summary)}</span>
       </span>${chevron}
     </button>
     <div class="grid gap-5 @min-[820px]:grid-cols-12">
       ${section(
-        "Loja",
+        t("restaurant_profile_store_section"),
         row(
           "loja",
-          "Nome e ícone da loja",
-          settings.storeName || "Não informado",
+          t("restaurant_profile_store_name_icon_label"),
+          settings.storeName || notInformed,
         ) +
           row(
             "endereco",
-            "Endereço",
-            settings.storeAddress || "Não informado",
+            t("restaurant_profile_address_label"),
+            settings.storeAddress || notInformed,
           ) +
           row(
             "whatsapp",
-            "WhatsApp",
-            settings.storeWhatsapp || "Não informado",
+            t("restaurant_profile_whatsapp_label"),
+            settings.storeWhatsapp || notInformed,
           ) +
-          row("email", "E-mail", settings.storeEmail || "Não informado") +
+          row(
+            "email",
+            t("restaurant_profile_email_label"),
+            settings.storeEmail || notInformed,
+          ) +
           row(
             "formato",
-            "Formato da loja",
-            FORMAT_LABEL[settings.storeFormat],
+            t("restaurant_profile_store_format_label"),
+            t(FORMAT_KEYS[settings.storeFormat]),
           ) +
           row(
             "horario",
-            "Horário e dias",
-            `${settings.openTime} às ${settings.closeTime} · ${daysSummary()}`,
+            t("restaurant_profile_hours_days_label"),
+            t(
+              "restaurant_profile_hours_summary",
+              formatClock(settings.openTime),
+              formatClock(settings.closeTime),
+              daysSummary(),
+            ),
           ) +
           `<div class="flex flex-1 items-center justify-between gap-4 px-5 py-4">
             <span class="flex flex-col gap-0.5">
-              <span class="font-mulish font-semibold text-text-primary dark:text-text-primary-dark">Loja aberta</span>
-              <span class="font-mulish text-sm text-inactive dark:text-gray-4">Pausar fecha a loja para novos pedidos.</span>
-            </span>${toggleSwitch("storeOpen", "Loja aberta", settings.storeOpen)}
+              <span class="font-mulish font-semibold text-text-primary dark:text-text-primary-dark">${t("restaurant_profile_store_open_label")}</span>
+              <span class="font-mulish text-sm text-inactive dark:text-gray-4">${t("restaurant_profile_store_open_hint")}</span>
+            </span>${toggleSwitch("storeOpen", t("restaurant_profile_store_open_label"), settings.storeOpen)}
           </div>`,
         "@min-[820px]:col-span-6 @min-[820px]:row-span-3",
       )}
       ${section(
-        "Delivery",
+        t("restaurant_profile_delivery_section"),
         row(
           "percentual",
-          "Preço do delivery acima do presencial",
+          t("restaurant_profile_delivery_markup_label"),
           `${settings.deliveryMarkup}%`,
         ) +
           row(
             "valores",
-            "Taxa, pedido mínimo e preparo",
-            `R$ ${settings.deliveryFee} · mín. R$ ${settings.minOrder} · ${settings.prepTime} min`,
+            t("restaurant_profile_delivery_values_label"),
+            t(
+              "restaurant_profile_delivery_values_summary",
+              window.restaurantI18n.formatPriceText(settings.deliveryFee),
+              window.restaurantI18n.formatPriceText(settings.minOrder),
+              settings.prepTime,
+            ),
           ),
         "@min-[820px]:col-span-6",
       )}
       ${section(
-        "Formas de pagamento",
-        row("pagamento", "Formas aceitas", paymentSummary()),
+        t("restaurant_profile_payment_section"),
+        row(
+          "pagamento",
+          t("restaurant_profile_payment_accepted_label"),
+          paymentSummary(),
+        ),
         "@min-[820px]:col-span-6",
       )}
       ${section(
-        "Pedidos",
-        row("notificacoes", "Notificações", notifySummary()),
+        t("nav_orders"),
+        row(
+          "notificacoes",
+          t("restaurant_profile_notifications_label"),
+          notifySummary(),
+        ),
         "@min-[820px]:col-span-6",
       )}
       ${section(
-        "Preferências",
-        row("tema", "Tema", THEME_LABEL[settings.themePref]) +
-          row(
-            "idioma",
-            "Idioma",
-            LOCALE_LABEL[settings.locale] || settings.locale,
+        t("settings_preferences_title"),
+        preferenceRow(
+          t("restaurant_profile_theme_label"),
+          THEME_OPTIONS,
+          settings.themePref,
+          "data-theme-pref",
+        ) +
+          preferenceRow(
+            t("restaurant_profile_language_label"),
+            LOCALE_OPTIONS,
+            settings.locale,
+            "data-locale",
           ),
         "@min-[820px]:col-span-6",
       )}
       ${section(
-        "Conta",
-        row("usuario", "Usuário", settings.username || "Não informado") +
-          row("senha", "Senha", "••••••••") +
-          `<button type="button" id="logout" class="w-full flex-1 bg-transparent px-5 py-4 text-left font-mulish font-bold text-danger cursor-pointer border-0 hover:bg-gray-2 dark:hover:bg-black-4 motion-safe:transition-colors motion-safe:duration-150">Sair</button>`,
+        t("restaurant_profile_account_section"),
+        row(
+          "usuario",
+          t("restaurant_profile_username_label"),
+          settings.username || notInformed,
+        ) +
+          row("senha", t("restaurant_profile_password_label"), "••••••••") +
+          `<button type="button" id="logout" class="w-full flex-1 bg-transparent px-5 py-4 text-left font-mulish font-bold text-danger cursor-pointer border-0 hover:bg-gray-2 dark:hover:bg-black-4 motion-safe:transition-colors motion-safe:duration-150">${t("restaurant_profile_logout_button")}</button>`,
         "@min-[820px]:col-span-6",
       )}
     </div>`;
@@ -241,13 +317,37 @@ function renderList() {
   listEl.querySelectorAll("[data-toggle]").forEach((button) =>
     button.addEventListener("click", () => {
       settings.storeOpen = !settings.storeOpen;
-      persist(settings.storeOpen ? "Loja aberta para pedidos" : "Loja pausada");
+      persist(
+        t(
+          settings.storeOpen
+            ? "restaurant_profile_store_opened_toast"
+            : "restaurant_profile_store_paused_toast",
+        ),
+      );
+    }),
+  );
+  listEl.querySelectorAll("[data-theme-pref]").forEach((button) =>
+    button.addEventListener("click", () => {
+      if (settings.themePref === button.dataset.themePref) return;
+      settings.themePref = button.dataset.themePref;
+      applyTheme();
+      persist();
+    }),
+  );
+  listEl.querySelectorAll("[data-locale]").forEach((button) =>
+    button.addEventListener("click", async () => {
+      if (settings.locale === button.dataset.locale) return;
+      settings.locale = button.dataset.locale;
+      localStorage.setItem("restaurantSettings", JSON.stringify(settings));
+      dispatchEvent(new Event("restaurant-settings"));
+      await window.restaurantI18n.setLocale(settings.locale);
+      toast(t("restaurant_profile_setting_saved"));
     }),
   );
   listEl
     .querySelector("#logout")
     .addEventListener("click", () =>
-      toast("Protótipo sem sessão: nada para sair aqui"),
+      toast(t("restaurant_profile_logout_prototype_toast")),
     );
 }
 
@@ -270,7 +370,7 @@ function chipGroup(key, options, draft) {
   return `<div class="flex gap-2" role="group">${options
     .map(
       ([value, label]) =>
-        `<button type="button" data-draft-chip="${key}" data-value="${value}" aria-pressed="${draft[key] === value}" class="flex-1 cursor-pointer rounded-lg border-0 px-3 py-2 font-mulish font-bold motion-safe:transition-colors motion-safe:duration-150 ${draft[key] === value ? "bg-accent-soft text-text-primary-dark" : "bg-gray-2 text-text-primary dark:bg-black-4 dark:text-text-primary-dark"}">${label}</button>`,
+        `<button type="button" data-draft-chip="${key}" data-value="${value}" aria-pressed="${draft[key] === value}" class="${chipClass(draft[key] === value)}">${label}</button>`,
     )
     .join("")}</div>`;
 }
@@ -296,7 +396,9 @@ function formatNumber(input, value) {
     Number(input.dataset.max),
     Math.max(Number(input.dataset.min), value),
   );
-  return clamped.toFixed(decimals).replace(".", ",");
+  return clamped
+    .toFixed(decimals)
+    .replace(".", window.restaurantI18n.locale === "en" ? "." : ",");
 }
 function stepper(key, label, unit, stepSize, min, max, decimals, draft) {
   const buttonClass =
@@ -305,55 +407,57 @@ function stepper(key, label, unit, stepSize, min, max, decimals, draft) {
     <span class="${labelClass}">${label}</span>
     <span class="flex items-center gap-2">
       <span class="flex items-stretch overflow-hidden rounded-lg border-2 border-solid border-gray-3 dark:border-black-5">
-        <button type="button" data-step="-1" data-target="cfg-${key}" aria-label="Diminuir ${label.toLowerCase()}" class="${buttonClass}">−</button>
+        <button type="button" data-step="-1" data-target="cfg-${key}" aria-label="${t("restaurant_profile_decrease_label", label.toLowerCase())}" class="${buttonClass}">−</button>
         <input id="cfg-${key}" data-draft-field="${key}" data-step-size="${stepSize}" data-min="${min}" data-max="${max}" data-decimals="${decimals}" type="text" inputmode="${decimals ? "decimal" : "numeric"}" value="${esc(draft[key])}" class="w-14 border-0 bg-transparent px-1 py-2 text-center font-mulish font-semibold text-text-primary outline-none dark:text-text-primary-dark" />
-        <button type="button" data-step="1" data-target="cfg-${key}" aria-label="Aumentar ${label.toLowerCase()}" class="${buttonClass}">+</button>
+        <button type="button" data-step="1" data-target="cfg-${key}" aria-label="${t("restaurant_profile_increase_label", label.toLowerCase())}" class="${buttonClass}">+</button>
       </span>
       <span class="w-8 font-mulish text-sm text-inactive dark:text-gray-4">${unit}</span>
     </span>
   </div>`;
 }
 
+// Telas de edição restantes (tema e idioma saíram: seletor direto na
+// lista de Preferências). Título/dica por chave; corpo traduz ao abrir.
 const SCREENS = {
   loja: {
-    title: "Nome e ícone da loja",
-    hint: "Como a loja aparece para o cliente no cardápio e nos pedidos.",
+    titleKey: "restaurant_profile_store_name_icon_label",
+    hintKey: "restaurant_profile_store_screen_hint",
     keys: ["storeName", "storeIcon"],
     body: (draft) => `
       ${field(
-        "Ícone da loja",
+        t("restaurant_profile_store_icon_alt"),
         `<div class="flex items-center gap-4">
-          <img id="draft-icon-preview" src="${esc(draft.storeIcon || "brand/favicon.svg")}" alt="Ícone da loja" class="h-16 w-16 flex-none rounded-xl border-2 border-solid border-gray-3 object-cover dark:border-black-5" />
-          <button type="button" id="draft-icon-button" class="cursor-pointer rounded-lg border-2 border-solid border-gray-3 bg-transparent px-3 py-2 font-mulish font-bold text-text-primary dark:border-black-5 dark:text-text-primary-dark">Trocar imagem</button>
+          <img id="draft-icon-preview" src="${esc(draft.storeIcon || "brand/favicon.svg")}" alt="${t("restaurant_profile_store_icon_alt")}" class="h-16 w-16 flex-none rounded-xl border-2 border-solid border-gray-3 object-cover dark:border-black-5" />
+          <button type="button" id="draft-icon-button" class="cursor-pointer rounded-lg border-2 border-solid border-gray-3 bg-transparent px-3 py-2 font-mulish font-bold text-text-primary dark:border-black-5 dark:text-text-primary-dark">${t("restaurant_profile_change_image_button")}</button>
           <input id="draft-icon-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,image/avif,.png,.jpg,.jpeg,.gif,.webp,.svg,.avif" hidden />
         </div>`,
-        "Imagem quadrada exibida no perfil.",
+        t("restaurant_profile_store_icon_hint"),
       )}
-      ${field("Nome da loja", textInput("storeName", draft, 'type="text" autocomplete="organization"'))}`,
+      ${field(t("restaurant_profile_store_name_label"), textInput("storeName", draft, 'type="text" autocomplete="organization"'))}`,
     validate: (draft) =>
-      draft.storeName.trim() ? "" : "Informe o nome da loja",
+      draft.storeName.trim() ? "" : t("restaurant_profile_store_name_required"),
   },
   endereco: {
-    title: "Endereço",
-    hint: "Endereço da loja usado na retirada e na referência de entrega.",
+    titleKey: "restaurant_profile_address_label",
+    hintKey: "restaurant_profile_address_hint",
     keys: ["storeAddress"],
     body: (draft) =>
       field(
-        "Endereço",
+        t("restaurant_profile_address_label"),
         textInput(
           "storeAddress",
           draft,
-          'type="text" autocomplete="street-address" placeholder="Rua, número, bairro, cidade"',
+          `type="text" autocomplete="street-address" placeholder="${t("restaurant_profile_address_placeholder")}"`,
         ),
       ),
   },
   whatsapp: {
-    title: "WhatsApp",
-    hint: "Número que recebe o contato dos clientes.",
+    titleKey: "restaurant_profile_whatsapp_label",
+    hintKey: "restaurant_profile_whatsapp_hint",
     keys: ["storeWhatsapp"],
     body: (draft) =>
       field(
-        "WhatsApp",
+        t("restaurant_profile_whatsapp_label"),
         textInput(
           "storeWhatsapp",
           draft,
@@ -364,74 +468,74 @@ const SCREENS = {
       !draft.storeWhatsapp.trim() ||
       draft.storeWhatsapp.replace(/\D/g, "").length >= 10
         ? ""
-        : "WhatsApp incompleto",
+        : t("restaurant_profile_whatsapp_incomplete"),
   },
   email: {
-    title: "E-mail",
-    hint: "E-mail de contato da loja.",
+    titleKey: "restaurant_profile_email_label",
+    hintKey: "restaurant_profile_email_hint",
     keys: ["storeEmail"],
     body: (draft) =>
       field(
-        "E-mail",
+        t("restaurant_profile_email_label"),
         textInput(
           "storeEmail",
           draft,
-          'type="email" autocomplete="email" placeholder="loja@exemplo.com"',
+          `type="email" autocomplete="email" placeholder="${t("restaurant_profile_email_placeholder")}"`,
         ),
       ),
     validate: (draft) =>
       !draft.storeEmail.trim() ||
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.storeEmail.trim())
         ? ""
-        : "E-mail inválido",
+        : t("restaurant_profile_email_invalid"),
   },
   formato: {
-    title: "Formato da loja",
-    hint: "Quais canais a loja atende.",
+    titleKey: "restaurant_profile_store_format_label",
+    hintKey: "restaurant_profile_store_format_hint",
     keys: ["storeFormat"],
     body: (draft) =>
       chipGroup(
         "storeFormat",
         [
-          ["delivery", "Delivery"],
-          ["fisico", "Físico"],
-          ["ambos", "Os dois"],
+          ["delivery", t("restaurant_profile_format_delivery")],
+          ["fisico", t("restaurant_profile_format_physical")],
+          ["ambos", t("restaurant_profile_format_both")],
         ],
         draft,
       ),
   },
   horario: {
-    title: "Horário e dias",
-    hint: "Quando a loja aceita pedidos.",
+    titleKey: "restaurant_profile_hours_days_label",
+    hintKey: "restaurant_profile_hours_hint",
     keys: ["openTime", "closeTime", "openDays"],
     body: (draft) => `
       <div class="flex items-center justify-between gap-4">
-        <span class="${labelClass}">Abre às</span>
+        <span class="${labelClass}">${t("restaurant_profile_opens_at_label")}</span>
         <input data-draft-field="openTime" type="time" value="${esc(draft.openTime)}" class="w-32 rounded-lg border-2 border-solid border-gray-3 bg-transparent px-3 py-2 text-right font-mulish font-semibold text-text-primary dark:border-black-5 dark:text-text-primary-dark" />
       </div>
       <div class="flex items-center justify-between gap-4">
-        <span class="${labelClass}">Fecha às</span>
+        <span class="${labelClass}">${t("restaurant_profile_closes_at_label")}</span>
         <input data-draft-field="closeTime" type="time" value="${esc(draft.closeTime)}" class="w-32 rounded-lg border-2 border-solid border-gray-3 bg-transparent px-3 py-2 text-right font-mulish font-semibold text-text-primary dark:border-black-5 dark:text-text-primary-dark" />
       </div>
       ${field(
-        "Dias de funcionamento",
-        `<div class="flex gap-1.5" role="group">${Object.entries(DAY_NAMES)
+        t("restaurant_profile_open_days_label"),
+        `<div class="flex gap-1.5" role="group">${Object.keys(DAY_KEYS)
           .map(
-            ([day, name]) =>
-              `<button type="button" data-draft-day="${day}" aria-label="${name}" aria-pressed="${draft.openDays.includes(day)}" class="flex-1 cursor-pointer rounded-lg border-0 px-1 py-2 font-mulish text-sm font-bold motion-safe:transition-colors motion-safe:duration-150 ${draft.openDays.includes(day) ? "bg-accent-soft text-text-primary-dark" : "bg-gray-2 text-text-primary dark:bg-black-4 dark:text-text-primary-dark"}">${day.replace(/\d/, "")}</button>`,
+            (day) =>
+              `<button type="button" data-draft-day="${day}" aria-label="${dayName(day)}" aria-pressed="${draft.openDays.includes(day)}" class="flex-1 cursor-pointer rounded-lg border-0 px-1 py-2 font-mulish text-sm font-bold motion-safe:transition-colors motion-safe:duration-150 ${draft.openDays.includes(day) ? "bg-accent-soft text-text-primary-dark" : "bg-gray-2 text-text-primary dark:bg-black-4 dark:text-text-primary-dark"}">${dayName(day).charAt(0)}</button>`,
           )
           .join("")}</div>`,
       )}`,
     validate: (draft) =>
       !draft.openTime || !draft.closeTime
-        ? "Informe o horário de abertura e fechamento"
+        ? t("restaurant_profile_hours_required")
         : draft.openDays.length
           ? ""
-          : "Escolha pelo menos um dia de funcionamento",
+          : t("restaurant_profile_open_day_required"),
   },
   percentual: {
-    title: "Preço do delivery",
-    hint: "Percentual padrão acima do presencial, aplicado aos itens; cada item pode ter valor próprio.",
+    titleKey: "restaurant_profile_delivery_markup_title",
+    hintKey: "restaurant_profile_delivery_markup_hint",
     keys: ["deliveryMarkup"],
     body: (draft) =>
       chipGroup(
@@ -445,87 +549,59 @@ const SCREENS = {
       ),
   },
   valores: {
-    title: "Taxa, pedido mínimo e preparo",
-    hint: "Valores cobrados e tempo estimado mostrados ao cliente.",
+    titleKey: "restaurant_profile_delivery_values_label",
+    hintKey: "restaurant_profile_delivery_values_hint",
     keys: ["deliveryFee", "minOrder", "prepTime"],
     body: (draft) => `
-      ${stepper("deliveryFee", "Taxa de entrega", "R$", 0.5, 0, 999, 2, draft)}
-      ${stepper("minOrder", "Pedido mínimo", "R$", 1, 0, 9999, 2, draft)}
-      ${stepper("prepTime", "Tempo de preparo", "min", 5, 1, 240, 0, draft)}`,
+      ${stepper("deliveryFee", t("restaurant_profile_delivery_fee_label"), "R$", 0.5, 0, 999, 2, draft)}
+      ${stepper("minOrder", t("restaurant_profile_min_order_label"), "R$", 1, 0, 9999, 2, draft)}
+      ${stepper("prepTime", t("restaurant_profile_prep_time_label"), t("restaurant_profile_prep_time_unit"), 5, 1, 240, 0, draft)}`,
   },
   pagamento: {
-    title: "Formas de pagamento",
-    hint: "Formas que a loja aceita no fechamento do pedido.",
+    titleKey: "restaurant_profile_payment_section",
+    hintKey: "restaurant_profile_payment_hint",
     keys: ["payPix", "payCard", "payCash"],
     body: (draft) => `
-      ${toggleRow("payPix", "Pix", draft)}
-      ${toggleRow("payCard", "Cartão", draft)}
-      ${toggleRow("payCash", "Dinheiro", draft)}`,
+      ${toggleRow("payPix", t("payment_method_pix"), draft)}
+      ${toggleRow("payCard", t("restaurant_profile_payment_card"), draft)}
+      ${toggleRow("payCash", t("payment_method_cash"), draft)}`,
   },
   notificacoes: {
-    title: "Notificações",
-    hint: "Aprovação de pedidos é regra do ecossistema: a venda só se confirma com a aprovação da loja; recusar devolve o pagamento do cliente.",
+    titleKey: "restaurant_profile_notifications_label",
+    hintKey: "restaurant_profile_notifications_hint",
     keys: ["notifyNewOrder", "notifySound"],
     body: (draft) => `
-      ${toggleRow("notifyNewOrder", "Notificar novo pedido", draft)}
-      ${toggleRow("notifySound", "Som de notificação", draft)}`,
-  },
-  tema: {
-    title: "Tema",
-    hint: "Idioma e tema são compartilhados entre ERP e PDV neste navegador.",
-    keys: ["themePref"],
-    body: (draft) =>
-      chipGroup(
-        "themePref",
-        [
-          ["light", "Claro"],
-          ["dark", "Escuro"],
-          ["auto", "Sistema"],
-        ],
-        draft,
-      ),
-  },
-  idioma: {
-    title: "Idioma",
-    hint: "Idioma e tema são compartilhados entre ERP e PDV neste navegador.",
-    keys: ["locale"],
-    body: (draft) =>
-      field(
-        "Idioma",
-        `<select data-draft-field="locale" class="w-full rounded-lg border-2 border-solid border-gray-3 bg-transparent px-3 py-2 font-mulish font-semibold text-text-primary dark:border-black-5 dark:text-text-primary-dark dark:[&>option]:bg-black-3">
-          <option value="pt-BR" ${draft.locale === "pt-BR" ? "selected" : ""}>Português</option>
-          <option value="en" ${draft.locale === "en" ? "selected" : ""}>English</option>
-        </select>`,
-      ),
+      ${toggleRow("notifyNewOrder", t("restaurant_profile_notify_new_order_label"), draft)}
+      ${toggleRow("notifySound", t("restaurant_profile_notify_sound_label"), draft)}`,
   },
   usuario: {
-    title: "Usuário",
-    hint: "Usuário de acesso ao painel da loja.",
+    titleKey: "restaurant_profile_username_label",
+    hintKey: "restaurant_profile_username_hint",
     keys: ["username"],
     body: (draft) =>
       field(
-        "Usuário",
+        t("restaurant_profile_username_label"),
         textInput("username", draft, 'type="text" autocomplete="username"'),
       ),
-    validate: (draft) => (draft.username.trim() ? "" : "Informe o usuário"),
+    validate: (draft) =>
+      draft.username.trim() ? "" : t("restaurant_profile_username_required"),
   },
   senha: {
-    title: "Alterar senha",
-    hint: "A senha atual confirma que é você quem está trocando.",
+    titleKey: "restaurant_profile_change_password_title",
+    hintKey: "restaurant_profile_change_password_hint",
     keys: [],
     body: () => `
-      ${field("Senha atual", `<input id="pwd-current" type="password" autocomplete="current-password" class="${inputClass}" />`)}
-      ${field("Nova senha", `<input id="pwd-new" type="password" autocomplete="new-password" class="${inputClass}" />`, "Pelo menos 4 caracteres.")}
-      ${field("Confirmar nova senha", `<input id="pwd-confirm" type="password" autocomplete="new-password" class="${inputClass}" />`)}
+      ${field(t("restaurant_profile_current_password_label"), `<input id="pwd-current" type="password" autocomplete="current-password" class="${inputClass}" />`)}
+      ${field(t("restaurant_profile_new_password_label"), `<input id="pwd-new" type="password" autocomplete="new-password" class="${inputClass}" />`, t("restaurant_profile_new_password_hint"))}
+      ${field(t("restaurant_profile_confirm_password_label"), `<input id="pwd-confirm" type="password" autocomplete="new-password" class="${inputClass}" />`)}
       <p class="${hintClass}" id="password-feedback" aria-live="polite"></p>`,
   },
 };
-
 function paintEdit() {
   const { draft } = currentEdit;
   editEl.querySelectorAll("[data-draft-chip]").forEach((button) => {
     const on = draft[button.dataset.draftChip] === button.dataset.value;
-    button.className = `flex-1 cursor-pointer rounded-lg border-0 px-3 py-2 font-mulish font-bold motion-safe:transition-colors motion-safe:duration-150 ${on ? "bg-accent-soft text-text-primary-dark" : "bg-gray-2 text-text-primary dark:bg-black-4 dark:text-text-primary-dark"}`;
+    button.className = chipClass(on);
     button.setAttribute("aria-pressed", String(on));
   });
   editEl.querySelectorAll("[data-draft-day]").forEach((button) => {
@@ -565,18 +641,18 @@ function openEdit(id) {
   editEl.innerHTML = `
     <div class="flex flex-col gap-5 motion-safe:animate-[rise_220ms_ease_both]">
       <div class="flex items-center gap-3">
-        <button type="button" id="edit-back" aria-label="Voltar ao perfil" class="flex h-10 w-10 flex-none cursor-pointer items-center justify-center rounded-lg border-2 border-solid border-gray-3 bg-transparent text-text-primary dark:border-black-5 dark:text-text-primary-dark">
+        <button type="button" id="edit-back" aria-label="${t("restaurant_profile_back_label")}" class="flex h-10 w-10 flex-none cursor-pointer items-center justify-center rounded-lg border-2 border-solid border-gray-3 bg-transparent text-text-primary dark:border-black-5 dark:text-text-primary-dark">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
         </button>
-        <h1 class="m-0 font-josefin text-[24px] font-bold text-text-primary dark:text-text-primary-dark">${screen.title}</h1>
+        <h1 class="m-0 font-josefin text-[24px] font-bold text-text-primary dark:text-text-primary-dark">${t(screen.titleKey)}</h1>
       </div>
-      <p class="${hintClass}">${screen.hint}</p>
+      <p class="${hintClass}">${t(screen.hintKey)}</p>
       <div class="flex flex-col gap-5 rounded-xl border-2 border-solid border-gray-3 bg-background-secondary p-5 dark:border-black-5 dark:bg-background-secondary-dark">
         ${screen.body(draft)}
       </div>
       <div class="flex gap-3">
-        <button type="button" id="edit-cancel" class="flex-1 cursor-pointer rounded-lg border-2 border-solid border-gray-3 bg-transparent px-4 py-2.5 font-mulish font-bold text-text-primary dark:border-black-5 dark:text-text-primary-dark">Cancelar</button>
-        <button type="button" id="edit-save" class="flex-1 cursor-pointer rounded-lg border-0 bg-accent-soft px-4 py-2.5 font-mulish font-bold text-text-primary-dark">Salvar</button>
+        <button type="button" id="edit-cancel" class="flex-1 cursor-pointer rounded-lg border-2 border-solid border-gray-3 bg-transparent px-4 py-2.5 font-mulish font-bold text-text-primary dark:border-black-5 dark:text-text-primary-dark">${t("common_cancel")}</button>
+        <button type="button" id="edit-save" class="flex-1 cursor-pointer rounded-lg border-0 bg-accent-soft px-4 py-2.5 font-mulish font-bold text-text-primary-dark">${t("restaurant_save_button")}</button>
       </div>
     </div>`;
   listEl.classList.add("hidden");
@@ -608,7 +684,7 @@ function readDraftFields() {
     if (input.dataset.stepSize) {
       const parsed = parseNumber(value);
       if (!Number.isFinite(parsed)) {
-        invalid = "Valor inválido";
+        invalid = t("restaurant_profile_invalid_value");
         return;
       }
       value = formatNumber(input, parsed);
@@ -644,13 +720,13 @@ async function saveEdit() {
       settings.passwordHash &&
       (await hashPassword(current.value)) !== settings.passwordHash
     )
-      return fail("Senha atual incorreta");
+      return fail(t("restaurant_profile_current_password_wrong"));
     if (next.value.length < 4)
-      return fail("A nova senha precisa de pelo menos 4 caracteres");
+      return fail(t("restaurant_profile_new_password_too_short"));
     if (next.value !== confirm.value)
-      return fail("A confirmação não bate com a nova senha");
+      return fail(t("restaurant_profile_password_mismatch"));
     settings.passwordHash = await hashPassword(next.value);
-    persist("Senha alterada");
+    persist(t("restaurant_profile_password_changed"));
     closeEdit();
     return;
   }
@@ -659,7 +735,6 @@ async function saveEdit() {
   const error = screen.validate?.(currentEdit.draft);
   if (error) return toast(error);
   Object.assign(settings, currentEdit.draft);
-  if (currentEdit.id === "tema") applyTheme();
   persist();
   closeEdit();
 }
@@ -748,7 +823,10 @@ document.addEventListener("keydown", (event) => {
 });
 
 applyTheme();
-renderList();
+addEventListener("restaurant-locale", () => {
+  if (!currentEdit) renderList();
+});
+window.restaurantI18n.ready.then(renderList);
 fetch("menu.json")
   .then((response) => response.json())
   .then((items) => {
@@ -760,6 +838,6 @@ fetch("menu.json")
     const orders = JSON.parse(localStorage.getItem("orders") || "[]").filter(
       (order) => !order.cancelled,
     ).length;
-    summaryText = `${total} itens no cardápio · ${orders} pedidos registrados neste aparelho.`;
+    summaryCounts = { total, orders };
     if (!currentEdit) renderList();
   });

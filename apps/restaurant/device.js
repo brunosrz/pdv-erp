@@ -9,19 +9,19 @@
 const STORE_BASE_URL = "https://restaurant.brunosrz.com";
 const STORE_SOCIAL_IMAGE = `${STORE_BASE_URL}/social-card.png`;
 const STORE_DEFAULT_LOGO = `${STORE_BASE_URL}/brand/favicon.svg`;
+// Rótulo e descrição de cada página por chave de tradução: o SEO
+// acompanha o idioma salvo (title, description, OG, Twitter, JSON-LD).
 const STORE_PAGES = {
-  "index.html": [
-    "Pedidos",
-    "pedidos recebidos, preparo, entrega e cardápio de delivery",
+  "index.html": ["nav_orders", "restaurant_seo_orders_about"],
+  "menu.html": ["restaurant_menu_title", "restaurant_seo_menu_about"],
+  "profile.html": ["restaurant_profile_title", "restaurant_seo_profile_about"],
+  "editor.html": ["restaurant_seo_editor_label", "restaurant_seo_editor_about"],
+  "new-item.html": [
+    "restaurant_seo_new_item_label",
+    "restaurant_seo_new_item_about",
   ],
-  "menu.html": ["Cardápio", "destaques, pizzas, lanches e porções para pedir"],
-  "profile.html": [
-    "Perfil",
-    "configurações da loja, funcionamento, delivery e conta",
-  ],
-  "editor.html": ["Editor", "edição de item do cardápio"],
-  "new-item.html": ["Novo item", "cadastro de novo item do cardápio"],
 };
+const { t: translate } = window.restaurantI18n;
 const defaultIcons = [
   ...document.querySelectorAll(
     'link[rel="icon"], link[rel="apple-touch-icon"]',
@@ -59,12 +59,16 @@ function syncStoreIdentity() {
   const name = (storeSettings.storeName || "").trim() || "Sabores da Canastra";
   const logo = storeSettings.storeIcon || "brand/favicon.svg";
   const page = location.pathname.split("/").pop() || "index.html";
-  const [label, about] = STORE_PAGES[page] || [
-    "Restaurante",
-    "cardápio e pedidos de delivery",
+  const [labelKey, aboutKey] = STORE_PAGES[page] || [
+    "restaurant_seo_restaurant_label",
+    "restaurant_seo_restaurant_about",
   ];
-  const title = `${name} — ${label}`;
-  const description = `${title}: ${about}.`;
+  const title = translate("restaurant_seo_title", name, translate(labelKey));
+  const description = translate(
+    "restaurant_seo_description",
+    title,
+    translate(aboutKey),
+  );
 
   const storeLogo = document.querySelector(".store-logo");
   if (storeLogo) {
@@ -74,6 +78,7 @@ function syncStoreIdentity() {
   const storeName = document.querySelector(".store-name");
   if (storeName) storeName.textContent = name;
 
+  if (!window.restaurantI18n.loaded) return;
   document.title = title;
   setMeta('meta[name="description"]', "content", description);
   setMeta('meta[property="og:site_name"]', "content", name);
@@ -113,9 +118,9 @@ function syncStoreIdentity() {
     "@id": `${STORE_BASE_URL}/#restaurant`,
     url: `${STORE_BASE_URL}/`,
     name,
-    slogan: "Sabor caseiro, feito em família!",
-    description: `${name}: pedidos recebidos, preparo, entrega e cardápio de delivery.`,
-    inLanguage: "pt-BR",
+    slogan: translate("brand_tagline"),
+    description: translate("restaurant_seo_jsonld_description", name),
+    inLanguage: window.restaurantI18n.locale,
     logo: storeSettings.storeIcon || STORE_DEFAULT_LOGO,
     image: STORE_SOCIAL_IMAGE,
     hasMenu: `${STORE_BASE_URL}/menu.html`,
@@ -126,7 +131,9 @@ function syncStoreIdentity() {
   jsonld.textContent = JSON.stringify(data);
 }
 syncStoreIdentity();
+window.restaurantI18n.ready.then(syncStoreIdentity);
 addEventListener("restaurant-settings", syncStoreIdentity);
+addEventListener("restaurant-locale", syncStoreIdentity);
 
 const devices = {
   none: null,
@@ -162,13 +169,32 @@ if (matchMedia("(min-width: 768px)").matches) {
   menu.className =
     "device-menu flex flex-col -order-1 w-full mb-1 overflow-hidden rounded-md bg-paper text-black-1 opacity-0 translate-y-1 pointer-events-none max-h-0 group-[.open]:max-h-[320px] motion-safe:transition-[opacity,transform,max-height] motion-safe:duration-[220ms] motion-safe:ease-out group-[.open]:opacity-100 group-[.open]:translate-y-0 group-[.open]:pointer-events-auto [&_button]:py-2 [&_button]:px-3 [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-text-primary dark:text-text-primary-dark [&_button]:font-josefin [&_button]:text-base [&_button]:text-left [&_button]:cursor-pointer [&_button:hover]:bg-accent-soft [&_button:hover]:text-text-primary-dark";
   let current = localStorage.getItem("device") || "galaxy";
-  const label = () => devices[current]?.name || "Desktop";
+  const label = () =>
+    devices[current]?.name || translate("restaurant_device_desktop");
+  button.setAttribute(
+    "aria-label",
+    translate("restaurant_device_selector_label"),
+  );
+  addEventListener("restaurant-locale", () => {
+    button.setAttribute(
+      "aria-label",
+      translate("restaurant_device_selector_label"),
+    );
+    button.innerHTML = `<span>${label()}</span><span aria-hidden="true">▾</span>`;
+    for (const option of menu.querySelectorAll("[data-device-option]")) {
+      if (option.dataset.deviceOption === "none")
+        option.textContent = translate("restaurant_device_desktop");
+    }
+  });
   button.innerHTML = `<span>${label()}</span><span aria-hidden="true">▾</span>`;
   for (const [key, device] of Object.entries(devices)) {
     if (device && device.width >= innerWidth) continue;
     const option = document.createElement("button");
     option.type = "button";
-    option.textContent = device ? device.name : "Desktop";
+    option.dataset.deviceOption = key;
+    option.textContent = device
+      ? device.name
+      : translate("restaurant_device_desktop");
     option.addEventListener("click", () => {
       current = key;
       button.innerHTML = `<span>${label()}</span><span aria-hidden="true">▾</span>`;
