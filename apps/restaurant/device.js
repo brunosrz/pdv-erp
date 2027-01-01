@@ -31,6 +31,7 @@ if (matchMedia("(min-width: 768px)").matches) {
   const label = () => devices[current]?.name || "Desktop";
   button.innerHTML = `<span>${label()}</span><span aria-hidden="true">▾</span>`;
   for (const [key, device] of Object.entries(devices)) {
+    if (device && device.width >= innerWidth) continue;
     const option = document.createElement("button");
     option.type = "button";
     option.textContent = device ? device.name : "Desktop";
@@ -45,5 +46,7 @@ if (matchMedia("(min-width: 768px)").matches) {
   button.addEventListener("click", () => select.classList.toggle("open"));
   select.append(menu, button);
   document.body.append(select);
+  if (devices[current] && devices[current].width >= innerWidth) current = "none";
+  button.innerHTML = `<span>${label()}</span><span aria-hidden="true">▾</span>`;
   applyDevice(current);
 }

@@ -182,7 +182,7 @@ p {
 .home {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   width: 100%;
   max-width: 100%;
   margin: 0 auto;
@@ -223,7 +223,9 @@ p {
 .home__orders {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
+  align-self: stretch;
+  width: 100%;
   gap: 18px;
 }
 .order--start {
@@ -252,25 +254,20 @@ p {
 }
 .app-bar {
   position: fixed;
-  left: 50%;
+  inset-inline: 0;
   bottom: 0;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 100%;
-  background: var(--background-secondary);
-  font-family: "Mulish", sans-serif;
-  z-index: 2;
-}
-.app-bar__items {
   display: flex;
   flex-direction: row;
-  justify-content: space-between;
+  justify-content: center;
+  gap: min(150px, 72px);
   align-items: center;
-  align-self: stretch;
-  padding: 12px 66px;
+  width: 100%;
+  height: 64px;
+  padding: 12px 20px;
+  box-sizing: border-box;
+  background: var(--background-secondary);
+  font-family: "Mulish", sans-serif;
+  z-index: 10;
 }
 .app-bar__item {
   display: flex;
@@ -388,15 +385,6 @@ body {
 .home__content {
   flex: 1;
 }
-.app-bar {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-around;
-  align-items: center;
-  width: 100%;
-}
 .app-bar__item {
   text-decoration: none;
 }
@@ -412,20 +400,6 @@ body {
 .home__title {
   text-align: center;
   width: 100%;
-}
-.app-bar {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 100%;
-  height: 64px;
-  padding: 12px 66px;
-  gap: 72px;
-  justify-content: space-between;
-  background: var(--background-secondary);
-  z-index: 10;
 }
 .app-bar__item {
   display: flex;
@@ -481,10 +455,9 @@ body {
 .menu-item {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
+  justify-content: flex-start;
+  align-items: stretch;
   gap: 8px;
-  width: 100%;
   background: var(--background-secondary);
 }
 .menu-item__image {
@@ -712,14 +685,10 @@ body {
   width: 100%;
 }
 .menu-items {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  align-content: flex-start;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
   width: 100%;
-  max-width: 100%;
 }
 .search input {
   width: 190px;
@@ -881,11 +850,6 @@ body {
   min-height: 16px;
   max-height: 16px;
 }
-.app-bar {
-  position: fixed;
-  height: 64px;
-  gap: 72px;
-}
 .app-bar__item {
   gap: 9px;
   height: 40px;
@@ -933,10 +897,16 @@ a.menu-item {
   padding: 8px 12px;
   font-family: "Mulish", sans-serif;
   font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  box-sizing: border-box;
 }
 .editor__edit {
   left: 16px;
   background: var(--text-primary-dark);
+  color: var(--text-primary);
 }
 .editor__delete {
   right: 16px;
@@ -946,8 +916,13 @@ a.menu-item {
 .editor__form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 20px 16px 32px;
+  gap: 20px;
+  padding: 24px 20px 84px;
+  box-sizing: border-box;
+  margin: -24px 0 0;
+  position: relative;
+  border-radius: 24px 24px 0 0;
+  background: var(--background-secondary);
 }
 .editor__field {
   display: flex;
@@ -1022,7 +997,7 @@ body.dark .editor__field {
   color: var(--text-primary-dark);
 }
 body.dark .app-bar {
-  background: var(--background-primary-dark);
+  background: var(--background-secondary-dark);
 }
 body.dark .app-bar__item {
   color: var(--gray-4);
@@ -1056,14 +1031,6 @@ body.dark .menu-item__description {
 .editor__delete {
   position: static;
   height: 32px;
-}
-.editor__form {
-  padding: 24px 20px 20px;
-  gap: 20px;
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-  margin: 0 auto;
 }
 .editor__field {
   width: 100%;
@@ -1208,12 +1175,6 @@ body.dark .editor__field {
 }
 body.dark .top-bar {
   background: var(--background-secondary-dark);
-}
-.editor__form {
-  position: relative;
-  margin-top: -24px;
-  border-radius: 24px 24px 0 0;
-  background: var(--background-secondary);
 }
 body.dark .editor__form {
   background: var(--background-secondary-dark);
@@ -1610,8 +1571,7 @@ body.dark .upload-box {
 
   body.device-frame main {
     position: relative;
-    width: var(--device-width);
-    max-width: var(--device-width);
+    width: min(var(--device-width), calc(100vw - 10px));
     height: min(var(--device-height), calc(100vh - 10px));
     min-height: 0;
     margin: 0 auto;
@@ -1634,6 +1594,7 @@ body.dark .upload-box {
     position: absolute;
     bottom: 0;
     left: 0;
+    transform: none;
     width: 100%;
   }
 
@@ -1642,11 +1603,10 @@ body.dark .upload-box {
     position: absolute;
   }
 
-  body.device-frame .app-bar {
-    width: 100%;
+  body.device-frame .editor__actions {
     left: 0;
     transform: none;
-    bottom: 0;
+    width: 100%;
   }
 }
 
@@ -1710,10 +1670,7 @@ main {
     align-self: stretch;
   }
 
-  .app-bar {
-    width: 100%;
-  }
-
+  
   .menu-header {
     height: 80px;
     border-radius: 12px;
@@ -1730,7 +1687,8 @@ body.device-frame main {
 }
 
 body.device-frame .menu-content,
-body.device-frame .home__content {
+body.device-frame .home__content,
+body.device-frame .editor__form {
   overflow-y: auto;
   scrollbar-width: none;
   flex: 1;
@@ -1747,6 +1705,25 @@ body.device-frame .add-item {
   .home__content {
     padding-left: 32px;
     padding-right: 32px;
+  }
+  .editor__form {
+    width: min(900px, 100%);
+    align-self: center;
+    padding: 32px 64px 96px;
+  }
+  .selector-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 12px;
+    width: 100%;
+  }
+  .selector-option {
+    width: 100%;
+  }
+  .extra-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
   }
 }
 
@@ -1787,6 +1764,10 @@ body.device-frame .add-item {
 }
 
 @media (min-width: 1024px) {
+  body:not(.device-frame) .editor__form {
+    margin-top: 0;
+    border-radius: 0;
+  }
   body:not(.device-frame) .add-item {
     right: 16px;
     bottom: 76px;
