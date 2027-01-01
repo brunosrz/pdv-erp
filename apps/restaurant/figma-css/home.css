@@ -1,0 +1,2847 @@
+/* Home */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 86px 0px 118px;
+isolation: isolate;
+
+position: relative;
+width: 375px;
+height: 1339px;
+
+background: #fff9f1;
+
+/* Cabecalho */
+
+box-sizing: border-box;
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+
+position: absolute;
+width: 375px;
+height: 86px;
+left: 0px;
+top: 0px;
+
+background: #fff9f1;
+border-bottom: 0.67px solid rgba(42, 42, 42, 0.6);
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: space-between;
+align-items: center;
+padding: 12px 20px;
+gap: 155px;
+
+width: 375px;
+height: 40px;
+
+background: #fff9f1;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame 18212 */
+
+width: 40px;
+height: 16px;
+
+background: #808080;
+border-radius: 6px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Frame 18211 */
+
+width: 133px;
+height: 16px;
+
+background: #808080;
+border-radius: 6px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* header-overlay */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 6px 12.5px 12px;
+gap: 31px;
+
+width: 375px;
+height: 46px;
+
+background: #fff9f1;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* Sorz - Branco */
+
+width: 123px;
+height: 28px;
+
+background: #000000;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Menu */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: space-between;
+align-items: center;
+padding: 12px 12.5px;
+gap: 10px;
+
+display: none;
+width: 375px;
+height: 54px;
+
+background: linear-gradient(
+  0deg,
+  rgba(255, 249, 241, 0.85) 0%,
+  #fff9f1 25.48%,
+  #fff9f1 100%
+);
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+
+/* Conteudo */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 20px 12.5px;
+gap: 20px;
+
+width: 375px;
+min-width: 375px;
+max-width: 375px;
+height: 1135px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+z-index: 1;
+
+/* Conteiner */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 0px 12.5px;
+gap: 10px;
+
+width: 350px;
+height: 15px;
+
+border-radius: 8px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* menu-item-title */
+
+width: 168px;
+height: 15px;
+
+font-family: "Josefin Sans";
+font-style: normal;
+font-weight: 500;
+font-size: 22px;
+line-height: 14px;
+/* ou 64% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+letter-spacing: -0.02em;
+
+color: #000000;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Frame 18407 */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 18px;
+
+width: 350px;
+height: 1060px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* Pedido */
+
+box-sizing: border-box;
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 20px 12.5px;
+gap: 18px;
+
+width: 350px;
+height: 241px;
+
+background: #fff9f1;
+border: 2px solid #57b06c;
+border-radius: 8px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: space-between;
+align-items: flex-end;
+padding: 0px;
+gap: 23px;
+
+width: 326px;
+height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: flex-end;
+padding: 0px;
+gap: 14px;
+
+margin: 0 auto;
+width: 246px;
+height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* text */
+
+width: 114px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 500;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #000000;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* text */
+
+width: 72px;
+height: 11px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 600;
+font-size: 16px;
+line-height: 14px;
+/* ou 88% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+text-transform: uppercase;
+
+color: #57b06c;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* text */
+
+margin: 0 auto;
+width: 48px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 500;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #000000;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 14px;
+
+width: 325px;
+height: 116px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: flex-start;
+padding: 0px;
+gap: 6px;
+
+width: 325px;
+height: 38px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+width: 24px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 12px;
+
+width: 295px;
+height: 38px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 1;
+
+/* text */
+
+width: 295px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+width: 295px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+display: none;
+width: 295px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: flex-start;
+padding: 0px;
+gap: 6px;
+
+width: 325px;
+height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+width: 24px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 12px;
+
+width: 295px;
+height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 1;
+
+/* text */
+
+width: 295px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 10px;
+
+display: none;
+width: 325px;
+height: 36px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 10px;
+
+width: 325px;
+height: 37px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 3;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+width: 46px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* price */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+gap: 3px;
+
+width: 77px;
+height: 14px;
+min-height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* currency-symbol */
+
+width: 21px;
+height: 11px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 500;
+font-size: 16px;
+line-height: 18px;
+/* ou 112% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* price-value */
+
+width: 53px;
+height: 14px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 500;
+font-size: 20px;
+line-height: 18px;
+/* ou 90% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Appbar */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: space-between;
+align-items: center;
+padding: 0px;
+gap: 102px;
+
+width: 325px;
+height: 36px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+
+/* Component 1 */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+padding: 0px;
+
+margin: 0 auto;
+width: 120px;
+min-width: 120px;
+height: 36px;
+min-height: 36px;
+
+background: #57b06c;
+border-radius: 6px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Iniciar */
+
+width: 49px;
+height: 12px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 600;
+font-size: 17px;
+line-height: 21px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: center;
+text-align: center;
+
+color: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Cancelar */
+
+box-sizing: border-box;
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 0px;
+
+margin: 0 auto;
+width: 120px;
+min-width: 120px;
+height: 36px;
+min-height: 36px;
+
+border: 2px solid #181818;
+border-radius: 6px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Cancelar */
+
+width: 71px;
+height: 12px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 600;
+font-size: 17px;
+line-height: 21px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: center;
+text-align: center;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Pedido */
+
+box-sizing: border-box;
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 20px 12.5px;
+gap: 18px;
+
+width: 350px;
+height: 264px;
+
+background: #fff9f1;
+border: 2px solid #ffb339;
+border-radius: 8px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: space-between;
+align-items: flex-end;
+padding: 0px;
+gap: 23px;
+
+width: 326px;
+height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: flex-end;
+padding: 0px;
+gap: 14px;
+
+margin: 0 auto;
+width: 246px;
+height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* text */
+
+width: 105px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 500;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #000000;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* text */
+
+width: 70px;
+height: 11px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 600;
+font-size: 16px;
+line-height: 14px;
+/* ou 88% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+text-transform: uppercase;
+
+color: #ffb339;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* text */
+
+margin: 0 auto;
+width: 48px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 500;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #000000;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 14px;
+
+width: 325px;
+height: 137px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: flex-start;
+padding: 0px;
+gap: 6px;
+
+width: 325px;
+height: 86px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+width: 24px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 12px;
+
+width: 295px;
+height: 86px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 1;
+
+/* text */
+
+width: 295px;
+height: 36px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+width: 295px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+width: 295px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: flex-start;
+padding: 0px;
+gap: 6px;
+
+display: none;
+width: 325px;
+height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 10px;
+
+display: none;
+width: 325px;
+height: 36px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 10px;
+
+width: 325px;
+height: 37px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 3;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+width: 46px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* price */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+gap: 3px;
+
+width: 77px;
+height: 14px;
+min-height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* currency-symbol */
+
+width: 21px;
+height: 11px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 500;
+font-size: 16px;
+line-height: 18px;
+/* ou 112% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* price-value */
+
+width: 53px;
+height: 14px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 500;
+font-size: 20px;
+line-height: 18px;
+/* ou 90% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Appbar */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: space-between;
+align-items: center;
+padding: 0px;
+gap: 102px;
+
+width: 325px;
+height: 36px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+
+/* Component 1 */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+padding: 0px;
+
+margin: 0 auto;
+width: 120px;
+min-width: 120px;
+height: 36px;
+min-height: 36px;
+
+background: #ffb339;
+border-radius: 6px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Pronto */
+
+width: 54px;
+height: 12px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 600;
+font-size: 17px;
+line-height: 21px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: center;
+text-align: center;
+
+color: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Cancelar */
+
+box-sizing: border-box;
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 0px;
+
+margin: 0 auto;
+width: 120px;
+min-width: 120px;
+height: 36px;
+min-height: 36px;
+
+border: 2px solid #181818;
+border-radius: 6px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Cancelar */
+
+width: 71px;
+height: 12px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 600;
+font-size: 17px;
+line-height: 21px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: center;
+text-align: center;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Pedido */
+
+box-sizing: border-box;
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 20px 12.5px;
+gap: 18px;
+
+width: 350px;
+height: 264px;
+
+background: #fff9f1;
+border: 2px solid #9cb0e9;
+border-radius: 8px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: space-between;
+align-items: flex-end;
+padding: 0px;
+gap: 23px;
+
+width: 326px;
+height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: flex-end;
+padding: 0px;
+gap: 14px;
+
+margin: 0 auto;
+width: 246px;
+height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* text */
+
+width: 118px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 500;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #000000;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* text */
+
+width: 71px;
+height: 11px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 600;
+font-size: 16px;
+line-height: 14px;
+/* ou 88% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+text-transform: uppercase;
+
+color: #9cb0e9;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* text */
+
+margin: 0 auto;
+width: 48px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 500;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #000000;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 14px;
+
+width: 325px;
+height: 139px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: flex-start;
+padding: 0px;
+gap: 6px;
+
+width: 325px;
+height: 38px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+width: 24px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 12px;
+
+width: 295px;
+height: 38px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 1;
+
+/* text */
+
+width: 295px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+width: 295px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+display: none;
+width: 295px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: flex-start;
+padding: 0px;
+gap: 6px;
+
+display: none;
+width: 325px;
+height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 10px;
+
+width: 325px;
+height: 36px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+width: 105px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 12px;
+
+width: 325px;
+height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+width: 325px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 10px;
+
+width: 325px;
+height: 37px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 3;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+width: 46px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* price */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+gap: 3px;
+
+width: 77px;
+height: 14px;
+min-height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* currency-symbol */
+
+width: 21px;
+height: 11px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 500;
+font-size: 16px;
+line-height: 18px;
+/* ou 112% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* price-value */
+
+width: 53px;
+height: 14px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 500;
+font-size: 20px;
+line-height: 18px;
+/* ou 90% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Appbar */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: space-between;
+align-items: center;
+padding: 0px;
+gap: 102px;
+
+width: 325px;
+height: 36px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+
+/* Component 1 */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+padding: 12px 20px;
+
+margin: 0 auto;
+width: 132px;
+height: 36px;
+
+background: #9cb0e9;
+border-radius: 6px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Em entrega */
+
+width: 92px;
+height: 12px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 600;
+font-size: 17px;
+line-height: 21px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: center;
+text-align: center;
+
+color: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Cancelar */
+
+box-sizing: border-box;
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 0px;
+
+margin: 0 auto;
+width: 120px;
+min-width: 120px;
+height: 36px;
+min-height: 36px;
+
+border: 2px solid #181818;
+border-radius: 6px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Cancelar */
+
+width: 71px;
+height: 12px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 600;
+font-size: 17px;
+line-height: 21px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: center;
+text-align: center;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Pedido */
+
+box-sizing: border-box;
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 20px 12.5px;
+gap: 18px;
+
+width: 350px;
+height: 237px;
+
+background: #fff9f1;
+border: 2px solid #ef4b4b;
+border-radius: 8px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 3;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: space-between;
+align-items: flex-end;
+padding: 0px;
+gap: 23px;
+
+width: 326px;
+height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: flex-end;
+padding: 0px;
+gap: 14px;
+
+margin: 0 auto;
+width: 246px;
+height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* text */
+
+width: 123px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 500;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #000000;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* text */
+
+width: 76px;
+height: 11px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 600;
+font-size: 16px;
+line-height: 14px;
+/* ou 88% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+text-transform: uppercase;
+
+color: #ef4b4b;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* text */
+
+margin: 0 auto;
+width: 48px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 500;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #000000;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 14px;
+
+width: 325px;
+height: 112px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: flex-start;
+padding: 0px;
+gap: 6px;
+
+width: 325px;
+height: 61px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+width: 24px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 12px;
+
+width: 295px;
+height: 61px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 1;
+
+/* text */
+
+width: 295px;
+height: 36px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+width: 295px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+display: none;
+width: 295px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: flex-start;
+padding: 0px;
+gap: 6px;
+
+display: none;
+width: 325px;
+height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 10px;
+
+display: none;
+width: 325px;
+height: 36px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+
+/* Frame */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 10px;
+
+width: 325px;
+height: 37px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 3;
+align-self: stretch;
+flex-grow: 0;
+
+/* text */
+
+width: 46px;
+height: 13px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 400;
+font-size: 18px;
+line-height: 23px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* price */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+gap: 3px;
+
+width: 77px;
+height: 14px;
+min-height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* currency-symbol */
+
+width: 21px;
+height: 11px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 500;
+font-size: 16px;
+line-height: 18px;
+/* ou 112% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* price-value */
+
+width: 53px;
+height: 14px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 500;
+font-size: 20px;
+line-height: 18px;
+/* ou 90% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Appbar */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+gap: 102px;
+
+width: 325px;
+height: 36px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+
+/* Component 1 */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+padding: 12px 20px;
+
+width: 182px;
+height: 36px;
+
+background: #ef4b4b;
+border-radius: 6px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Pedido Finalizado */
+
+width: 142px;
+height: 12px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 600;
+font-size: 17px;
+line-height: 21px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: center;
+text-align: center;
+
+color: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Cancelar */
+
+box-sizing: border-box;
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 0px;
+
+display: none;
+width: 120px;
+min-width: 120px;
+height: 36px;
+min-height: 36px;
+
+border: 2px solid #181818;
+border-radius: 6px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* App Bar */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 0px;
+
+position: absolute;
+width: 375px;
+min-width: 375px;
+max-width: 375px;
+height: 118px;
+left: 0px;
+bottom: -2px;
+
+background: #fffdfa;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+flex-grow: 0;
+z-index: 2;
+
+/* Appbar */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: space-between;
+align-items: center;
+padding: 12px 66px;
+gap: 72px;
+
+width: 375px;
+min-width: 375px;
+max-width: 375px;
+height: 64px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Início */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 0px;
+gap: 9px;
+
+margin: 0 auto;
+width: 26.99px;
+height: 40px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Primary */
+
+width: 26.99px;
+height: 24px;
+
+background: #000000;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Início */
+
+width: 26px;
+height: 7px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 10px;
+line-height: 13px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: center;
+text-align: center;
+
+color: #000000;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Cardapio */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+padding: 0px;
+gap: 9px;
+
+margin: 0 auto;
+width: 44px;
+height: 40px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Primary */
+
+width: 18px;
+height: 24px;
+
+background: #606060;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Cardapio */
+
+width: 44px;
+height: 7px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 10px;
+line-height: 13px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: center;
+text-align: center;
+
+color: #606060;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Perfil */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+padding: 0px;
+gap: 9px;
+
+margin: 0 auto;
+width: 25px;
+height: 40px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+/* Primary */
+
+width: 21px;
+height: 24px;
+
+background: #606060;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Perfil */
+
+width: 25px;
+height: 7px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 10px;
+line-height: 13px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: center;
+text-align: center;
+
+color: #606060;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Navegação */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: space-between;
+align-items: center;
+padding: 18px 74px 20px;
+gap: 89px;
+
+width: 375px;
+min-width: 375px;
+max-width: 375px;
+height: 54px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Menu */
+
+margin: 0 auto;
+width: 12px;
+height: 16px;
+
+border: 2px solid #606060;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Rectangle 40 */
+
+box-sizing: border-box;
+
+margin: 0 auto;
+width: 16px;
+height: 16px;
+
+border: 2px solid #606060;
+border-radius: 4px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Vector 9 */
+
+margin: 0 auto;
+width: 8px;
+height: 16px;
+
+border: 2px solid #606060;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+flex-grow: 0;

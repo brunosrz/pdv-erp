@@ -1,0 +1,19 @@
+{
+  "name": "Restaurante",
+  "short_name": "Restaurante",
+  "icons": [
+    {
+      "src": "android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#fca336",
+  "background_color": "#fff9f1",
+  "display": "standalone"
+}

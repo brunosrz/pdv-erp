@@ -1,0 +1,43 @@
+/* Paleta de cores do Figma de Bruno, nomes em inglês. */
+
+:root {
+  --black-1: #181818;
+  --black-2: #1d1d1d;
+  --black-3: #202020;
+  --black-4: #303030;
+  --black-5: #404040;
+  --gray-1: #eeeeee;
+  --gray-2: #dddddd;
+  --gray-3: #ccc7c1;
+  --gray-4: #bbbbbb;
+  --gray-5: #707070;
+  --inactive: #606060;
+  --text-primary: #000000;
+  --text-secondary: #181818;
+  --text-primary-dark: #ffffff;
+  --text-secondary-dark: #eeeeee;
+  --highlight: #fe8800;
+  --price: #fca336;
+  --news: #b60a0a;
+  --promotion: #150ab6;
+  --limited: #0ab68b;
+  --pizzas: #cf0134;
+  --burgers: #cf4712;
+  --portions: #570aa0;
+  --size-large: #00a589;
+  --size-medium: #ff0059;
+  --size-small: #019ac9;
+  --sizes: #bb0029;
+  --check: #00d36a;
+  --active-background: #00d6ea;
+  --header-background: #fca336;
+  --background-primary: #fff3e5;
+  --background-secondary: #fff9f1;
+  --background-primary-dark: #181818;
+  --background-secondary-dark: #1d1d1d;
+  --footer-background: #404040;
+  --status-start: #57b06c;
+  --status-ready: #ffb339;
+  --status-delivering: #9cb0e9;
+  --status-finished: #ef4b4b;
+}

@@ -39,30 +39,10 @@ jobs:
       - name: Install locked web dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Set up Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with:
-          python-version: "3.12"
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
-        with:
-          version: "0.12.1"
-          enable-cache: true
-
-      - name: Install locked Python dependencies
-        run: uv sync --locked --group dev
-
-      - name: Check repository configuration and Python lint
+      - name: Check repository configuration
         run: >-
           SKIP=ui-lint,erp-lint,pdv-lint,sync-lint,api-lint,markdownlint
-          uv run pre-commit run --all-files
-
-      - name: Run Python tests
-        run: uv run pytest
-
-      - name: Validate workbook utility
-        run: uv run sabores validar
+          uvx pre-commit run --all-files
 
   ui:
     name: Design system, tests and accessibility

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Restaurante — Editor</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="css/palette.css" />
+    <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5/dist/fancybox/fancybox.css" /></head>
+  <body>
+<script>
+if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+</script>
+    <main class="home editor">
+      <header class="top-bar">
+        <div class="top-bar__inner">
+          <a class="logo" href="index.html">brunosrz</a
+          ><button
+            class="theme-toggle"
+            onclick="document.body.classList.toggle('dark');localStorage.setItem('theme',document.body.classList.contains('dark')?'dark':'light');this.querySelector('svg')?.remove();const i=document.createElement('i');i.dataset.lucide=document.body.classList.contains('dark')?'sun':'moon';this.append(i);lucide.createIcons()"
+          >
+            <i data-lucide="moon"></i>
+          </button>
+        </div>
+      </header>
+      <div
+        class="editor__image"
+
+      >
+        <button class="editor__edit">✎ Editar</button
+        ><button class="editor__delete">× Excluir Item</button>
+      </div>
+      <form class="editor__form">
+        <label class="editor__field"
+          ><span>Título</span><input value=""
+        /></label>
+        <label class="editor__field"
+          ><span>Descrição</span
+          ><textarea rows="3">
+Molho de tomate, mussarela, frango, catupiry, azeitona e orégano. Acompanha uma bebida da sua preferência.</textarea>
+        </label>
+        <h2>Grande - 12 Fatias</h2>
+        <div class="editor__prices">
+          <label class="editor__field"
+            ><span>Preço Normal</span><input value="R$ 80,00"
+          /></label>
+          <label class="editor__field"
+            ><span>Promocional</span><input value="R$ 62,00"
+          /></label>
+        </div>
+
+        <h2>Media - 8 Fatias</h2>
+        <div class="editor__prices">
+          <label class="editor__field"
+            ><span>Preço Normal</span><input value="R$ 60,00" /></label
+          ><label class="editor__field"
+            ><span>Promocional</span><input value="R$ 48,00"
+          /></label>
+        </div>
+        <h2>Status</h2>
+        <div class="selector-grid">
+          <button class="selector-option selector-option--disabled">
+            Novidade</button
+          ><button class="selector-option selector-option--promotion">
+            Promoção</button
+          ><button class="selector-option selector-option--disabled">
+            Limitado</button
+          ><button class="selector-option selector-option--disabled">
+            Desativado
+          </button>
+        </div>
+        <h2>Tamanhos</h2>
+        <div class="selector-grid">
+          <button class="selector-option selector-option--disabled">
+            Único</button
+          ><button class="selector-option selector-option--large">Grande</button
+          ><button class="selector-option selector-option--medium">Média</button
+          ><button class="selector-option selector-option--disabled">
+            Broto
+          </button>
+        </div>
+        <h2>Divisão</h2>
+        <div class="selector-grid">
+          <button class="selector-option selector-option--disabled">
+            Grande</button
+          ><button class="selector-option selector-option--disabled">
+            Média
+          </button>
+        </div>
+        <h2>Sessão</h2>
+        <div class="selector-grid">
+          <button class="selector-option selector-option--section">
+            Destaques</button
+          ><button class="selector-option selector-option--pizza">Pizzas</button
+          ><button class="selector-option selector-option--disabled">
+            Lanches</button
+          ><button class="selector-option selector-option--disabled">
+            Porções
+          </button>
+        </div>
+        <section class="extra-group"><h2>Adicionais das Pizzas <span class="extra-check">✓</span></h2><div class="extra-list"><div class="extra-item"><p>Bacon 100g<br />+ R$ 12,00</p><img src="public/extras-image_1.png" alt="" /><button type="button" class="extra-toggle is-active" aria-label="Alternar Bacon 100g">×</button></div><div class="extra-item"><p>Calabresa 100g<br />+ R$ 10,00</p><img src="public/extras-image_2.jpg" alt="" /><button type="button" class="extra-toggle is-active" aria-label="Alternar Calabresa 100g">×</button></div><div class="extra-item"><p>Cheddar<br />+ R$ 10,00</p><img src="public/extras-image_3.jpg" alt="" /><button type="button" class="extra-toggle is-active" aria-label="Alternar Cheddar">×</button></div></div></section><section class="extra-group"><h2>Adicionais dos Lanches <span class="extra-check"></span></h2><div class="extra-list"><div class="extra-item"><p>Bacon 50g<br />+ R$ 8,00</p><img src="public/extras-image_1.png" alt="" /><button type="button" class="extra-toggle " aria-label="Alternar Bacon 50g">+</button></div><div class="extra-item"><p>Calabresa 100g<br />+ R$ 10,00</p><img src="public/extras-image_2.jpg" alt="" /><button type="button" class="extra-toggle " aria-label="Alternar Calabresa 100g">+</button></div><div class="extra-item"><p>Cheddar<br />+ R$ 10,00</p><img src="public/extras-image_3.jpg" alt="" /><button type="button" class="extra-toggle " aria-label="Alternar Cheddar">+</button></div></div></section><section class="extra-group"><h2>Adicionais das Porções <span class="extra-check"></span></h2><div class="extra-list"><div class="extra-item"><p>Bacon 50g<br />+ R$ 8,00</p><img src="public/extras-image_1.png" alt="" /><button type="button" class="extra-toggle " aria-label="Alternar Bacon 50g">+</button></div><div class="extra-item"><p>Calabresa 100g<br />+ R$ 10,00</p><img src="public/extras-image_2.jpg" alt="" /><button type="button" class="extra-toggle " aria-label="Alternar Calabresa 100g">+</button></div><div class="extra-item"><p>Cheddar<br />+ R$ 10,00</p><img src="public/extras-image_3.jpg" alt="" /><button type="button" class="extra-toggle " aria-label="Alternar Cheddar">+</button></div></div></section><section class="extra-group"><h2>Bebidas <span class="extra-check">✓</span></h2><div class="extra-list"><div class="extra-item"><p>Coca Cola 2L<br />+ R$ 15,00</p><img src="public/extras-image_4.jpg" alt="" /><button type="button" class="extra-toggle is-active" aria-label="Alternar Coca Cola 2L">×</button></div><div class="extra-item"><p>Fanta Laranja 2L<br />+ R$ 13,00</p><img src="public/extras-image_5.jpg" alt="" /><button type="button" class="extra-toggle is-active" aria-label="Alternar Fanta Laranja 2L">×</button></div><div class="extra-item"><p>Suco Natural de Maracujá - 500ml<br />+ R$ 12,00</p><img src="public/extras-image_6.jpg" alt="" /><button type="button" class="extra-toggle is-active" aria-label="Alternar Suco Natural de Maracujá - 500ml">×</button></div><div class="extra-item"><p>Suco Natural de Laranja - 500ml<br />+ R$ 12,00</p><img src="public/extras-image_7.png" alt="" /><button type="button" class="extra-toggle is-active" aria-label="Alternar Suco Natural de Laranja - 500ml">×</button></div></div></section><section class="extra-group"><h2>Combos <span class="extra-check">✓</span></h2><div class="extra-list"><div class="extra-item"><p>Pizza Grande + Broto Doce</p><img src="public/extras-image_8.png" alt="" /><button type="button" class="extra-toggle" aria-label="Alternar Pizza Grande + Broto Doce">+</button></div><div class="extra-item"><p>Pizza Media + Broto Doce</p><img src="public/extras-image_8.png" alt="" /><button type="button" class="extra-toggle" aria-label="Alternar Pizza Media + Broto Doce">+</button></div><div class="extra-item"><p>Bebida Inclusa</p><img src="public/extras-image_4.jpg" alt="" /><button type="button" class="extra-toggle is-active" aria-label="Alternar Bebida Inclusa">×</button></div><div class="extra-item"><p>Pizza Grande + Broto Doce + Bebida</p><img src="public/extras-image_8.png" alt="" /><button type="button" class="extra-toggle" aria-label="Alternar Pizza Grande + Broto Doce + Bebida">+</button></div></div></section><div class="editor__actions">
+          <a class="editor__cancel" href="menu.html">Cancelar</a
+          ><button class="editor__save" type="submit">Salvar</button>
+        </div>
+      </form>
+    <div class="upload-modal" hidden><div class="upload-box">Arraste a imagem aqui ou clique para selecionar</div></div></main>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      lucide.createIcons();
+    </script>
+  <script>
+document.querySelectorAll('.selector').forEach(group=>{
+ group.addEventListener('click',e=>{
+  const badge=e.target.closest('.badge'); if(!badge)return;
+  group.querySelectorAll('.badge').forEach(b=>b.classList.remove('badge--active'));
+  badge.classList.add('badge--active');
+ });
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5/dist/fancybox/fancybox.umd.js"></script><script>document.querySelector(".editor__image").addEventListener("click",e=>{if(e.target.closest("button"))return;const src=getComputedStyle(e.currentTarget).backgroundImage.slice(5,-2);Fancybox.show([{src,type:"image"}])});</script><script>
+const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='image/*';fileInput.hidden=true;document.body.append(fileInput);
+document.querySelector('.editor__edit')?.addEventListener('click',()=>fileInput.click());
+fileInput.addEventListener('change',()=>{const f=fileInput.files[0];if(!f)return;const r=new FileReader();r.onload=()=>document.querySelector('.editor__image').style.backgroundImage=`url(${r.result})`;r.readAsDataURL(f)});
+</script>
+<script>
+document.querySelectorAll('.extra-toggle').forEach(b=>b.addEventListener('click',()=>{b.classList.toggle('is-active');b.textContent=b.classList.contains('is-active')?'×':'+';const g=b.closest('.extra-group');g.querySelector('.extra-check').textContent=g.querySelector('.extra-toggle.is-active')?'✓':''}));
+</script>
+<script>
+const uploadModal=document.querySelector('.upload-modal'),uploadBox=document.querySelector('.upload-box');
+document.querySelector('.editor__edit')?.addEventListener('click',e=>{e.stopImmediatePropagation();uploadModal.hidden=false},true);
+uploadBox.addEventListener('click',()=>fileInput.click());
+uploadModal.addEventListener('click',e=>{if(e.target===uploadModal)uploadModal.hidden=true});
+['dragover','dragleave','drop'].forEach(ev=>uploadBox.addEventListener(ev,e=>{e.preventDefault();uploadBox.classList.toggle('is-drag',ev==='dragover');if(ev==='drop'){const f=e.dataTransfer.files[0];if(f){const r=new FileReader();r.onload=()=>{document.querySelector('.editor__image').style.backgroundImage=`url(${r.result})`;uploadModal.hidden=true};r.readAsDataURL(f)}}}));
+fileInput.addEventListener('change',()=>uploadModal.hidden=true);
+</script>
+<script>
+fetch('menu.json').then(r=>r.json()).then(items=>{const id=new URLSearchParams(location.search).get('id');const item=items.find(i=>String(i.id)===id)||items[0];if(!item?.extras)return;const groups=document.querySelectorAll('.extra-group');const keys=['pizzas','lanches','porcoes','bebidas','combos'];groups.forEach((g,idx)=>{const on=item.extras[keys[idx]];g.querySelectorAll('.extra-toggle').forEach((b,j)=>{const active=keys[idx]==='combos'?(on&&j===2):on;b.classList.toggle('is-active',active);b.textContent=active?'×':'+'});g.querySelector('.extra-check').textContent=g.querySelector('.extra-toggle.is-active')?'✓':''})});
+</script>
+<script>
+document.querySelector('.editor__save')?.addEventListener('click',e=>{e.preventDefault();const id=new URLSearchParams(location.search).get('id')||'1';const data=JSON.parse(localStorage.getItem('menuOverrides')||'{}');data[id]={title:document.querySelector('.editor__title input,.editor__field input')?.value,description:document.querySelector('textarea')?.value};localStorage.setItem('menuOverrides',JSON.stringify(data));location.href='menu.html'});
+</script>
+<script>
+  fetch("menu.json")
+    .then((r) => r.json())
+    .then((items) => {
+      const id = new URLSearchParams(location.search).get("id") || "1";
+      const base = items.find((i) => String(i.id) === id) || items[0];
+      const item = { ...base, ...(JSON.parse(localStorage.getItem("menuOverrides") || "{}")[id] || {}) };
+      document.querySelector(".editor__image").style.backgroundImage =
+        `url(${item.image})`;
+      document.querySelector(".editor__field input").value = item.title;
+      document.querySelector(".editor__field textarea").value =
+        item.description;
+    });
+</script>
+<script src="device.js"></script></body>
+</html>

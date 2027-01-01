@@ -1,0 +1,1485 @@
+/* menu-item */
+
+box-sizing: border-box;
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+flex-wrap: wrap;
+align-items: flex-start;
+align-content: flex-start;
+padding: 20px;
+gap: 20px;
+
+position: relative;
+width: 929px;
+height: 244px;
+
+background: #1e1e1e;
+border: 1px dashed #8a38f5;
+border-radius: 5px;
+
+/* Largura=Desktop, Vertical=Não */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+gap: 10px;
+
+width: 412px;
+height: 130px;
+
+background: #fff9f1;
+mix-blend-mode: normal;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* menu-image */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 6px;
+gap: 10px;
+
+width: 90px;
+height: 130px;
+
+background: url(Frango.png);
+border-radius: 8px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* badge-2 */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 3px 6px;
+gap: 4px;
+
+width: 62.5px;
+height: 16px;
+min-height: 16px;
+max-height: 16px;
+
+background: #150ab6;
+border-radius: 6px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* badge-icon */
+
+width: 7.5px;
+height: 7.5px;
+
+background: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* badge-label */
+
+width: 39px;
+height: 6px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 8px;
+line-height: 18px;
+/* ou 225% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Frame 70 */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 8px;
+
+width: 312px;
+height: 87px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 1;
+
+/* Cardapio-Titulo01 */
+
+width: 312px;
+height: 15px;
+
+font-family: "Josefin Sans";
+font-style: normal;
+font-weight: 700;
+font-size: 17px;
+line-height: 18px;
+/* ou 106% */
+
+color: #000000;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* Cardapio-Descrição01 */
+
+width: 312px;
+height: 30px;
+
+font-family: "Josefin Sans";
+font-style: normal;
+font-weight: 600;
+font-size: 15px;
+line-height: 15px;
+display: flex;
+align-items: flex-end;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* prices */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 4px;
+
+width: 103px;
+height: 26px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+/* menu-price-text */
+
+display: none;
+width: 103px;
+height: 7px;
+
+font-family: "Josefin Sans";
+font-style: normal;
+font-weight: 700;
+font-size: 10px;
+line-height: 10px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #606060;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* menu-price */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 0px;
+gap: 4px;
+
+width: 103px;
+height: 14px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* currency-symbol */
+
+width: 20px;
+height: 11px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 15px;
+line-height: 18px;
+/* ou 120% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #fca336;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* price-value */
+
+width: 40px;
+height: 11px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 15px;
+line-height: 18px;
+/* ou 120% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #fca336;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* price-tamanho */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 4px;
+
+width: 35px;
+height: 14px;
+min-height: 13px;
+
+background: #ff0059;
+border-radius: 2px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+/* price-percent-value */
+
+width: 27px;
+height: 6px;
+
+font-family: "Alfa Slab One";
+font-style: normal;
+font-weight: 400;
+font-size: 8px;
+line-height: 11px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* menu-price-old */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 0px;
+gap: 4px;
+
+width: 67px;
+height: 8px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+/* Frame 18387 */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+isolation: isolate;
+
+width: 41px;
+height: 7px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* old-currency-symbol */
+
+width: 14px;
+height: 7px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 10px;
+line-height: 18px;
+/* ou 180% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #606060;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+/* old-price-line */
+
+position: absolute;
+width: 42px;
+height: 1px;
+left: calc(50% - 42px / 2);
+top: calc(50% - 1px / 2);
+
+background: #606060;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+z-index: 1;
+
+/* old-price-value */
+
+width: 27px;
+height: 7px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 10px;
+line-height: 18px;
+/* ou 180% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+text-align: right;
+
+color: #606060;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+flex-grow: 0;
+z-index: 2;
+
+/* price-percent */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 2px 3px;
+
+width: 22px;
+height: 8px;
+
+background: #fca336;
+border-radius: 2px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* price-percent-value */
+
+width: 16px;
+height: 4px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 900;
+font-size: 6px;
+line-height: 18px;
+/* ou 300% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Largura=Mobile, Vertical=Não */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+gap: 10px;
+
+width: 325px;
+height: 130px;
+
+background: #fff9f1;
+mix-blend-mode: normal;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* menu-image */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 6px;
+gap: 10px;
+
+width: 80px;
+height: 130px;
+
+background: url(Frango.png);
+border-radius: 8px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* badge-2 */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 3px 6px;
+gap: 4px;
+
+width: 62.5px;
+height: 16px;
+min-height: 16px;
+max-height: 16px;
+
+background: #150ab6;
+border-radius: 6px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* badge-icon */
+
+width: 7.5px;
+height: 7.5px;
+
+background: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* badge-label */
+
+width: 39px;
+height: 6px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 8px;
+line-height: 18px;
+/* ou 225% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* Frame 70 */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 8px;
+
+width: 235px;
+height: 102px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 1;
+
+/* Cardapio-Titulo01 */
+
+width: 235px;
+height: 15px;
+
+font-family: "Josefin Sans";
+font-style: normal;
+font-weight: 700;
+font-size: 17px;
+line-height: 18px;
+/* ou 106% */
+
+color: #000000;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* Cardapio-Descrição01 */
+
+width: 235px;
+height: 45px;
+
+font-family: "Josefin Sans";
+font-style: normal;
+font-weight: 600;
+font-size: 15px;
+line-height: 15px;
+display: flex;
+align-items: flex-end;
+
+color: #181818;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* prices */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 4px;
+
+width: 103px;
+height: 26px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+/* menu-price-text */
+
+display: none;
+width: 103px;
+height: 7px;
+
+font-family: "Josefin Sans";
+font-style: normal;
+font-weight: 700;
+font-size: 10px;
+line-height: 10px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #606060;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* menu-price */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 0px;
+gap: 4px;
+
+width: 103px;
+height: 14px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* currency-symbol */
+
+width: 20px;
+height: 11px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 15px;
+line-height: 18px;
+/* ou 120% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #fca336;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* price-value */
+
+width: 40px;
+height: 11px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 15px;
+line-height: 18px;
+/* ou 120% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #fca336;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* price-tamanho */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 4px;
+
+width: 35px;
+height: 14px;
+min-height: 13px;
+
+background: #ff0059;
+border-radius: 2px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+/* price-percent-value */
+
+width: 27px;
+height: 6px;
+
+font-family: "Alfa Slab One";
+font-style: normal;
+font-weight: 400;
+font-size: 8px;
+line-height: 11px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* menu-price-old */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 0px;
+gap: 4px;
+
+width: 67px;
+height: 8px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+/* Frame 18387 */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+isolation: isolate;
+
+width: 41px;
+height: 7px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* old-currency-symbol */
+
+width: 14px;
+height: 7px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 10px;
+line-height: 18px;
+/* ou 180% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #606060;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+/* old-price-line */
+
+position: absolute;
+width: 42px;
+height: 1px;
+left: calc(50% - 42px / 2);
+top: calc(50% - 1px / 2);
+
+background: #606060;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+z-index: 1;
+
+/* old-price-value */
+
+width: 27px;
+height: 7px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 10px;
+line-height: 18px;
+/* ou 180% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+text-align: right;
+
+color: #606060;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+flex-grow: 0;
+z-index: 2;
+
+/* price-percent */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 2px 3px;
+
+width: 22px;
+height: 8px;
+
+background: #fca336;
+border-radius: 2px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* price-percent-value */
+
+width: 16px;
+height: 4px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 900;
+font-size: 6px;
+line-height: 18px;
+/* ou 300% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* Largura=Mobile, Vertical=Sim */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: flex-start;
+padding: 0px;
+gap: 8px;
+
+width: 110px;
+height: 202px;
+
+background: #1d1d1d;
+mix-blend-mode: normal;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+/* menu-image */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 6px;
+gap: 10px;
+
+width: 110px;
+height: 110px;
+
+background: url(Frango.png);
+border-radius: 8px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* badge-2 */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 3px 6px;
+gap: 4px;
+
+width: 62.5px;
+height: 16px;
+min-height: 16px;
+max-height: 16px;
+
+background: #150ab6;
+border-radius: 6px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* badge-icon */
+
+width: 7.5px;
+height: 7.5px;
+
+background: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* badge-label */
+
+width: 39px;
+height: 6px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 8px;
+line-height: 18px;
+/* ou 225% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* menu-item-content */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 6px;
+
+width: 110px;
+height: 84px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* menu-item-title */
+
+width: 110px;
+height: 8px;
+
+font-family: "Josefin Sans";
+font-style: normal;
+font-weight: 700;
+font-size: 12px;
+line-height: 14px;
+/* ou 117% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+letter-spacing: -0.02em;
+
+color: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* menu-item-content */
+
+width: 110px;
+height: 37px;
+
+font-family: "Josefin Sans";
+font-style: normal;
+font-weight: 600;
+font-size: 10px;
+line-height: 10px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #dddddd;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+align-self: stretch;
+flex-grow: 0;
+
+/* prices */
+
+/* Layout automático */
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+padding: 0px;
+gap: 4px;
+
+width: 110px;
+height: 27px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+align-self: stretch;
+flex-grow: 0;
+
+/* menu-price-text */
+
+display: none;
+width: 110px;
+height: 7px;
+
+font-family: "Josefin Sans";
+font-style: normal;
+font-weight: 700;
+font-size: 10px;
+line-height: 10px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #606060;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+align-self: stretch;
+flex-grow: 0;
+
+/* menu-price */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 0px;
+gap: 4px;
+
+width: 87px;
+height: 13px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* price */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: flex-end;
+padding: 0px;
+gap: 1px;
+
+width: 51px;
+height: 9px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* currency-symbol */
+
+width: 15px;
+height: 8px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 11px;
+line-height: 18px;
+/* ou 164% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #fca336;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* price-value */
+
+width: 35px;
+height: 9px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 13px;
+line-height: 18px;
+/* ou 138% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #fca336;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* price-tamanho */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px 4px;
+
+width: 32px;
+height: 13px;
+min-height: 13px;
+
+background: #ff0059;
+border-radius: 2px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* price-percent-value */
+
+width: 24px;
+height: 5px;
+
+font-family: "Alfa Slab One";
+font-style: normal;
+font-weight: 400;
+font-size: 7px;
+line-height: 10px;
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* menu-price-old */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+justify-content: center;
+align-items: center;
+padding: 0px;
+gap: 4px;
+
+width: 74px;
+height: 10px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+flex-grow: 0;
+
+/* Frame 18387 */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 0px;
+isolation: isolate;
+
+width: 41px;
+height: 7px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+
+/* old-currency-symbol */
+
+width: 14px;
+height: 7px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 10px;
+line-height: 18px;
+/* ou 180% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #bbbbbb;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;
+z-index: 0;
+
+/* old-price-line */
+
+position: absolute;
+width: 42px;
+height: 1px;
+left: calc(50% - 42px / 2);
+top: calc(50% - 1px / 2);
+
+background: #bbbbbb;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+z-index: 1;
+
+/* old-price-value */
+
+width: 27px;
+height: 7px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 10px;
+line-height: 18px;
+/* ou 180% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+text-align: right;
+
+color: #bbbbbb;
+
+/* Auto layout por dentro */
+flex: none;
+order: 2;
+flex-grow: 0;
+z-index: 2;
+
+/* price-percent */
+
+/* Layout automático */
+display: flex;
+flex-direction: row;
+align-items: center;
+padding: 2px 4px;
+
+width: 29px;
+height: 10px;
+
+background: #fca336;
+border-radius: 2px;
+
+/* Auto layout por dentro */
+flex: none;
+order: 1;
+flex-grow: 0;
+
+/* price-percent-value */
+
+width: 21px;
+height: 6px;
+
+font-family: "Mulish";
+font-style: normal;
+font-weight: 700;
+font-size: 8px;
+line-height: 18px;
+/* ou 225% */
+/* leading-trim and text-edge are draft CSS properties.
+
+Read more: https://drafts.csswg.org/css-inline-3/#leading-trim
+*/
+leading-trim: both;
+text-edge: cap;
+display: flex;
+align-items: flex-end;
+
+color: #ffffff;
+
+/* Auto layout por dentro */
+flex: none;
+order: 0;
+flex-grow: 0;

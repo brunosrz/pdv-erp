@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>brunosrz</title>
+  <rect width="49" height="49" x="7.5" y="7.5" fill="#111113" stroke="#fca336" rx="13"/>
+  <path fill="none" stroke="#fe8800" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" d="M20.425 46V18h12.25a8.75 8.75 0 0 1 0 17.5h-12.25m0 0h14a8.75 8.75 0 0 1 0 10.5h-14"/>
+  <circle cx="43.225" cy="44" r="2.1" fill="#fe8800"/>
+</svg>

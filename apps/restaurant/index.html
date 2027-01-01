@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Restaurante — Pedidos</title>
+    <meta
+      name="description"
+      content="App do restaurante: pedidos recebidos, preparo, entrega e cardápio de delivery."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Restaurante" />
+    <meta property="og:title" content="Restaurante — Pedidos" />
+    <meta
+      property="og:description"
+      content="Pedidos recebidos, preparo, entrega e cardápio de delivery."
+    />
+    <meta property="og:image" content="social-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Restaurante — Pedidos" />
+    <meta
+      name="twitter:description"
+      content="Pedidos recebidos, preparo, entrega e cardápio de delivery."
+    />
+    <meta name="twitter:image" content="social-card.png" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="css/palette.css" />
+    <link rel="stylesheet" href="css/main.css" />
+  </head>
+  <body>
+<script>
+if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+</script>
+    <main class="home">
+      <header class="top-bar">
+        <div class="top-bar__inner">
+          <a class="logo" href="index.html">brunosrz</a
+          ><label class="search"
+            ><i data-lucide="search"></i><input placeholder="Buscar..." /><kbd
+              >Ctrl K</kbd
+            ></label
+          ><button
+            class="theme-toggle"
+            onclick="document.body.classList.toggle('dark');localStorage.setItem('theme',document.body.classList.contains('dark')?'dark':'light');this.querySelector('svg')?.remove();const i=document.createElement('i');i.dataset.lucide=document.body.classList.contains('dark')?'sun':'moon';this.append(i);lucide.createIcons()"
+          >
+            <i data-lucide="moon"></i>
+          </button>
+        </div>
+      </header>
+      <section class="home__content">
+        <h1 class="home__title">Pedidos Recentes</h1>
+        <div class="home__orders">
+          <article class="order" data-status="Iniciar">
+            <header class="order__header">
+              <span class="order__number">Bruno Soares</span
+              ><span class="order__status">#A3F9D7</span
+              ><span class="order__time">18:27</span>
+            </header>
+            <ul class="order__items">
+              <li class="order__item">
+                <span>1 -</span
+                ><span
+                  >Pizza Inteira - Calabresa (M-8F)<br />Borda de Catupiry</span
+                >
+              </li>
+              <li class="order__item">
+                <span>2 -</span><span>Suco Natural de Maracujá - 500ml</span>
+              </li>
+            </ul>
+            <p class="order__total">
+              Total:<br /><span class="order__price"
+                ><span class="order__currency">R$</span>
+                <span class="order__value">60,00</span></span
+              >
+            </p>
+            <div class="order__actions">
+              <button class="status-button status-button--start">Iniciar</button
+              ><button class="cancel-button">Cancelar</button>
+            </div>
+          </article>
+          <article class="order" data-status="Pronto">
+            <header class="order__header">
+              <span class="order__number">Julia Oliveira</span
+              ><span class="order__status">#B672C1</span
+              ><span class="order__time">18:20</span>
+            </header>
+            <ul class="order__items">
+              <li class="order__item">
+                <span>1 -</span
+                ><span
+                  >Pizza Inteira - Frango c/ Catupiry + Bebida (M-8F)<br />Sem
+                  Borda</span
+                >
+              </li>
+              <li class="order__item">
+                <span>2 -</span><span>Coca Cola 2L</span>
+              </li>
+            </ul>
+            <p class="order__total">
+              Total:<br /><span class="order__price"
+                ><span class="order__currency">R$</span>
+                <span class="order__value">48,00</span></span
+              >
+            </p>
+            <div class="order__actions">
+              <button class="status-button status-button--ready">Pronto</button
+              ><button class="cancel-button">Cancelar</button>
+            </div>
+          </article>
+        <article class="order" data-status="Em entrega"><header class="order__header"><span class="order__number">Lucas Martins</span><span class="order__status">#C41E8A</span><span class="order__time">18:12</span></header><ul class="order__items"><li class="order__item"><span>1 -</span><span>Queridinho</span></li></ul><p class="order__total">Total:<br /><span class="order__price"><span class="order__currency">R$</span> <span class="order__value">14,90</span></span></p><div class="order__actions"><button class="status-button" data-status="Em entrega">Em entrega</button><button class="cancel-button">Cancelar</button></div></article>
+<article class="order" data-status="Pedido Finalizado"><header class="order__header"><span class="order__number">Mariana Costa</span><span class="order__status">#7D2F91</span><span class="order__time">18:05</span></header><ul class="order__items"><li class="order__item"><span>1 -</span><span>Batata com Queijos e Bacon</span></li></ul><p class="order__total">Total:<br /><span class="order__price"><span class="order__currency">R$</span> <span class="order__value">64,90</span></span></p><div class="order__actions"><button class="status-button" data-status="Pedido Finalizado">Pedido Finalizado</button></div></article>
+</div>
+      </section>
+      <nav class="app-bar">
+        <a class="app-bar__item app-bar__item--active" href="#"
+          ><svg
+            class="app-bar__icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V21h14V9.5" /></svg
+          ><span>Início</span></a
+        >
+        <a class="app-bar__item" href="menu.html"
+          ><svg
+            class="app-bar__icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              d="M6 3v8M3 3v4a3 3 0 0 0 6 0V3M6 11v10M18 3c-2 0-3 3-3 6 0 2 1 3 3 3v9"
+            /></svg
+          ><span>Cardápio</span></a
+        >
+        <a class="app-bar__item" href="#"
+          ><svg
+            class="app-bar__icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6" /></svg
+          ><span>Perfil</span></a
+        >
+      </nav>
+    </main>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      lucide.createIcons();
+    </script>
+  <script>
+document.querySelectorAll('.status-button').forEach(b=>b.addEventListener('click',()=>{const flow=['Iniciar','Pronto','Em entrega','Pedido Finalizado'];const next=flow[Math.min(flow.indexOf(b.textContent)+1,3)];b.textContent=next;b.dataset.status=next;b.closest('.order').dataset.status=next;const list=b.closest('.home__orders');[...list.children].sort((a,c)=>flow.indexOf(a.dataset.status||a.querySelector('.status-button').textContent)-flow.indexOf(c.dataset.status||c.querySelector('.status-button').textContent)).forEach(el=>list.append(el));if(next==='Pedido Finalizado')b.closest('.order').querySelector('.cancel-button')?.remove()}));
+document.querySelectorAll('.cancel-button').forEach(b=>b.addEventListener('click',()=>b.closest('.order').remove()));
+</script>
+<script src="orders.js"></script><script src="device.js"></script></body>
+</html>

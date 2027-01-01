@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>Restaurante — Pedidos, preparo e entrega</title>
+  <defs>
+    <radialGradient id="glow" cx=".82" cy=".18" r=".6">
+      <stop offset="0" stop-color="#fe8800" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#fe8800" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#181818"/>
+      <stop offset="1" stop-color="#1d1d1d"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h1200v630H0z"/>
+  <path fill="url(#glow)" d="M0 0h1200v630H0z"/>
+  <rect width="74" height="74" x="82" y="82" fill="#181818" stroke="#fca336" stroke-width="2" rx="19"/>
+  <path fill="none" stroke="#fe8800" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.5" d="M101.125 141V97h19.25a13.75 13.75 0 0 1 0 27.5h-19.25m0 0h22a13.75 13.75 0 0 1 0 16.5h-22"/>
+  <circle cx="136.625" cy="139.25" r="3" fill="#fe8800"/>
+  <text x="82" y="320" fill="#f7f8fa" font-family="Arial, Helvetica, sans-serif" font-size="76" font-weight="700">Restaurante</text>
+  <text x="86" y="385" fill="#fe8800" font-family="Arial, Helvetica, sans-serif" font-size="28" letter-spacing="3">RESTAURANT · BRUNOSRZ</text>
+  <text x="86" y="455" fill="#c5cbd4" font-family="Arial, Helvetica, sans-serif" font-size="32">Pedidos, preparo e entrega</text>
+  <rect width="104" height="4" x="86" y="510" fill="#fca336" rx="2"/>
+  <text x="86" y="560" fill="#8e98a7" font-family="Arial, Helvetica, sans-serif" font-size="23">restaurant.brunosrz.com</text>
+</svg>
