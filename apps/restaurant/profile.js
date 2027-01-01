@@ -50,12 +50,6 @@ function applyTheme() {
       matchMedia("(prefers-color-scheme: dark)").matches);
   document.body.classList.toggle("dark", dark);
   localStorage.setItem("theme", dark ? "dark" : "light");
-  const toggle = document.querySelector(".theme-toggle");
-  toggle?.querySelector("svg")?.remove();
-  const icon = document.createElement("i");
-  icon.dataset.lucide = dark ? "sun" : "moon";
-  toggle?.append(icon);
-  lucide.createIcons();
 }
 
 function paint() {
@@ -100,6 +94,14 @@ function paint() {
     if (document.activeElement !== input)
       input.value = settings[input.dataset.field] ?? "";
   });
+  document.querySelectorAll("[data-step]").forEach((button) => {
+    const input = document.getElementById(button.dataset.target);
+    const value = parseNumber(input.value);
+    button.disabled =
+      Number(button.dataset.step) < 0
+        ? value <= Number(input.dataset.min)
+        : value >= Number(input.dataset.max);
+  });
 }
 
 function save(message = "Configuração salva") {
@@ -137,9 +139,67 @@ document.querySelectorAll("[data-day]").forEach((button) =>
     save();
   }),
 );
+// Stepper integrado dos campos numéricos: −/+ no lugar do spinner nativo.
+function parseNumber(text) {
+  const clean = String(text).trim().replace(/\s/g, "");
+  const normalized = clean.includes(",")
+    ? clean.replace(/\./g, "").replace(",", ".")
+    : clean;
+  return Number(normalized);
+}
+function formatNumber(input, value) {
+  const decimals = Number(input.dataset.decimals || 0);
+  const clamped = Math.min(
+    Number(input.dataset.max),
+    Math.max(Number(input.dataset.min), value),
+  );
+  return clamped.toFixed(decimals).replace(".", ",");
+}
+function stepValue(button) {
+  const input = document.getElementById(button.dataset.target);
+  const next =
+    parseNumber(input.value || settings[input.dataset.field]) +
+    Number(button.dataset.step) * Number(input.dataset.stepSize);
+  input.value = formatNumber(input, next);
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+}
+document.querySelectorAll("[data-step]").forEach((button) => {
+  let delay, repeat;
+  const stop = () => {
+    clearTimeout(delay);
+    clearInterval(repeat);
+  };
+  button.addEventListener("pointerdown", () => {
+    stepValue(button);
+    delay = setTimeout(() => {
+      repeat = setInterval(() => stepValue(button), 80);
+    }, 450);
+  });
+  button.addEventListener("pointerup", stop);
+  button.addEventListener("pointerleave", stop);
+  button.addEventListener("pointercancel", stop);
+  button.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      stepValue(button);
+    }
+  });
+});
+
 document.querySelectorAll("[data-field]").forEach((input) =>
   input.addEventListener("change", () => {
-    const value = input.value.trim();
+    let value = input.value.trim();
+    if (input.dataset.stepSize) {
+      const parsed = parseNumber(value);
+      if (!Number.isFinite(parsed)) {
+        input.value = settings[input.dataset.field] ?? "";
+        paint();
+        toast("Valor inválido");
+        return;
+      }
+      value = formatNumber(input, parsed);
+      input.value = value;
+    }
     if (
       input.dataset.field === "storeEmail" &&
       value &&

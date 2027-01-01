@@ -266,12 +266,7 @@ if (localStorage.getItem('theme') !== 'light') document.body.classList.add('dark
       <header class="top-bar sticky top-0 z-50 w-full border-b border-solid border-text-primary/7 bg-background-secondary dark:bg-background-secondary-dark">
         <div class="top-bar__inner flex h-16 items-center justify-between gap-3 px-[12.5px] box-border max-w-full @min-[600px]:px-8 desktop:px-16">
           <a class="logo inline-flex items-center gap-2 text-accent font-bold no-underline flex-none [&_svg]:w-7 [&_svg]:h-7" href="index.html">brunosrz</a
-          ><button
-            class="theme-toggle flex-none static z-20 rounded-[10px] py-1.5 px-3 border-0 bg-transparent text-text-primary dark:text-text-primary-dark w-10 h-10 flex items-center justify-center cursor-pointer hover:bg-gray-1 dark:hover:bg-black-4"
-            onclick="document.body.classList.toggle('dark');localStorage.setItem('theme',document.body.classList.contains('dark')?'dark':'light');this.querySelector('svg')?.remove();const i=document.createElement('i');i.dataset.lucide=document.body.classList.contains('dark')?'sun':'moon';this.append(i);lucide.createIcons()"
           >
-            <i data-lucide="moon" class="theme-icon"></i>
-          </button>
         </div>
       </header>
       <div class="editor__image relative flex-none h-80 bg-cover bg-center flex flex-row justify-between items-start py-[30px] px-[12.5px] gap-2.5 w-full max-w-full box-border mx-auto mt-0" style="background-image:url(public/placeholder.png)">
@@ -338,14 +333,6 @@ if (localStorage.getItem('theme') !== 'light') document.body.classList.add('dark
     <script src="vendor/lucide.js"></script>
     <script>
       lucide.createIcons();
-      if (document.body.classList.contains("dark")) {
-        const toggle = document.querySelector(".theme-toggle");
-        toggle.querySelector("svg")?.remove();
-        const icon = document.createElement("i");
-        icon.dataset.lucide = "sun";
-        toggle.append(icon);
-        lucide.createIcons();
-      }
     </script>
     <div class="delete-modal fixed inset-0 z-[70] flex items-center justify-center bg-text-primary/70 [&[hidden]]:hidden" hidden>
       <div class="flex flex-col gap-4 rounded-xl bg-background-secondary dark:bg-background-secondary-dark p-5 mx-4 max-w-[360px] w-full box-border">
