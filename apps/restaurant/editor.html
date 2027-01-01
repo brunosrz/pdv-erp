@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Restaurante — Editor</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="vendor/tailwind-browser.js"></script>
     <link rel="stylesheet" href="css/palette.css" />
     <link rel="stylesheet" href="css/main.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5/dist/fancybox/fancybox.css" /></head>
+  <link rel="stylesheet" href="vendor/fancybox.css" /></head>
   <body>
 <script>
 if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
@@ -41,24 +41,7 @@ if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark'
           ><textarea rows="3">
 Molho de tomate, mussarela, frango, catupiry, azeitona e orégano. Acompanha uma bebida da sua preferência.</textarea>
         </label>
-        <h2>Grande - 12 Fatias</h2>
-        <div class="editor__prices">
-          <label class="editor__field"
-            ><span>Preço Normal</span><input value="R$ 80,00"
-          /></label>
-          <label class="editor__field"
-            ><span>Promocional</span><input value="R$ 62,00"
-          /></label>
-        </div>
-
-        <h2>Media - 8 Fatias</h2>
-        <div class="editor__prices">
-          <label class="editor__field"
-            ><span>Preço Normal</span><input value="R$ 60,00" /></label
-          ><label class="editor__field"
-            ><span>Promocional</span><input value="R$ 48,00"
-          /></label>
-        </div>
+        <div class="editor__variants"></div>
         <h2>Status</h2>
         <div class="selector-grid">
           <button class="selector-option selector-option--disabled">
@@ -75,11 +58,9 @@ Molho de tomate, mussarela, frango, catupiry, azeitona e orégano. Acompanha uma
         <div class="selector-grid">
           <button class="selector-option selector-option--disabled">
             Único</button
-          ><button class="selector-option selector-option--large">Grande</button
-          ><button class="selector-option selector-option--medium">Média</button
-          ><button class="selector-option selector-option--disabled">
-            Broto
-          </button>
+          ><button class="selector-option selector-option--large" data-size-option="Grande">Grande</button
+          ><button class="selector-option selector-option--medium" data-size-option="Média">Média</button
+          ><button class="selector-option selector-option--small" data-size-option="Broto">Broto</button>
         </div>
         <h2>Divisão</h2>
         <div class="selector-grid">
@@ -106,7 +87,7 @@ Molho de tomate, mussarela, frango, catupiry, azeitona e orégano. Acompanha uma
         ><button class="editor__save" type="button">Salvar</button>
       </div>
     <div class="upload-modal" hidden><div class="upload-box">Arraste a imagem aqui ou clique para selecionar</div></div></main>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="vendor/lucide.js"></script>
     <script>
       lucide.createIcons();
     </script>
@@ -119,7 +100,7 @@ document.querySelectorAll('.selector').forEach(group=>{
  });
 });
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5/dist/fancybox/fancybox.umd.js"></script><script>document.querySelector(".editor__image").addEventListener("click",e=>{if(e.target.closest("button"))return;const src=getComputedStyle(e.currentTarget).backgroundImage.slice(5,-2);Fancybox.show([{src,type:"image"}])});</script><script>
+<script src="vendor/fancybox.umd.js"></script><script>document.querySelector(".editor__image").addEventListener("click",e=>{if(e.target.closest("button"))return;const src=getComputedStyle(e.currentTarget).backgroundImage.slice(5,-2);Fancybox.show([{src,type:"image"}])});</script><script>
 const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='image/*';fileInput.hidden=true;document.body.append(fileInput);
 document.querySelector('.editor__edit')?.addEventListener('click',()=>fileInput.click());
 fileInput.addEventListener('change',()=>{const f=fileInput.files[0];if(!f)return;const r=new FileReader();r.onload=()=>document.querySelector('.editor__image').style.backgroundImage=`url(${r.result})`;r.readAsDataURL(f)});
@@ -153,6 +134,26 @@ document.querySelector('.editor__save')?.addEventListener('click',e=>{e.preventD
       document.querySelector(".editor__field input").value = item.title;
       document.querySelector(".editor__field textarea").value =
         item.description;
+      const slices = { Broto: "4 Fatias", "Média": "8 Fatias", Grande: "12 Fatias" };
+      const variants = item.variants?.length
+        ? item.variants
+        : [{ size: null, price: item.price, oldPrice: item.oldPrice }];
+      document.querySelector(".editor__variants").innerHTML = variants
+        .map(
+          (variant) => `
+        <h2>${variant.size ? `${variant.size} - ${slices[variant.size]}` : "Preço"}</h2>
+        <div class="editor__prices">
+          <label class="editor__field"><span>Preço Normal</span><input value="R$ ${variant.oldPrice || variant.price}" /></label>
+          <label class="editor__field"><span>Promocional</span><input value="R$ ${variant.price}" /></label>
+        </div>`,
+        )
+        .join("");
+      for (const button of document.querySelectorAll("[data-size-option]")) {
+        const available = variants.some(
+          (variant) => variant.size === button.dataset.sizeOption,
+        );
+        button.classList.toggle("selector-option--disabled", !available);
+      }
     });
 </script>
 <script src="device.js"></script></body>

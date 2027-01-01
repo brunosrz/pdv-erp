@@ -16,8 +16,8 @@
   --text-secondary: #181818;
   --text-primary-dark: #ffffff;
   --text-secondary-dark: #eeeeee;
-  --highlight: #fe8800;
-  --price: #fca336;
+  --accent: #fe8800;
+  --accent-soft: #fca336;
   --news: #b60a0a;
   --promotion: #150ab6;
   --limited: #0ab68b;
@@ -30,7 +30,7 @@
   --sizes: #bb0029;
   --check: #00d36a;
   --active-background: #00d6ea;
-  --header-background: #fca336;
+  --header-background: var(--accent-soft);
   --background-primary: #fff3e5;
   --background-secondary: #fff9f1;
   --background-primary-dark: #181818;

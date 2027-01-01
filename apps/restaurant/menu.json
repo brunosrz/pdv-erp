@@ -4,13 +4,9 @@
     "title": "Frango c/ Catupiry + Bebida",
     "description": "Molho de tomate, mussarela, frango, catupiry, azeitona e orégano. Acompanha uma bebida da sua preferência.",
     "image": "public/menu-image.png",
-    "price": "48,00",
     "section": "Destaques",
     "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -20,7 +16,23 @@
       "combos": true
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "variants": [
+      {
+        "size": "Broto",
+        "price": "38,00"
+      },
+      {
+        "size": "Média",
+        "price": "48,00",
+        "oldPrice": "60,00"
+      },
+      {
+        "size": "Grande",
+        "price": "62,00",
+        "oldPrice": "80,00"
+      }
+    ]
   },
   {
     "id": 2,
@@ -30,10 +42,7 @@
     "price": "14,90",
     "section": "Destaques",
     "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": false,
@@ -43,7 +52,9 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "24,90",
+    "size": ""
   },
   {
     "id": 3,
@@ -52,11 +63,8 @@
     "image": "public/menu-image_3.jpg",
     "price": "169,90",
     "section": "Destaques",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": false,
@@ -66,20 +74,18 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   },
   {
     "id": 4,
     "title": "Carne Seca c/ Cream Cheese",
     "description": "Molho de tomate, mussarela, cebola, carne seca desfiada, cream cheese e orégano",
     "image": "public/menu-image_4.jpg",
-    "price": "50,00",
     "section": "Destaques",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -89,7 +95,21 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "variants": [
+      {
+        "size": "Broto",
+        "price": "30,00"
+      },
+      {
+        "size": "Média",
+        "price": "50,00"
+      },
+      {
+        "size": "Grande",
+        "price": "70,00"
+      }
+    ]
   },
   {
     "id": 5,
@@ -98,11 +118,8 @@
     "image": "public/menu-image_5.png",
     "price": "24,90",
     "section": "Destaques",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": false,
@@ -112,7 +129,9 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   },
   {
     "id": 6,
@@ -121,11 +140,8 @@
     "image": "public/menu-image_6.jpg",
     "price": "64,90",
     "section": "Destaques",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": false,
@@ -135,20 +151,18 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   },
   {
     "id": 7,
     "title": "Hot Dog",
     "description": "Molho de tomate, mussarela, salsicha, milho, batata palha, ketchup, mostarda, azeitona e orégano",
     "image": "public/menu-image_7.png",
-    "price": "50,00",
     "section": "Pizzas",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "Novidade",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -158,20 +172,30 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "variants": [
+      {
+        "size": "Broto",
+        "price": "30,00"
+      },
+      {
+        "size": "Média",
+        "price": "50,00"
+      },
+      {
+        "size": "Grande",
+        "price": "70,00"
+      }
+    ]
   },
   {
     "id": 8,
     "title": "Bancon c/ Ovo",
     "description": "Molho de tomate, mussarela, bacon, ovos, champignon, pimentão vermelho, cebola roxa e salsinha",
     "image": "public/menu-image_8.png",
-    "price": "50,00",
     "section": "Pizzas",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "Limitado",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -181,20 +205,30 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "variants": [
+      {
+        "size": "Broto",
+        "price": "30,00"
+      },
+      {
+        "size": "Média",
+        "price": "50,00"
+      },
+      {
+        "size": "Grande",
+        "price": "70,00"
+      }
+    ]
   },
   {
     "id": 9,
     "title": "Frango c/ Catupiry",
     "description": "Molho de tomate, mussarela, calabresa, cebola, azeitona e orégano",
     "image": "public/menu-image.png",
-    "price": "35,00",
     "section": "Pizzas",
     "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -204,20 +238,33 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "variants": [
+      {
+        "size": "Broto",
+        "price": "25,00",
+        "oldPrice": "30,00"
+      },
+      {
+        "size": "Média",
+        "price": "35,00",
+        "oldPrice": "50,00"
+      },
+      {
+        "size": "Grande",
+        "price": "50,00",
+        "oldPrice": "70,00"
+      }
+    ]
   },
   {
     "id": 10,
     "title": "Calabresa Acebolada",
     "description": "Molho de tomate, mussarela, calabresa, cebola e orégano",
     "image": "public/menu-image_9.jpg",
-    "price": "50,00",
     "section": "Pizzas",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -227,20 +274,30 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "variants": [
+      {
+        "size": "Broto",
+        "price": "30,00"
+      },
+      {
+        "size": "Média",
+        "price": "50,00"
+      },
+      {
+        "size": "Grande",
+        "price": "70,00"
+      }
+    ]
   },
   {
     "id": 11,
     "title": "Carne Seca c/ Cream Cheese",
     "description": "Molho de tomate, mussarela, cebola, carne seca desfiada, cream cheese e orégano",
     "image": "public/menu-image_4.jpg",
-    "price": "50,00",
     "section": "Pizzas",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -250,20 +307,30 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "variants": [
+      {
+        "size": "Broto",
+        "price": "30,00"
+      },
+      {
+        "size": "Média",
+        "price": "50,00"
+      },
+      {
+        "size": "Grande",
+        "price": "70,00"
+      }
+    ]
   },
   {
     "id": 12,
     "title": "Portuguesa",
     "description": "Molho de tomate, mussarela, presunto, ovo, azeitona verde, ervilhas, cebola, orégano",
     "image": "public/menu-image_10.jpg",
-    "price": "50,00",
     "section": "Pizzas",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -273,7 +340,21 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "variants": [
+      {
+        "size": "Broto",
+        "price": "30,00"
+      },
+      {
+        "size": "Média",
+        "price": "50,00"
+      },
+      {
+        "size": "Grande",
+        "price": "70,00"
+      }
+    ]
   },
   {
     "id": 13,
@@ -283,10 +364,7 @@
     "price": "24,90",
     "section": "Lanches",
     "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -296,7 +374,9 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   },
   {
     "id": 14,
@@ -305,11 +385,8 @@
     "image": "public/menu-image_12.jpg",
     "price": "24,90",
     "section": "Lanches",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "Limitado",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -319,7 +396,9 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   },
   {
     "id": 15,
@@ -329,10 +408,7 @@
     "price": "14,90",
     "section": "Lanches",
     "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -342,7 +418,9 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   },
   {
     "id": 16,
@@ -351,11 +429,8 @@
     "image": "public/menu-image_13.png",
     "price": "24,90",
     "section": "Lanches",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -365,7 +440,9 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   },
   {
     "id": 17,
@@ -374,11 +451,8 @@
     "image": "public/menu-image_5.png",
     "price": "24,90",
     "section": "Lanches",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -388,7 +462,9 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   },
   {
     "id": 18,
@@ -397,11 +473,8 @@
     "image": "public/menu-image_14.jpg",
     "price": "24,90",
     "section": "Lanches",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -411,7 +484,9 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   },
   {
     "id": 19,
@@ -420,11 +495,8 @@
     "image": "public/menu-image_15.jpg",
     "price": "45,90",
     "section": "Porções",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "Novidade",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -434,7 +506,9 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   },
   {
     "id": 20,
@@ -444,10 +518,7 @@
     "price": "39,90",
     "section": "Porções",
     "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -457,7 +528,9 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   },
   {
     "id": 21,
@@ -466,11 +539,8 @@
     "image": "public/menu-image_17.jpg",
     "price": "49,90",
     "section": "Porções",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -480,7 +550,9 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   },
   {
     "id": 22,
@@ -489,11 +561,8 @@
     "image": "public/menu-image_18.jpg",
     "price": "49,90",
     "section": "Porções",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -503,7 +572,9 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   },
   {
     "id": 23,
@@ -512,11 +583,8 @@
     "image": "public/menu-image_19.jpg",
     "price": "45,90",
     "section": "Porções",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -526,7 +594,9 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   },
   {
     "id": 24,
@@ -535,11 +605,8 @@
     "image": "public/menu-image_6.jpg",
     "price": "64,90",
     "section": "Porções",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -549,7 +616,9 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   },
   {
     "id": 25,
@@ -558,11 +627,8 @@
     "image": "public/menu-image_20.jpg",
     "price": "89,90",
     "section": "Porções",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -572,7 +638,9 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   },
   {
     "id": 26,
@@ -581,11 +649,8 @@
     "image": "public/menu-image_3.jpg",
     "price": "169,90",
     "section": "Porções",
-    "status": "Promoção",
-    "sizes": [
-      "Grande",
-      "Média"
-    ],
+    "status": "",
+    "sizes": ["Grande", "Média"],
     "division": [],
     "extras": {
       "pizzas": true,
@@ -595,6 +660,8 @@
       "combos": false
     },
     "drinks": [],
-    "combos": []
+    "combos": [],
+    "oldPrice": "",
+    "size": ""
   }
 ]

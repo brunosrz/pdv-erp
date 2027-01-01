@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Restaurante — Editor</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="vendor/tailwind-browser.js"></script>
     <link rel="stylesheet" href="css/palette.css" />
     <link rel="stylesheet" href="css/main.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5/dist/fancybox/fancybox.css" /></head>
+  <link rel="stylesheet" href="vendor/fancybox.css" /></head>
   <body>
 <script>
 if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
@@ -94,7 +94,7 @@ if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark'
         </div>
       </form>
     <div class="upload-modal" hidden><div class="upload-box">Arraste a imagem aqui ou clique para selecionar</div></div></main>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="vendor/lucide.js"></script>
     <script>
       lucide.createIcons();
     </script>
@@ -107,7 +107,7 @@ document.querySelectorAll('.selector').forEach(group=>{
  });
 });
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5/dist/fancybox/fancybox.umd.js"></script><script>document.querySelector(".editor__image").addEventListener("click",e=>{if(e.target.closest("button"))return;const src=getComputedStyle(e.currentTarget).backgroundImage.slice(5,-2);Fancybox.show([{src,type:"image"}])});</script><script>
+<script src="vendor/fancybox.umd.js"></script><script>document.querySelector(".editor__image").addEventListener("click",e=>{if(e.target.closest("button"))return;const src=getComputedStyle(e.currentTarget).backgroundImage.slice(5,-2);Fancybox.show([{src,type:"image"}])});</script><script>
 const fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='image/*';fileInput.hidden=true;document.body.append(fileInput);
 document.querySelector('.editor__edit')?.addEventListener('click',()=>fileInput.click());
 fileInput.addEventListener('change',()=>{const f=fileInput.files[0];if(!f)return;const r=new FileReader();r.onload=()=>document.querySelector('.editor__image').style.backgroundImage=`url(${r.result})`;r.readAsDataURL(f)});
