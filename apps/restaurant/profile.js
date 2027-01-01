@@ -13,7 +13,6 @@ const defaults = {
   payPix: true,
   payCard: true,
   payCash: true,
-  requireApproval: true,
   notifyNewOrder: true,
   notifySound: true,
   themePref: localStorage.getItem("theme") === "light" ? "light" : "dark",
@@ -59,8 +58,12 @@ function paint() {
   const status = document.querySelector("#store-status");
   status.textContent = settings.storeOpen ? "Aberta" : "Pausada";
   status.className = `rounded-md px-2.5 py-1 font-mulish font-bold text-sm text-text-primary-dark ${settings.storeOpen ? "bg-success" : "bg-danger"}`;
-  document.querySelectorAll("[data-toggle]").forEach((button) => {
-    const on = Boolean(settings[button.dataset.toggle]);
+  document
+    .querySelectorAll("[data-toggle], [data-erp-toggle]")
+    .forEach((button) => {
+      const on = Boolean(
+        settings[button.dataset.toggle || button.dataset.erpToggle],
+      );
     button.setAttribute("aria-checked", String(on));
     button.classList.toggle("bg-accent-soft", on);
     button.classList.toggle("bg-gray-3", !on);
@@ -69,8 +72,15 @@ function paint() {
       ? "translateX(20px)"
       : "translateX(0)";
   });
-  document.querySelectorAll("[data-chip]").forEach((button) => {
-    const on = settings[button.dataset.chip] === button.dataset.value;
+  document.querySelectorAll("[data-erp-value]").forEach((el) => {
+    el.textContent = settings[el.dataset.erpValue] ?? "";
+  });
+  document
+    .querySelectorAll("[data-erp-chip], [data-chip]")
+    .forEach((button) => {
+    const on =
+      settings[button.dataset.chip || button.dataset.erpChip] ===
+      button.dataset.value;
     button.classList.toggle("bg-accent-soft", on);
     button.classList.toggle("text-text-primary-dark", on);
     button.classList.toggle("bg-gray-2", !on);
