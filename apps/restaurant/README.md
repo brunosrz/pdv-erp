@@ -85,3 +85,15 @@ pnpm dev:restaurant:ssr     # dev Nitro em http://localhost:3000
 Ou dentro de `apps/restaurant`: `pnpm build:ssr`, `pnpm dev:ssr` e,
 para rodar o build de produção, `pnpm start` (porta pela variável
 `PORT`, padrão 3000).
+
+## Testes
+
+```bash
+pnpm build:restaurant:ssr
+pnpm test:restaurant
+```
+
+Os testes sobem o servidor Nitro buildado e conferem rotas limpas,
+redirect `.html`, injeção de tema/idioma/nome/logo, cardápio no
+servidor, 404, headers de cache e SEO servido. O job
+`Restaurant build, SSR and tests` do CI roda o mesmo a cada PR.

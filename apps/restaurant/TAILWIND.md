@@ -34,6 +34,9 @@ agora compila no build (`pnpm build:restaurant`) e gera
 - [x] Dropdowns fecham clicando fora e ao abrir o outro
 - [x] Seletor de dispositivo só emula menor que a janela, Desktop sem frame
 - [x] App-bar dentro do frame, gap máximo 150px, cards flexíveis
+- [x] Build estático compila o Tailwind (sem compilador no navegador)
+- [x] SSR Nitro injeta tema, idioma, nome, logo pequena, frame e
+      cardápio; rotas limpas com redirect 301 do `.html`
 
 ## Fecho
 
