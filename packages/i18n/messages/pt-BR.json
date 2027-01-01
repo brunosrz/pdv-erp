@@ -473,6 +473,8 @@
   "restaurant_profile_payment_section": "Formas de pagamento",
   "restaurant_profile_prep_time_label": "Tempo de preparo",
   "restaurant_profile_prep_time_unit": "min",
+  "restaurant_profile_set_password_hint": "Ainda não há senha definida neste aparelho. Defina uma para proteger o painel da loja.",
+  "restaurant_profile_set_password_title": "Definir senha",
   "restaurant_profile_setting_saved": "Configuração salva",
   "restaurant_profile_store_format_hint": "Quais canais a loja atende.",
   "restaurant_profile_store_format_label": "Formato da loja",

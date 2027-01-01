@@ -210,8 +210,16 @@ if (matchMedia("(min-width: 768px)").matches) {
       select.style.width = "180px";
       return;
     }
-    select.style.width = "auto";
-    select.style.width = `${button.offsetWidth}px`;
+    // Mede um clone fora da tela: medir o botao com o seletor em
+    // width:auto devolve a largura animada/antiga (219px em vez de
+    // 148px) quando CSS ou fonte ainda nao assentaram.
+    const clone = button.cloneNode(true);
+    clone.style.cssText =
+      "position:fixed;left:-9999px;top:0;visibility:hidden;width:max-content";
+    document.body.append(clone);
+    const width = clone.offsetWidth;
+    clone.remove();
+    select.style.width = `${width}px`;
   };
   button.addEventListener("click", (event) => {
     event.stopPropagation();
@@ -245,7 +253,13 @@ if (matchMedia("(min-width: 768px)").matches) {
   syncWidth();
   // So aparece depois que a fonte carrega e a largura e remedida:
   // medir com fonte reserva da largura maior e ele encolhe depois.
-  document.fonts.ready.then(() => {
+  const loaded =
+    document.readyState === "complete"
+      ? Promise.resolve()
+      : new Promise((resolve) =>
+          addEventListener("load", resolve, { once: true }),
+        );
+  Promise.all([document.fonts.ready, loaded]).then(() => {
     syncWidth();
     requestAnimationFrame(() => {
       select.style.transition = "";

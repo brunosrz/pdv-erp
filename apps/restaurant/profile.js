@@ -598,11 +598,20 @@ const SCREENS = {
       draft.username.trim() ? "" : t("restaurant_profile_username_required"),
   },
   senha: {
-    titleKey: "restaurant_profile_change_password_title",
-    hintKey: "restaurant_profile_change_password_hint",
+    // Sem hash salvo ainda nao ha senha atual pra confirmar: a tela
+    // vira "definir senha" e nao pede um campo que aceitaria qualquer
+    // valor.
+    titleKey: () =>
+      settings.passwordHash
+        ? "restaurant_profile_change_password_title"
+        : "restaurant_profile_set_password_title",
+    hintKey: () =>
+      settings.passwordHash
+        ? "restaurant_profile_change_password_hint"
+        : "restaurant_profile_set_password_hint",
     keys: [],
     body: () => `
-      ${field(t("restaurant_profile_current_password_label"), `<input id="pwd-current" type="password" autocomplete="current-password" class="${inputClass}" />`)}
+      ${settings.passwordHash ? field(t("restaurant_profile_current_password_label"), `<input id="pwd-current" type="password" autocomplete="current-password" class="${inputClass}" />`) : ""}
       ${field(t("restaurant_profile_new_password_label"), `<input id="pwd-new" type="password" autocomplete="new-password" class="${inputClass}" />`, t("restaurant_profile_new_password_hint"))}
       ${field(t("restaurant_profile_confirm_password_label"), `<input id="pwd-confirm" type="password" autocomplete="new-password" class="${inputClass}" />`)}
       <p class="${hintClass}" id="password-feedback" aria-live="polite"></p>`,
@@ -655,9 +664,9 @@ function openEdit(id) {
         <button type="button" id="edit-back" aria-label="${t("restaurant_profile_back_label")}" class="flex h-10 w-10 flex-none cursor-pointer items-center justify-center rounded-lg border-2 border-solid border-gray-3 bg-transparent text-text-primary dark:border-black-5 dark:text-text-primary-dark">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
         </button>
-        <h1 class="m-0 font-josefin text-[24px] font-bold text-text-primary dark:text-text-primary-dark">${t(screen.titleKey)}</h1>
+        <h1 class="m-0 font-josefin text-[24px] font-bold text-text-primary dark:text-text-primary-dark">${t(typeof screen.titleKey === "function" ? screen.titleKey() : screen.titleKey)}</h1>
       </div>
-      <p class="${hintClass}">${t(screen.hintKey)}</p>
+      <p class="${hintClass}">${t(typeof screen.hintKey === "function" ? screen.hintKey() : screen.hintKey)}</p>
       <div class="flex flex-col gap-5 rounded-xl border-2 border-solid border-gray-3 bg-background-secondary p-5 dark:border-black-5 dark:bg-background-secondary-dark">
         ${screen.body(draft)}
       </div>
@@ -729,7 +738,7 @@ async function saveEdit() {
     };
     if (
       settings.passwordHash &&
-      (await hashPassword(current.value)) !== settings.passwordHash
+      (await hashPassword(current?.value || "")) !== settings.passwordHash
     )
       return fail(t("restaurant_profile_current_password_wrong"));
     if (next.value.length < 4)
@@ -745,6 +754,14 @@ async function saveEdit() {
   if (invalid) return toast(invalid);
   const error = screen.validate?.(currentEdit.draft);
   if (error) return toast(error);
+  if (currentEdit.id === "whatsapp") {
+    const digits = currentEdit.draft.storeWhatsapp.replace(/\D/g, "");
+    const local =
+      digits.startsWith("55") && digits.length > 11 ? digits.slice(2) : digits;
+    currentEdit.draft.storeWhatsapp = local
+      ? `(${local.slice(0, 2)}) ${local.slice(2, -4)}-${local.slice(-4)}`
+      : "";
+  }
   Object.assign(settings, currentEdit.draft);
   persist();
   closeEdit();

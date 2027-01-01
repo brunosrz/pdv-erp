@@ -473,6 +473,8 @@
   "restaurant_profile_payment_section": "Payment methods",
   "restaurant_profile_prep_time_label": "Prep time",
   "restaurant_profile_prep_time_unit": "min",
+  "restaurant_profile_set_password_hint": "No password is set on this device yet. Set one to protect the store panel.",
+  "restaurant_profile_set_password_title": "Set password",
   "restaurant_profile_setting_saved": "Setting saved",
   "restaurant_profile_store_format_hint": "Which channels the store serves.",
   "restaurant_profile_store_format_label": "Store format",
