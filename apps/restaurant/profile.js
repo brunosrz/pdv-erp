@@ -122,7 +122,7 @@ const chevron =
   '<svg class="h-5 w-5 flex-none text-inactive dark:text-gray-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>';
 
 function row(screen, label, value) {
-  return `<button type="button" data-open="${screen}" class="flex w-full items-center justify-between gap-4 bg-transparent px-5 py-4 text-left cursor-pointer border-0 hover:bg-gray-2 dark:hover:bg-black-4 motion-safe:transition-colors motion-safe:duration-150">
+  return `<button type="button" data-open="${screen}" class="flex w-full flex-1 items-center justify-between gap-4 bg-transparent px-5 py-4 text-left cursor-pointer border-0 hover:bg-gray-2 dark:hover:bg-black-4 motion-safe:transition-colors motion-safe:duration-150">
     <span class="flex min-w-0 flex-col gap-0.5">
       <span class="font-mulish font-semibold text-text-primary dark:text-text-primary-dark">${label}</span>
       <span class="truncate font-mulish text-sm text-inactive dark:text-gray-4">${esc(value)}</span>
@@ -133,15 +133,15 @@ function toggleSwitch(key, label, on) {
   return `<button type="button" role="switch" aria-checked="${on}" aria-label="${label}" data-toggle="${key}" class="relative h-7 w-12 flex-none cursor-pointer rounded-full border-0 ${on ? "bg-accent-soft" : "bg-gray-3 dark:bg-black-4"} motion-safe:transition-colors motion-safe:duration-150"><span class="absolute top-1 left-1 h-5 w-5 rounded-full bg-paper motion-safe:transition-transform motion-safe:duration-150" style="transform: translateX(${on ? 20 : 0}px)"></span></button>`;
 }
 
-function section(title, rows) {
-  return `<div class="overflow-hidden rounded-xl border-2 border-solid border-gray-3 bg-background-secondary dark:border-black-5 dark:bg-background-secondary-dark">
+function section(title, rows, cell = "") {
+  return `<div class="flex h-full flex-col overflow-hidden rounded-xl border-2 border-solid border-gray-3 bg-background-secondary dark:border-black-5 dark:bg-background-secondary-dark ${cell}">
     <h2 class="m-0 px-5 pt-4 pb-1 font-josefin text-lg font-bold text-text-primary dark:text-text-primary-dark">${title}</h2>
-    <div class="flex flex-col divide-y divide-gray-3 dark:divide-black-5">${rows}</div>
+    <div class="flex flex-1 flex-col divide-y divide-gray-3 dark:divide-black-5">${rows}</div>
   </div>`;
 }
 
 function renderList() {
-  const icon = settings.storeIcon || "public/placeholder.png";
+  const icon = settings.storeIcon || "brand/favicon.svg";
   listEl.innerHTML = `
     <div class="flex items-center justify-between gap-4">
       <h1 class="m-0 font-josefin text-[28px] font-bold text-text-primary dark:text-text-primary-dark">Perfil</h1>
@@ -154,7 +154,7 @@ function renderList() {
         <span class="font-mulish text-sm text-inactive dark:text-gray-4">${esc(summaryText)}</span>
       </span>${chevron}
     </button>
-    <div class="grid items-start gap-5 @min-[900px]:grid-cols-2">
+    <div class="grid gap-5 @min-[820px]:grid-cols-12">
       ${section(
         "Loja",
         row(
@@ -183,12 +183,13 @@ function renderList() {
             "Horário e dias",
             `${settings.openTime} às ${settings.closeTime} · ${daysSummary()}`,
           ) +
-          `<div class="flex items-center justify-between gap-4 px-5 py-4">
+          `<div class="flex flex-1 items-center justify-between gap-4 px-5 py-4">
             <span class="flex flex-col gap-0.5">
               <span class="font-mulish font-semibold text-text-primary dark:text-text-primary-dark">Loja aberta</span>
               <span class="font-mulish text-sm text-inactive dark:text-gray-4">Pausar fecha a loja para novos pedidos.</span>
             </span>${toggleSwitch("storeOpen", "Loja aberta", settings.storeOpen)}
           </div>`,
+        "@min-[820px]:col-span-7 @min-[820px]:row-span-3",
       )}
       ${section(
         "Delivery",
@@ -202,14 +203,17 @@ function renderList() {
             "Taxa, pedido mínimo e preparo",
             `R$ ${settings.deliveryFee} · mín. R$ ${settings.minOrder} · ${settings.prepTime} min`,
           ),
+        "@min-[820px]:col-span-5",
       )}
       ${section(
         "Formas de pagamento",
         row("pagamento", "Formas aceitas", paymentSummary()),
+        "@min-[820px]:col-span-5",
       )}
       ${section(
         "Pedidos",
         row("notificacoes", "Notificações", notifySummary()),
+        "@min-[820px]:col-span-5",
       )}
       ${section(
         "Preferências",
@@ -219,12 +223,14 @@ function renderList() {
             "Idioma",
             LOCALE_LABEL[settings.locale] || settings.locale,
           ),
+        "@min-[820px]:col-span-6",
       )}
       ${section(
         "Conta",
         row("usuario", "Usuário", settings.username || "Não informado") +
           row("senha", "Senha", "••••••••") +
-          `<button type="button" id="logout" class="w-full bg-transparent px-5 py-4 text-left font-mulish font-bold text-danger cursor-pointer border-0 hover:bg-gray-2 dark:hover:bg-black-4 motion-safe:transition-colors motion-safe:duration-150">Sair</button>`,
+          `<button type="button" id="logout" class="w-full flex-1 bg-transparent px-5 py-4 text-left font-mulish font-bold text-danger cursor-pointer border-0 hover:bg-gray-2 dark:hover:bg-black-4 motion-safe:transition-colors motion-safe:duration-150">Sair</button>`,
+        "@min-[820px]:col-span-6",
       )}
     </div>`;
   listEl
@@ -317,7 +323,7 @@ const SCREENS = {
       ${field(
         "Ícone da loja",
         `<div class="flex items-center gap-4">
-          <img id="draft-icon-preview" src="${esc(draft.storeIcon || "public/placeholder.png")}" alt="Ícone da loja" class="h-16 w-16 flex-none rounded-xl border-2 border-solid border-gray-3 object-cover dark:border-black-5" />
+          <img id="draft-icon-preview" src="${esc(draft.storeIcon || "brand/favicon.svg")}" alt="Ícone da loja" class="h-16 w-16 flex-none rounded-xl border-2 border-solid border-gray-3 object-cover dark:border-black-5" />
           <button type="button" id="draft-icon-button" class="cursor-pointer rounded-lg border-2 border-solid border-gray-3 bg-transparent px-3 py-2 font-mulish font-bold text-text-primary dark:border-black-5 dark:text-text-primary-dark">Trocar imagem</button>
           <input id="draft-icon-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,image/avif,.png,.jpg,.jpeg,.gif,.webp,.svg,.avif" hidden />
         </div>`,
