@@ -178,20 +178,17 @@ function renderList() {
             "Formato da loja",
             FORMAT_LABEL[settings.storeFormat],
           ) +
+          row(
+            "horario",
+            "Horário e dias",
+            `${settings.openTime} às ${settings.closeTime} · ${daysSummary()}`,
+          ) +
           `<div class="flex items-center justify-between gap-4 px-5 py-4">
             <span class="flex flex-col gap-0.5">
               <span class="font-mulish font-semibold text-text-primary dark:text-text-primary-dark">Loja aberta</span>
               <span class="font-mulish text-sm text-inactive dark:text-gray-4">Pausar fecha a loja para novos pedidos.</span>
             </span>${toggleSwitch("storeOpen", "Loja aberta", settings.storeOpen)}
           </div>`,
-      )}
-      ${section(
-        "Funcionamento",
-        row(
-          "horario",
-          "Horário e dias",
-          `${settings.openTime} às ${settings.closeTime} · ${daysSummary()}`,
-        ),
       )}
       ${section(
         "Delivery",
