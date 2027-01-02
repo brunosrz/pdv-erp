@@ -901,9 +901,9 @@ function openSectionEdit(id) {
         )}
         ${field(
           t("restaurant_profile_menu_sections_color_label"),
-          `<div class="flex items-center gap-3">
-            <input id="section-color" type="color" value="${esc(draft.color)}" aria-label="${t("restaurant_profile_menu_sections_color_label")}" class="h-11 w-16 flex-none cursor-pointer rounded-lg border-2 border-solid border-gray-3 bg-transparent p-1 dark:border-black-5" />
-            <input id="section-color-hex" type="text" value="${esc(draft.color)}" spellcheck="false" class="${inputClass} uppercase" />
+          `<div class="flex flex-col gap-3">
+            <div id="section-color-wheel"></div>
+            <input id="section-color-hex" type="text" value="${esc(draft.color)}" spellcheck="false" aria-label="Hex" class="${inputClass} uppercase" />
           </div>`,
         )}
         ${field(
@@ -990,21 +990,28 @@ function bindSectionEdit() {
     draft.title = event.target.value;
     paintSectionPreview();
   });
-  const colorInput = editEl.querySelector("#section-color");
   const hexInput = editEl.querySelector("#section-color-hex");
-  colorInput.addEventListener("input", () => {
-    draft.color = colorInput.value;
-    hexInput.value = colorInput.value;
-    feedback.textContent = "";
-    paintSectionPreview();
-  });
+  const colorWheel = window.restaurantColorWheel.createColorWheel(
+    editEl.querySelector("#section-color-wheel"),
+    {
+      color: draft.color,
+      wheelLabel: t("restaurant_profile_menu_sections_color_wheel_label"),
+      brightnessLabel: t("restaurant_profile_menu_sections_brightness_label"),
+      onChange: (hex) => {
+        draft.color = hex;
+        hexInput.value = hex;
+        feedback.textContent = "";
+        paintSectionPreview();
+      },
+    },
+  );
   hexInput.addEventListener("input", () => {
     const normalized = window.restaurantSections.normalizeColor(
       hexInput.value.startsWith("#") ? hexInput.value : `#${hexInput.value}`,
     );
     if (normalized) {
       draft.color = normalized;
-      colorInput.value = normalized;
+      colorWheel.setColor(normalized);
       feedback.textContent = "";
       paintSectionPreview();
     }

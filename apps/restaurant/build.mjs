@@ -24,6 +24,7 @@ const files = [
   "orders.js",
   "profile.js",
   "sections.js",
+  "color-wheel.js",
   "menu.json",
   "robots.txt",
   "sitemap.xml",
