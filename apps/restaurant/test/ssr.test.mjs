@@ -35,7 +35,7 @@ const get = (url, headers = {}) =>
   fetch(`${base}${url}`, { headers, redirect: "manual" });
 
 test("build estatico sem Tailwind de navegador e com CSS compilado", async () => {
-  for (const page of ["index", "menu", "profile", "editor", "new-item", "order"]) {
+  for (const page of ["index", "menu", "profile", "editor", "new-item", "order", "history"]) {
     const html = await readFile(path.join(root, "dist", `${page}.html`), "utf8");
     assert.ok(!html.includes("tailwind-browser"), page);
     assert.ok(html.includes('href="css/app.css"'), page);
@@ -74,6 +74,9 @@ test("rota .html redireciona 301 pra limpa preservando query", async () => {
   const order = await get("/order.html?id=pedido-1");
   assert.equal(order.status, 301);
   assert.equal(order.headers.get("location"), "/order?id=pedido-1");
+  const history = await get("/history.html");
+  assert.equal(history.status, 301);
+  assert.equal(history.headers.get("location"), "/history");
 });
 
 test("rota limpa do pedido e gestao noindex no servidor", async () => {
@@ -88,6 +91,16 @@ test("rota limpa do pedido e gestao noindex no servidor", async () => {
   );
   assert.ok(html.includes('src="order-store.js"'));
   assert.ok(html.includes('src="order.js"'));
+  const historyResponse = await get("/history");
+  assert.equal(historyResponse.status, 200);
+  const historyHtml = await historyResponse.text();
+  assert.ok(historyHtml.includes("noindex"));
+  assert.ok(
+    historyHtml.includes(
+      'rel="canonical" href="https://restaurant.brunosrz.com/history"',
+    ),
+  );
+  assert.ok(historyHtml.includes('src="history.js"'));
   assert.ok(html.includes("Voltar para os pedidos"));
 });
 

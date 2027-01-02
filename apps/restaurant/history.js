@@ -13,7 +13,10 @@ const esc = (value) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 const normalize = (text) =>
-  String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  String(text)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 const sameDay = (date, offset) => {
   const target = new Date();
   target.setDate(target.getDate() - offset);
@@ -41,7 +44,9 @@ function renderHistory() {
     .filter(
       (order) =>
         !query ||
-        normalize(`${order.name} ${order.code} ${order.phone} ${order.item.title}`).includes(query),
+        normalize(
+          `${order.name} ${order.code} ${order.phone} ${order.item.title}`,
+        ).includes(query),
     )
     .sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
   root.innerHTML = `
@@ -53,10 +58,20 @@ function renderHistory() {
     <div class="flex gap-2">${chip("data-status-filter", "all", t("restaurant_history_filter_all"), statusFilter === "all")}${chip("data-status-filter", "finished", t("restaurant_history_filter_finished"), statusFilter === "finished")}${chip("data-status-filter", "cancelled", t("restaurant_history_filter_cancelled"), statusFilter === "cancelled")}</div>
     <div class="flex gap-2">${chip("data-day-filter", "today", t("restaurant_history_day_today"), dayFilter === "today")}${chip("data-day-filter", "yesterday", t("restaurant_history_day_yesterday"), dayFilter === "yesterday")}${chip("data-day-filter", "week", t("restaurant_history_day_week"), dayFilter === "week")}${chip("data-day-filter", "all", t("restaurant_history_day_all"), dayFilter === "all")}</div>
     <div class="flex flex-col gap-3">
-      ${orders.length ? orders.map((order) => `<a href="order.html?id=${esc(order.id)}" class="flex items-center justify-between gap-4 rounded-xl border-2 border-solid ${order.cancelled ? "border-danger" : "border-status-finished"} bg-background-secondary px-5 py-4 font-mulish text-text-primary no-underline dark:bg-background-secondary-dark dark:text-text-primary-dark">
+      ${
+        orders.length
+          ? orders
+              .map(
+                (
+                  order,
+                ) => `<a href="order.html?id=${esc(order.id)}" class="flex items-center justify-between gap-4 rounded-xl border-2 border-solid ${order.cancelled ? "border-danger" : "border-status-finished"} bg-background-secondary px-5 py-4 font-mulish text-text-primary no-underline dark:bg-background-secondary-dark dark:text-text-primary-dark">
         <span class="flex min-w-0 flex-col gap-0.5"><span class="truncate font-bold">${esc(order.name)} · ${esc(order.code)}</span><span class="truncate text-sm text-inactive dark:text-gray-4">${esc(order.count)} - ${esc(order.item.title)} · ${esc(window.restaurantI18n.formatTime(new Date(order.time)))}</span></span>
         <span class="flex flex-none flex-col items-end gap-0.5"><span class="font-bold">R$ ${esc(window.restaurantI18n.formatMoney(orderStore.totals(order).total))}</span><span class="text-sm font-bold ${order.cancelled ? "text-danger" : "text-status-finished"}">${esc(order.cancelled ? t("restaurant_order_cancelled_label") : t("restaurant_orders_status_finished"))}</span></span>
-      </a>`).join("") : `<p class="font-mulish text-text-primary dark:text-text-primary-dark">${esc(t("restaurant_history_none"))}</p>`}
+      </a>`,
+              )
+              .join("")
+          : `<p class="font-mulish text-text-primary dark:text-text-primary-dark">${esc(t("restaurant_history_none"))}</p>`
+      }
     </div>`;
   root.querySelector("#history-search").addEventListener("input", (event) => {
     query = normalize(event.target.value.trim());

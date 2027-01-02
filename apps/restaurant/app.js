@@ -10,7 +10,10 @@
       .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;");
   const normalize = (text) =>
-    String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    String(text)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
   const settings = () => {
     try {
       return JSON.parse(localStorage.getItem("restaurantSettings") || "{}");
@@ -23,9 +26,12 @@
   function unseenCount() {
     try {
       const orders = JSON.parse(localStorage.getItem("orders") || "[]");
-      const seen = new Set(JSON.parse(localStorage.getItem("seenOrderIds") || "[]"));
+      const seen = new Set(
+        JSON.parse(localStorage.getItem("seenOrderIds") || "[]"),
+      );
       return orders.filter(
-        (order) => !order.cancelled && order.status === "Iniciar" && !seen.has(order.id),
+        (order) =>
+          !order.cancelled && order.status === "Iniciar" && !seen.has(order.id),
       ).length;
     } catch {
       return 0;
@@ -80,7 +86,9 @@
       "Notification" in window &&
       Notification.permission === "granted"
     )
-      new Notification(t("restaurant_new_order_notification", order.code, order.name));
+      new Notification(
+        t("restaurant_new_order_notification", order.code, order.name),
+      );
     paintBadge();
   };
 
@@ -147,10 +155,18 @@
     const render = () => {
       const term = normalize(input.value.trim());
       results = index
-        .filter((entry) => !term || normalize(`${entry.title} ${entry.subtitle}`).includes(term))
+        .filter(
+          (entry) =>
+            !term ||
+            normalize(`${entry.title} ${entry.subtitle}`).includes(term),
+        )
         .sort((a, b) => {
           const score = (entry) =>
-            normalize(entry.title) === term ? 0 : normalize(entry.title).includes(term) ? 1 : 2;
+            normalize(entry.title) === term
+              ? 0
+              : normalize(entry.title).includes(term)
+                ? 1
+                : 2;
           return score(a) - score(b);
         })
         .slice(0, 30);
@@ -178,7 +194,10 @@
         event.preventDefault();
         selected = Math.max(
           0,
-          Math.min(results.length - 1, selected + (event.key === "ArrowDown" ? 1 : -1)),
+          Math.min(
+            results.length - 1,
+            selected + (event.key === "ArrowDown" ? 1 : -1),
+          ),
         );
         render();
       } else if (event.key === "Enter" && results[selected]) {
@@ -229,7 +248,9 @@
       } else if (event.key === "?") showHelp();
       else if (event.key === "Escape") closePalette();
       else if (["1", "2", "3"].includes(event.key)) {
-        location.href = ["index.html", "menu.html", "profile.html"][Number(event.key) - 1];
+        location.href = ["index.html", "menu.html", "profile.html"][
+          Number(event.key) - 1
+        ];
       } else if (event.key === "j" || event.key === "k") {
         const cards = [...document.querySelectorAll(".order")];
         if (!cards.length) return;

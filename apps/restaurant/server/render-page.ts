@@ -81,6 +81,8 @@ export async function renderPage(event: any, page: string): Promise<string> {
     .replaceAll(
       "https://restaurant.brunosrz.com/order.html",
       "https://restaurant.brunosrz.com/order",
+    )
+    .replaceAll(
       "https://restaurant.brunosrz.com/history.html",
       "https://restaurant.brunosrz.com/history",
     )

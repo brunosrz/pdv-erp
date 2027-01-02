@@ -11,7 +11,7 @@
     "build:ssr": "pnpm build && nitro build",
     "dev:ssr": "pnpm build && nitro dev --port 3000",
     "start": "node .output/server/index.mjs",
-    "test": "node --test test/ssr.test.mjs"
+    "test": "node --test test/catalog.test.mjs test/ssr.test.mjs"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",
