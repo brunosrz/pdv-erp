@@ -7,7 +7,7 @@ pública é <https://restaurant.brunosrz.com>.
 ## Build estático (SSG)
 
 O Tailwind 4.3.5 é compilado no build a partir de `css/theme.css`,
-varrendo as classes das cinco páginas e dos arquivos JavaScript. O
+varrendo as classes das seis páginas e dos arquivos JavaScript. O
 resultado vai para `dist/`, já com `css/app.css`, assets, mensagens de
 locale, `robots.txt` e `sitemap.xml`. Não há compilador Tailwind no
 navegador nem tema inline gigante nas páginas geradas.
@@ -32,22 +32,29 @@ Sirva sempre `dist/`; abrir o HTML-fonte direto não encontra o
 
 ## Estrutura
 
-- `index.html`, `menu.html`, `editor.html`, `new-item.html` e
-  `profile.html`: páginas do protótipo.
+- `index.html`, `menu.html`, `editor.html`, `new-item.html`,
+  `profile.html` e `order.html`: páginas do protótipo. Clicar num
+  pedido da home (fora dos botões) abre `order.html?id=...` em tela
+  cheia, com cliente, endereço, itens, pagamento/troco, observação e
+  linha do tempo; avançar status e cancelar gravam no mesmo storage.
 - `css/theme.css`: tema, variantes e CSS mínimo do frame; entrada do
   Tailwind no build.
-- `device.js`, `i18n.js`, `menu.js`, `editor.js`, `orders.js` e
-  `profile.js`: comportamento no navegador.
+- `device.js`, `i18n.js`, `menu.js`, `editor.js`, `order-store.js`,
+  `orders.js`, `order.js` e `profile.js`: comportamento no navegador.
+  `order-store.js` é o modelo compartilhado dos pedidos simulados
+  (endereço, telefone, pagamento/troco, observação e histórico);
+  pedido antigo sem esses campos ganha padrão determinístico na
+  leitura, e a taxa do total vem das configurações do Perfil.
 - `brand`, `fonts`, `public` e `messages`: symlinks para os pacotes
   compartilhados; o build copia o conteúdo real para `dist/`.
 - SEO estático com canonical, Open Graph, Twitter Card e JSON-LD de
-  `restaurant.brunosrz.com`; editor e novo item usam `noindex`.
+  `restaurant.brunosrz.com`; editor, novo item e pedido usam `noindex`.
 
 ## SSR com Nitro
 
 O Nitro serve o mesmo HTML do build estático, sem framework de UI:
 assets de `dist-public/` (o `dist/` sem as páginas, porque asset
-público vence handler no Nitro) e as cinco páginas como rota SSR que
+público vence handler no Nitro) e as seis páginas como rota SSR que
 injeta no servidor, a partir de cookie espelhado pelo Perfil e pelo
 seletor de dispositivo:
 
@@ -78,7 +85,7 @@ itens é bloqueado até mover os itens. O cardápio também vem
 renderizado no servidor a partir do `menu.json` (sessões e itens,
 tamanho Média, idioma do cookie); o navegador rerenderiza por cima com
 overrides, itens criados e busca/filtro/ordenação salvos. As rotas públicas são limpas (`/`, `/menu`,
-`/profile`, `/editor`, `/new-item`); as antigas com `.html`
+`/profile`, `/editor`, `/new-item`, `/order`); as antigas com `.html`
 redirecionam 301 para a limpa preservando a query, e rota inexistente
 devolve uma página 404 da loja. Assets têm cache por tipo (CSS 1h com
 revalidação, fontes 30d, brand/public 7d) e as respostas levam

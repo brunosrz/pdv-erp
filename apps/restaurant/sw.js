@@ -2,7 +2,7 @@
 // atualização sem ficar preso em versão velha (skipWaiting +
 // clients.claim; navegação é network-first, então a próxima abertura
 // já pega o deploy novo). Sem backend: só cache do frontend.
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL_CACHE = `sabores-shell-${VERSION}`;
 const RUNTIME_CACHE = `sabores-runtime-${VERSION}`;
 const SHELL = [
@@ -12,17 +12,21 @@ const SHELL = [
   "./profile.html",
   "./editor.html",
   "./new-item.html",
+  "./order.html",
   "./menu",
   "./profile",
   "./editor",
   "./new-item",
+  "./order",
   "./css/app.css",
   "./css/fonts.css",
   "./device.js",
   "./editor.js",
   "./i18n.js",
   "./menu.js",
+  "./order-store.js",
   "./orders.js",
+  "./order.js",
   "./profile.js",
   "./sections.js",
   "./pwa.js",

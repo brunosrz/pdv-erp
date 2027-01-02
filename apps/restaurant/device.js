@@ -15,6 +15,7 @@ const STORE_PAGES = {
   "index.html": ["nav_orders", "restaurant_seo_orders_about"],
   "menu.html": ["restaurant_menu_title", "restaurant_seo_menu_about"],
   "profile.html": ["restaurant_profile_title", "restaurant_seo_profile_about"],
+  "order.html": ["restaurant_seo_order_label", "restaurant_seo_order_about"],
   "editor.html": ["restaurant_seo_editor_label", "restaurant_seo_editor_about"],
   "new-item.html": [
     "restaurant_seo_new_item_label",

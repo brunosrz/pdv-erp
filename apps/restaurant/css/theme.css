@@ -126,7 +126,8 @@
     left: auto;
   }
   /* Variante da app bar desta tela: fixa no rodapé do aparelho. */
-  body.device-frame .editor__actions {
+  body.device-frame .editor__actions,
+  body.device-frame .order-detail__actions {
     position: sticky;
     bottom: 0;
     left: 0;
@@ -147,7 +148,8 @@ body.device-frame main {
 }
 body.device-frame .menu-content,
 body.device-frame .home__content,
-body.device-frame .profile-content {
+body.device-frame .profile-content,
+body.device-frame .order-content {
   overflow-y: auto;
   scrollbar-width: none;
   flex: 1;
@@ -159,6 +161,7 @@ body.device-frame .profile-content {
   .top-bar,
   .app-bar,
   .editor__actions,
+  .order-detail__actions,
   .editor__form,
   .menu-item,
   .order,
@@ -179,11 +182,13 @@ body.device-frame .profile-content {
     transform-origin: top left;
   }
   .upload-modal:not([hidden]),
-  .delete-modal:not([hidden]) {
+  .delete-modal:not([hidden]),
+  .order-cancel-modal:not([hidden]) {
     animation: fade 160ms ease both;
   }
   .upload-modal:not([hidden]) > div,
-  .delete-modal:not([hidden]) > div {
+  .delete-modal:not([hidden]) > div,
+  .order-cancel-modal:not([hidden]) > div {
     animation: pop 180ms ease both;
   }
   button,
@@ -276,7 +281,8 @@ body.device-frame .profile-content {
     view-transition-name: top-bar;
   }
   .app-bar,
-  .editor__actions {
+  .editor__actions,
+  .order-detail__actions {
     view-transition-name: bottom-bar;
   }
   .device-select {
@@ -285,6 +291,7 @@ body.device-frame .profile-content {
   .home__content,
   .menu-content,
   .profile-content,
+  .order-content,
   .editor__form {
     view-transition-name: page-content;
   }

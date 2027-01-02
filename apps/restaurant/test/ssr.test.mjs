@@ -35,7 +35,7 @@ const get = (url, headers = {}) =>
   fetch(`${base}${url}`, { headers, redirect: "manual" });
 
 test("build estatico sem Tailwind de navegador e com CSS compilado", async () => {
-  for (const page of ["index", "menu", "profile", "editor", "new-item"]) {
+  for (const page of ["index", "menu", "profile", "editor", "new-item", "order"]) {
     const html = await readFile(path.join(root, "dist", `${page}.html`), "utf8");
     assert.ok(!html.includes("tailwind-browser"), page);
     assert.ok(html.includes('href="css/app.css"'), page);
@@ -71,6 +71,24 @@ test("rota .html redireciona 301 pra limpa preservando query", async () => {
   const editor = await get("/editor.html?id=3");
   assert.equal(editor.status, 301);
   assert.equal(editor.headers.get("location"), "/editor?id=3");
+  const order = await get("/order.html?id=pedido-1");
+  assert.equal(order.status, 301);
+  assert.equal(order.headers.get("location"), "/order?id=pedido-1");
+});
+
+test("rota limpa do pedido e gestao noindex no servidor", async () => {
+  const response = await get("/order?id=pedido-1");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.ok(html.includes('content="noindex, nofollow"'));
+  assert.ok(
+    html.includes(
+      'rel="canonical" href="https://restaurant.brunosrz.com/order"',
+    ),
+  );
+  assert.ok(html.includes('src="order-store.js"'));
+  assert.ok(html.includes('src="order.js"'));
+  assert.ok(html.includes("Voltar para os pedidos"));
 });
 
 test("cookie de idioma entrega ingles ja no HTML", async () => {
@@ -79,6 +97,12 @@ test("cookie de idioma entrega ingles ja no HTML", async () => {
   assert.ok(html.includes('<html lang="en"'));
   assert.ok(html.includes("Highlights"));
   assert.ok(html.includes("Sabores da Canastra — Menu"));
+  const order = await get("/order?id=pedido-1", {
+    cookie: "restaurant-locale=en",
+  });
+  const orderHtml = await order.text();
+  assert.ok(orderHtml.includes("Sabores da Canastra — Order"));
+  assert.ok(orderHtml.includes("Back to orders"));
 });
 
 test("cookie de nome e logo pequena entram no HTML", async () => {
