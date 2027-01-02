@@ -17,9 +17,8 @@
     const text = String(value || "")
       .trim()
       .toLowerCase();
-    if (/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(text))
-      return text.endsWith("ff") && text.length === 9 ? text.slice(0, 7) : text;
-    if (/^#[0-9a-f]{3,4}$/.test(text))
+    if (/^#[0-9a-f]{6}$/.test(text)) return text;
+    if (/^#[0-9a-f]{3}$/.test(text))
       return `#${[...text.slice(1)].map((digit) => digit + digit).join("")}`;
     return "";
   };
