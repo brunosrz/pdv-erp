@@ -28,6 +28,8 @@ const escHtml = (value) =>
     .replaceAll('"', "&quot;");
 
 let menuItems = [];
+let variantDefinitions = [];
+let variantGroups = [];
 let organizing = false;
 // section/status são arrays; override antigo com string lê como [string].
 const asArray = (value) =>
@@ -42,8 +44,44 @@ let activeVariants =
     ? savedMenuState.variants
     : {};
 const legacySize = savedMenuState.size || "Média";
-function activeVariantFor(sectionId) {
-  return (sectionId && activeVariants[sectionId]) || legacySize;
+// Grupo de medidas da sessao: define se ha seletor, quais tamanhos
+// entram e qual e o padrao. Destaques nunca tem seletor.
+const groupForSection = (sectionId) =>
+  sectionId && sectionId !== "destaques"
+    ? variantGroups.find((group) => group.sectionIds.includes(sectionId))
+    : null;
+const definitionById = (id) =>
+  variantDefinitions.find((definition) => definition.id === id);
+function activeVariantIdFor(sectionId) {
+  const group = groupForSection(sectionId);
+  if (!group) return "";
+  const saved = activeVariants[sectionId] || legacySize;
+  const definition = variantDefinitions.find(
+    (entry) => entry.id === saved || entry.label === saved,
+  );
+  return definition && group.definitionIds.includes(definition.id)
+    ? definition.id
+    : group.defaultDefinitionId;
+}
+// Variante exibida no card: na sessao do grupo, a escolhida no
+// seletor; fora dela (Destaques, busca), o padrao do grupo ao qual
+// o item pertence — preco como definido, sem seletor.
+function displayVariant(data, sectionId = "") {
+  const variants = data.variants || [];
+  const group = groupForSection(sectionId);
+  if (group) {
+    const chosen = variants.find(
+      (variant) => variant.id === activeVariantIdFor(sectionId),
+    );
+    if (chosen) return chosen;
+  }
+  for (const candidate of variantGroups) {
+    const fallback = variants.find(
+      (variant) => variant.id === candidate.defaultDefinitionId,
+    );
+    if (fallback) return fallback;
+  }
+  return variants.find((variant) => variant.id === "media") || variants[0];
 }
 function persistMenuState() {
   localStorage.setItem(
@@ -63,7 +101,7 @@ function itemCard(data, sectionId = "", draggable = false) {
   link.className =
     "menu-item flex flex-col justify-start items-stretch gap-2 bg-background-secondary no-underline dark:bg-background-secondary-dark @min-[600px]:flex-row @min-[600px]:items-center @min-[600px]:w-full @min-[600px]:h-[130px] @min-[600px]:gap-2.5";
   link.href = `editor.html?id=${data.id}`;
-  link.innerHTML = `<div class="menu-item__image fade-image flex flex-col items-start p-1.5 gap-2.5 w-full aspect-square rounded-lg box-border @min-[600px]:w-[90px] @min-[600px]:h-[130px] @min-[600px]:flex-none @min-[600px]:aspect-auto" data-image="${data.image || "public/placeholder.png"}" style="--fade-image:url(${data.image || "public/placeholder.png"})"></div><div class="menu-item__content flex flex-col items-start gap-1.5 w-full @min-[600px]:w-auto @min-[600px]:flex-1"><h3 class="menu-item__title font-josefin font-bold text-xs leading-[14px] tracking-[-0.02em] text-text-primary m-0 dark:text-text-primary-dark @min-[600px]:text-[17px] @min-[600px]:leading-[18px]"></h3><p class="menu-item__description font-josefin font-normal text-[10px] leading-[10px] text-text-secondary m-0 dark:text-text-secondary-dark @min-[600px]:text-[15px] @min-[600px]:leading-[15px] @min-[600px]:font-semibold"></p><div class="menu-item__prices flex flex-col items-start gap-1 w-full"><div class="menu-item__price flex flex-row items-center gap-1 h-[13px]"><span class="menu-item__price-value flex items-end gap-px font-mulish font-bold text-accent-soft"><span class="menu-item__currency text-[11px] leading-[13px]">R$</span><span class="menu-item__value text-[13px] leading-[13px]"></span></span></div></div></div>`;
+  link.innerHTML = `<div class="menu-item__image fade-image flex flex-col items-start p-1.5 gap-2.5 w-full aspect-square rounded-lg box-border @min-[600px]:w-[90px] @min-[600px]:h-[130px] @min-[600px]:flex-none @min-[600px]:aspect-auto" data-image="${data.image || "public/placeholder.png"}"></div><div class="menu-item__content flex flex-col items-start gap-1.5 w-full @min-[600px]:w-auto @min-[600px]:flex-1"><h3 class="menu-item__title font-josefin font-bold text-xs leading-[14px] tracking-[-0.02em] text-text-primary m-0 dark:text-text-primary-dark @min-[600px]:text-[17px] @min-[600px]:leading-[18px]"></h3><p class="menu-item__description font-josefin font-normal text-[10px] leading-[10px] text-text-secondary m-0 dark:text-text-secondary-dark @min-[600px]:text-[15px] @min-[600px]:leading-[15px] @min-[600px]:font-semibold"></p><div class="menu-item__prices flex flex-col items-start gap-1 w-full"><div class="menu-item__price flex flex-row items-center gap-1 h-[13px]"><span class="menu-item__price-value flex items-end gap-px font-mulish font-bold text-accent-soft"><span class="menu-item__currency text-[11px] leading-[13px]">R$</span><span class="menu-item__value text-[13px] leading-[13px]"></span></span></div></div></div>`;
   link.querySelector(".menu-item__title").textContent = data.title;
   const componentSummary =
     data.kind === "combo" && data.components?.length
@@ -74,17 +112,16 @@ function itemCard(data, sectionId = "", draggable = false) {
             );
             if (!item)
               return `${component.quantity || 1}× ${t("restaurant_menu_component_unavailable")}`;
-            return `${component.quantity || 1}× ${item.title}${item.available === false ? ` (${t("restaurant_menu_sold_out")})` : ""}`;
+            const variant = item.variants?.find(
+              (entry) => entry.id === component.variantId,
+            );
+            return `${component.quantity || 1}× ${item.title}${variant ? ` (${sizeLabel(variant)})` : ""}${item.available === false ? ` (${t("restaurant_menu_sold_out")})` : ""}`;
           })
           .join(" + ")
       : "";
   link.querySelector(".menu-item__description").textContent =
     componentSummary || data.description;
-  const wanted = activeVariantFor(sectionId);
-  const variant =
-    data.variants?.find(
-      (entry) => entry.label === wanted || entry.id === wanted,
-    ) || data.variants?.[0];
+  const variant = displayVariant(data, sectionId);
   const shownPrice = variant?.price || data.price;
   const shownOld = variant?.oldPrice || data.oldPrice;
   link.querySelector(".menu-item__value").textContent =
@@ -219,31 +256,27 @@ function persistOrder(list, sectionId) {
     });
   });
 }
-function variantSelector(items, sectionId = "") {
-  const variants = [];
-  for (const item of items)
-    for (const variant of item.variants || [])
-      if (
-        item.variants.length > 1 &&
-        !variants.some((entry) => entry.label === variant.label)
-      )
-        variants.push(variant);
-  if (variants.length < 2) return null;
+function variantSelector(sectionData) {
+  const group = groupForSection(sectionData.id);
+  if (!group) return null;
+  const definitions = group.definitionIds.map(definitionById).filter(Boolean);
+  if (definitions.length < 2) return null;
   const selector = document.createElement("div");
   selector.className = "size-selector flex flex-row flex-wrap gap-2.5";
-  selector.innerHTML = variants
-    .map((variant) => {
-      const active = activeVariantFor(sectionId) === variant.label;
+  selector.dataset.variantGroup = group.id;
+  selector.innerHTML = definitions
+    .map((definition) => {
+      const active = activeVariantIdFor(sectionData.id) === definition.id;
       const veil = document.body.classList.contains("dark") ? "black" : "white";
-      return `<button type="button" class="size-selector__option flex h-[25px] min-w-[110px] cursor-pointer items-center justify-center rounded-md border-none px-2.5 font-alfa text-[11px] text-text-primary-dark" data-size="${escHtml(variant.label)}" aria-pressed="${active}" style="background-color:${active ? variant.color : `color-mix(in srgb, ${variant.color} 60%, ${veil})`}">${escHtml(sizeLabel(variant))}${variant.detail ? ` - ${escHtml(variant.detail)}` : ""}</button>`;
+      const label = definition.labelKey
+        ? t(definition.labelKey)
+        : definition.label;
+      return `<button type="button" class="size-selector__option flex h-[25px] min-w-[110px] cursor-pointer items-center justify-center rounded-md border-none px-2.5 font-alfa text-[11px] text-text-primary-dark" data-size="${escHtml(definition.id)}" aria-pressed="${active}" style="background-color:${active ? definition.color : `color-mix(in srgb, ${definition.color} 60%, ${veil})`}">${escHtml(label)}${definition.detail ? ` - ${escHtml(definition.detail)}` : ""}</button>`;
     })
     .join("");
   selector.querySelectorAll(".size-selector__option").forEach((button) =>
     button.addEventListener("click", () => {
-      if (sectionId) activeVariants[sectionId] = button.dataset.size;
-      else
-        for (const section of sections)
-          activeVariants[section.id] = button.dataset.size;
+      activeVariants[sectionData.id] = button.dataset.size;
       persistMenuState();
       renderMenu(searchInput?.value || "");
       lucide.createIcons();
@@ -258,18 +291,14 @@ function renderMenu(query = "") {
   const term = normalize(query.trim());
   if (term || activeFilter || activeSort) {
     const seen = new Set();
-    const sizeSelector = variantSelector(menuItems);
-    if (sizeSelector) content.append(sizeSelector);
     const list = document.createElement("div");
     list.className =
       "menu-items grid grid-cols-3 gap-2.5 w-full @min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] @min-[600px]:gap-5";
     const price = (data) =>
       parseFloat(
         String(
-          (
-            data.variants?.find((v) => v.label === activeVariantFor("")) ||
-            data.variants?.[0]
-          )?.price || data.price,
+          displayVariant(data, asArray(data.section)[0] || "")?.price ||
+            data.price,
         ).replace(",", "."),
       );
     const sorted = [...menuItems].sort((a, b) =>
@@ -326,11 +355,7 @@ function renderMenu(query = "") {
     const price = (data) =>
       parseFloat(
         String(
-          (
-            data.variants?.find(
-              (v) => v.label === activeVariantFor(sectionData.id),
-            ) || data.variants?.[0]
-          )?.price || data.price,
+          displayVariant(data, sectionData.id)?.price || data.price,
         ).replace(",", "."),
       );
     const items = menuItems
@@ -347,7 +372,7 @@ function renderMenu(query = "") {
               : (a.sectionOrder?.[sectionData.id] ?? a.id) -
                 (b.sectionOrder?.[sectionData.id] ?? b.id),
       );
-    const selector = variantSelector(items, sectionData.id);
+    const selector = variantSelector(sectionData);
     if (selector) section.insertBefore(selector, list);
     for (const data of items) {
       list.append(itemCard(data, sectionData.id, true));
@@ -381,8 +406,11 @@ hydrateFadeImages();
 Promise.all([
   window.restaurantSections.loadMenu(),
   window.restaurantI18n.ready,
-]).then(([{ sections: menuSections, items }]) => {
-  sections = menuSections;
+]).then(([catalog]) => {
+  sections = catalog.sections;
+  variantDefinitions = catalog.variantDefinitions || [];
+  variantGroups = catalog.variantGroups || [];
+  const items = catalog.items;
   menuItems = items.filter((item) => !item.deleted);
   if (searchInput && savedMenuState.query)
     searchInput.value = savedMenuState.query;

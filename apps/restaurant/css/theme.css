@@ -149,6 +149,7 @@ body.device-frame main {
 body.device-frame .menu-content,
 body.device-frame .home__content,
 body.device-frame .profile-content,
+body.device-frame .catalog-content,
 body.device-frame .order-content {
   overflow-y: auto;
   scrollbar-width: none;

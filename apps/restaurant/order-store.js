@@ -247,9 +247,7 @@
         quantity: asCount(order.count),
         unitPrice: unitPrice(order),
         options,
-        components: Array.isArray(order.item?.components)
-          ? order.item.components
-          : [],
+        components: snapshotComponents(order.item),
       },
     ];
   }
@@ -402,9 +400,34 @@
     return (loadOrders() || []).find((order) => order.id === String(id));
   }
 
-  function buildLines(item, groups = []) {
+  function snapshotComponents(item, catalogItems = []) {
+    return (Array.isArray(item?.components) ? item.components : []).map(
+      (component) => {
+        const componentItem = catalogItems.find(
+          (entry) => String(entry.id) === String(component.itemId),
+        );
+        const variant = componentItem?.variants?.find(
+          (entry) => entry.id === component.variantId,
+        );
+        return {
+          itemId: component.itemId,
+          variantId: component.variantId || "",
+          quantity: asCount(component.quantity),
+          title: component.title || componentItem?.title || "",
+          variantLabel:
+            component.variantLabel || variant?.label || variant?.size || "",
+        };
+      },
+    );
+  }
+
+  function buildLines(item, groups = [], catalogItems = [], variantId = "") {
     const variants = Array.isArray(item?.variants) ? item.variants : [];
-    const variant = variants[1] || variants[0] || null;
+    const variant =
+      variants.find((entry) => entry.id === variantId) ||
+      variants[1] ||
+      variants[0] ||
+      null;
     const chosen = [];
     for (const entry of item?.optionGroups || []) {
       const group = groups.find((candidate) => candidate.id === entry.groupId);
@@ -441,7 +464,7 @@
         quantity: 1 + Math.floor(Math.random() * 5),
         unitPrice: parseMoney(variant?.price || item?.price || 48),
         options: chosen,
-        components: Array.isArray(item?.components) ? item.components : [],
+        components: snapshotComponents(item, catalogItems),
       },
     ];
   }
@@ -459,7 +482,12 @@
         drink: "",
         extra: "",
         count: 1,
-        lines: buildLines(item, options.catalogGroups || []),
+        lines: buildLines(
+          item,
+          options.catalogGroups || [],
+          options.catalogItems || [],
+          options.variantId || "",
+        ),
         address: address(Math.random),
         phone: phone(Math.random),
         note: pick(Math.random, NOTES),

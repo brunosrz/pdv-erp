@@ -64,6 +64,15 @@
       "color": "#00a589"
     }
   ],
+  "variantGroups": [
+    {
+      "id": "tamanhos-pizzas",
+      "title": "Tamanhos das Pizzas",
+      "sectionIds": ["pizzas"],
+      "definitionIds": ["broto", "media", "grande"],
+      "defaultDefinitionId": "media"
+    }
+  ],
   "optionGroups": [
     {
       "id": "adicionais-pizzas",
@@ -199,45 +208,6 @@
           "available": true
         }
       ]
-    },
-    {
-      "id": "combos-legado",
-      "title": "Combos",
-      "labelKey": "restaurant_editor_extras_combos",
-      "kind": "choice",
-      "required": false,
-      "min": 0,
-      "max": 1,
-      "options": [
-        {
-          "id": "pizza-grande-broto-doce",
-          "title": "Pizza Grande + Broto Doce",
-          "price": "0,00",
-          "image": "public/extras-image_8.png",
-          "available": true
-        },
-        {
-          "id": "pizza-media-broto-doce",
-          "title": "Pizza Media + Broto Doce",
-          "price": "0,00",
-          "image": "public/extras-image_8.png",
-          "available": true
-        },
-        {
-          "id": "bebida-inclusa",
-          "title": "Bebida Inclusa",
-          "price": "0,00",
-          "image": "public/extras-image_4.jpg",
-          "available": true
-        },
-        {
-          "id": "pizza-grande-broto-doce-bebida",
-          "title": "Pizza Grande + Broto Doce + Bebida",
-          "price": "0,00",
-          "image": "public/extras-image_8.png",
-          "available": true
-        }
-      ]
     }
   ],
   "items": [
@@ -288,9 +258,6 @@
         },
         {
           "groupId": "bebidas"
-        },
-        {
-          "groupId": "combos-legado"
         }
       ],
       "components": [],
@@ -1270,6 +1237,48 @@
         }
       ],
       "components": [],
+      "division": []
+    },
+    {
+      "id": 27,
+      "kind": "combo",
+      "title": "Combo Pizza Grande + Batata Frita",
+      "description": "Pizza Frango c/ Catupiry Grande (12 fatias) + Batata Frita crocante com creme de alho, por preço fechado de combo.",
+      "image": "public/extras-image_8.png",
+      "section": ["destaques"],
+      "status": ["Promoção"],
+      "available": true,
+      "sectionOrder": {
+        "destaques": 6
+      },
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "79,90",
+          "oldPrice": "89,90"
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": [
+        {
+          "itemId": 9,
+          "variantId": "grande",
+          "quantity": 1
+        },
+        {
+          "itemId": 20,
+          "variantId": "unico",
+          "quantity": 1
+        }
+      ],
       "division": []
     }
   ]

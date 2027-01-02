@@ -62,6 +62,14 @@ test("rota limpa do cardapio com itens e canonical no servidor", async () => {
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
   assert.ok(html.includes('src="pwa.js"'));
   assert.ok(!html.includes("skeleton-card"));
+  // Seletor de tamanho so onde ha grupo de medidas: Pizzas sim,
+  // Destaques nunca. Combo real aparece com componentes.
+  const destaques = html.split('data-section-id="destaques"')[1].split('data-section-id="pizzas"')[0];
+  const pizzas = html.split('data-section-id="pizzas"')[1].split('data-section-id="lanches"')[0];
+  assert.ok(!destaques.includes("size-selector"));
+  assert.ok(pizzas.includes('data-variant-group="tamanhos-pizzas"'));
+  assert.ok(html.includes("Combo Pizza Grande + Batata Frita"));
+  assert.ok(html.includes("Frango c/ Catupiry (Grande)"));
 });
 
 test("rota .html redireciona 301 pra limpa preservando query", async () => {

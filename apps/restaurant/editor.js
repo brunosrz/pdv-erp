@@ -31,6 +31,7 @@ const state = {
 };
 let catalogGroups = [];
 let variantDefinitions = [];
+let variantGroups = [];
 let catalogItems = [];
 const asArray = (value) =>
   Array.isArray(value) ? value : value ? [value] : [];
@@ -77,7 +78,15 @@ const definitionLabel = (definition) =>
 function buildSizeOptions() {
   const grid = grids[groupNames.indexOf("sizes")];
   if (!grid) return;
+  // Medidas do item sao as dos grupos das sessoes dele (grupo das
+  // Pizzas nao vaza pra Porcoes), mais o Unico de preco fechado e
+  // qualquer tamanho que o item ja tenha salvo.
+  const allowed = new Set(["unico", ...state.sizes]);
+  for (const group of variantGroups)
+    if (group.sectionIds.some((id) => state.section.includes(id)))
+      for (const id of group.definitionIds) allowed.add(id);
   grid.innerHTML = variantDefinitions
+    .filter((definition) => allowed.has(definition.id))
     .map(
       (definition) =>
         `<button type="button" class="selector-option flex flex-row justify-center items-center px-4 gap-1 w-full h-[30px] border-0 rounded-md font-mulish font-bold text-[15px] text-text-primary-dark cursor-pointer box-border bg-black-4" data-value="${escHtml(definition.id)}"><span></span></button>`,
@@ -269,7 +278,10 @@ function componentFields() {
     return;
   }
   const choices = catalogItems.filter(
-    (item) => String(item.id) !== String(itemId) && !item.deleted,
+    (item) =>
+      String(item.id) !== String(itemId) &&
+      item.kind !== "combo" &&
+      !item.deleted,
   );
   box.innerHTML = `<div class="flex flex-col gap-3">
     <h2 class="m-0">${t("restaurant_editor_components_label")}</h2>
@@ -341,6 +353,7 @@ for (const grid of grids) {
     state[group] = state[group].includes(value)
       ? state[group].filter((entry) => entry !== value)
       : [...state[group], value];
+    if (group === "section") buildSizeOptions();
     paintSelectors();
     if (group === "sizes") priceFields();
     refreshErrors();
@@ -617,10 +630,11 @@ async function loadItem() {
   menuSections = menu.sections;
   catalogGroups = menu.optionGroups || [];
   variantDefinitions = menu.variantDefinitions || [];
+  variantGroups = menu.variantGroups || [];
   catalogItems = menu.items;
   buildSectionOptions();
-  buildSizeOptions();
   if (isNewItem) {
+    buildSizeOptions();
     paintSelectors();
     priceFields();
     groupFields();
@@ -647,6 +661,7 @@ async function loadItem() {
   );
   state.optionGroups = JSON.parse(JSON.stringify(baseItem.optionGroups || []));
   state.components = JSON.parse(JSON.stringify(baseItem.components || []));
+  buildSizeOptions();
   paintSelectors();
   priceFields();
   groupFields();

@@ -8,7 +8,6 @@
     lanches: "adicionais-lanches",
     porcoes: "adicionais-porcoes",
     bebidas: "bebidas",
-    combos: "combos-legado",
   };
   const SIZE_META = {
     Broto: ["broto", "restaurant_size_small", "4 fatias", "#019ac9"],
@@ -16,6 +15,17 @@
     Grande: ["grande", "restaurant_size_large", "12 fatias", "#00a589"],
     Único: ["unico", "restaurant_size_single", "", "#303030"],
   };
+  // Os quatro "combos" antigos eram opções fake de um grupo legado,
+  // sem componentes nem preço. Combo de verdade é item kind "combo"
+  // no catálogo; o grupo fake e referências salvas a ele morrem na
+  // leitura, sem apagar o resto do storage do restaurante.
+  const LEGACY_COMBO_GROUP = "combos-legado";
+  const LEGACY_COMBO_OPTIONS = new Set([
+    "pizza-grande-broto-doce",
+    "pizza-media-broto-doce",
+    "bebida-inclusa",
+    "pizza-grande-broto-doce-bebida",
+  ]);
   let promise = null;
   let cache = null;
 
@@ -66,6 +76,28 @@
     };
   }
 
+  // Grupo de medidas: quais tamanhos aparecem no seletor de quais
+  // sessoes. Os tres tamanhos de pizza sao o grupo das Pizzas;
+  // Porcoes pode ter outro grupinho, independente. Destaques nunca
+  // entra em grupo: la nao ha seletor de tamanho.
+  function normalizeVariantGroup(group, index) {
+    if (!group?.title) return null;
+    const definitionIds = asArray(group.definitionIds).map(String);
+    return {
+      id: String(group.id || slug(group.title) || `medidas-${index}`),
+      title: String(group.title),
+      sectionIds: asArray(group.sectionIds)
+        .map(String)
+        .filter((id) => id !== "destaques"),
+      definitionIds,
+      defaultDefinitionId: definitionIds.includes(
+        String(group.defaultDefinitionId || ""),
+      )
+        ? String(group.defaultDefinitionId)
+        : definitionIds[0] || "",
+    };
+  }
+
   function normalizeGroup(group, index) {
     if (!group?.title) return null;
     return {
@@ -84,6 +116,42 @@
         available: option.available !== false,
       })),
     };
+  }
+
+  function cleanGroups(groups) {
+    return groups
+      .filter((group) => group.id !== LEGACY_COMBO_GROUP)
+      .map((group) => ({
+        ...group,
+        options: group.options.filter(
+          (option) => !LEGACY_COMBO_OPTIONS.has(option.id),
+        ),
+        // Grupo que só tinha opção fake some junto; grupo vazio que o
+        // restaurante criou de propósito continua existindo.
+        onlyLegacyOptions:
+          group.options.length > 0 &&
+          group.options.every((option) => LEGACY_COMBO_OPTIONS.has(option.id)),
+      }))
+      .filter((group) => !group.onlyLegacyOptions)
+      .map(({ onlyLegacyOptions, ...group }) => group);
+  }
+
+  function cleanOptionGroups(entries) {
+    return asArray(entries)
+      .filter((entry) => entry?.groupId !== LEGACY_COMBO_GROUP)
+      .map((entry) => {
+        if (!Array.isArray(entry.optionIds)) return entry;
+        return {
+          ...entry,
+          optionIds: entry.optionIds.filter(
+            (id) => !LEGACY_COMBO_OPTIONS.has(id),
+          ),
+        };
+      })
+      .filter(
+        (entry) =>
+          !Array.isArray(entry.optionIds) || entry.optionIds.length > 0,
+      );
   }
 
   function migrateItem(raw, groups, definitions = []) {
@@ -160,6 +228,7 @@
         (entry) => entry.groupId !== "divisao",
       );
     }
+    item.optionGroups = cleanOptionGroups(item.optionGroups);
     return item;
   }
 
@@ -169,11 +238,11 @@
       ? sectionsApi.resolve(data.sections)
       : asArray(data.sections);
     const storedGroups = readJson("menuOptionGroups", null);
-    const groups = (
-      Array.isArray(storedGroups) ? storedGroups : data.optionGroups || []
-    )
-      .map(normalizeGroup)
-      .filter(Boolean);
+    const groups = cleanGroups(
+      (Array.isArray(storedGroups) ? storedGroups : data.optionGroups || [])
+        .map(normalizeGroup)
+        .filter(Boolean),
+    );
     const storedDefinitions = readJson("menuVariantDefinitions", null);
     const definitions = (
       Array.isArray(storedDefinitions)
@@ -181,6 +250,14 @@
         : data.variantDefinitions || []
     )
       .map(normalizeDefinition)
+      .filter(Boolean);
+    const storedVariantGroups = readJson("menuVariantGroups", null);
+    const variantGroups = (
+      Array.isArray(storedVariantGroups)
+        ? storedVariantGroups
+        : data.variantGroups || []
+    )
+      .map(normalizeVariantGroup)
       .filter(Boolean);
     const overrides = readJson("menuOverrides", {});
     const created = readJson("menuNewItems", []);
@@ -202,6 +279,7 @@
       version: 2,
       sections,
       variantDefinitions: definitions,
+      variantGroups,
       optionGroups: groups,
       items,
     };
@@ -223,7 +301,7 @@
     cache = null;
   };
   function saveGroups(groups) {
-    const clean = groups.map(normalizeGroup).filter(Boolean);
+    const clean = cleanGroups(groups.map(normalizeGroup).filter(Boolean));
     localStorage.setItem("menuOptionGroups", JSON.stringify(clean));
     if (cache) cache = { ...cache, optionGroups: clean };
     dispatchEvent(new Event("restaurant-catalog"));
@@ -232,6 +310,13 @@
     const clean = definitions.map(normalizeDefinition).filter(Boolean);
     localStorage.setItem("menuVariantDefinitions", JSON.stringify(clean));
     if (cache) cache = { ...cache, variantDefinitions: clean };
+    dispatchEvent(new Event("restaurant-catalog"));
+    return clean;
+  }
+  function saveVariantGroups(groups) {
+    const clean = groups.map(normalizeVariantGroup).filter(Boolean);
+    localStorage.setItem("menuVariantGroups", JSON.stringify(clean));
+    if (cache) cache = { ...cache, variantGroups: clean };
     dispatchEvent(new Event("restaurant-catalog"));
     return clean;
   }
@@ -292,6 +377,8 @@
     saveGroups,
     saveDefinitions,
     normalizeDefinition,
+    saveVariantGroups,
+    normalizeVariantGroup,
     saveItem,
     patchItem,
     invalidate,

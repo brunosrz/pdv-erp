@@ -28,7 +28,7 @@ async function loadStore(storage) {
 test("menu.json v2 tem grupos e variantes cadastráveis", async () => {
   const menu = JSON.parse(await readFile(path.join(root, "menu.json"), "utf8"));
   assert.equal(menu.version, 2);
-  assert.ok(menu.optionGroups.length >= 5);
+  assert.ok(menu.optionGroups.length >= 4);
   assert.ok(menu.items.every((item) => item.variants.length >= 1));
   assert.ok(menu.items.every((item) => !("extras" in item) && !("sizes" in item)));
 });
@@ -140,4 +140,154 @@ test("grupo divisao legado vira campo division e Desativado vira Indisponível",
   assert.ok(item3.status.includes("Indisponível"));
   assert.equal(item3.available, false);
   assert.ok(!catalog.optionGroups.some((g) => g.id === "divisao"));
+});
+
+test("combo de verdade no catalogo, sem os quatro fake legados", async () => {
+  const menu = JSON.parse(await readFile(path.join(root, "menu.json"), "utf8"));
+  const fakeTitles = [
+    "Pizza Grande + Broto Doce",
+    "Pizza Media + Broto Doce",
+    "Bebida Inclusa",
+    "Pizza Grande + Broto Doce + Bebida",
+  ];
+  assert.ok(!menu.optionGroups.some((group) => group.id === "combos-legado"));
+  assert.ok(
+    !menu.optionGroups.some((group) =>
+      group.options.some((option) => fakeTitles.includes(option.title)),
+    ),
+  );
+  const combos = menu.items.filter((item) => item.kind === "combo");
+  assert.equal(combos.length, 1);
+  const [combo] = combos;
+  assert.ok(combo.components.length >= 2);
+  let componentsTotal = 0;
+  for (const component of combo.components) {
+    const item = menu.items.find((entry) => entry.id === component.itemId);
+    assert.ok(item && item.kind === "item", `componente ${component.itemId}`);
+    const variant = item.variants.find(
+      (entry) => entry.id === component.variantId,
+    );
+    assert.ok(variant, `variante ${component.variantId}`);
+    componentsTotal +=
+      Number(variant.price.replace(",", ".")) * component.quantity;
+  }
+  const comboPrice = Number(combo.variants[0].price.replace(",", "."));
+  assert.ok(comboPrice > 0 && comboPrice < componentsTotal);
+  assert.equal(
+    Number(combo.variants[0].oldPrice.replace(",", ".")),
+    componentsTotal,
+  );
+});
+
+test("storage antigo com combo fake migra sem quebrar", async () => {
+  const storage = {
+    menuOptionGroups: JSON.stringify([
+      {
+        id: "combos-legado",
+        title: "Combos",
+        kind: "choice",
+        max: 1,
+        options: [
+          { id: "bebida-inclusa", title: "Bebida Inclusa", price: "0,00" },
+        ],
+      },
+      {
+        id: "bebidas",
+        title: "Bebidas",
+        kind: "choice",
+        options: [
+          { id: "coca-cola-2l", title: "Coca Cola 2L", price: "15,00" },
+        ],
+      },
+    ]),
+    menuOverrides: JSON.stringify({
+      1: {
+        optionGroups: [
+          { groupId: "bebidas" },
+          { groupId: "combos-legado", optionIds: ["bebida-inclusa"] },
+        ],
+      },
+      2: { extras: { combos: true, lanches: true } },
+    }),
+  };
+  const store = await loadStore(storage);
+  const catalog = await store.load();
+  assert.ok(!catalog.optionGroups.some((g) => g.id === "combos-legado"));
+  for (const item of catalog.items)
+    assert.ok(
+      !(item.optionGroups || []).some((g) => g.groupId === "combos-legado"),
+      `item ${item.id}`,
+    );
+  assert.equal(
+    catalog.items.filter((item) => item.kind === "combo").length,
+    1,
+  );
+});
+
+test("pedido do combo guarda componentes com titulo e preco do combo", async () => {
+  const menu = JSON.parse(await readFile(path.join(root, "menu.json"), "utf8"));
+  const combo = menu.items.find((item) => item.kind === "combo");
+  const code = await readFile(path.join(root, "order-store.js"), "utf8");
+  const storage = {};
+  const sandbox = {
+    window: {},
+    localStorage: {
+      getItem: (key) => storage[key] ?? null,
+      setItem: (key, value) => {
+        storage[key] = value;
+      },
+    },
+  };
+  vm.runInNewContext(code, sandbox);
+  const orders = sandbox.window.restaurantOrders;
+  const order = orders.createOrder(0, combo, {
+    catalogGroups: [],
+    catalogItems: menu.items,
+  });
+  const [line] = order.lines;
+  assert.equal(line.title, combo.title);
+  assert.equal(line.unitPrice, 79.9);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(line.components.map((c) => c.title))),
+    ["Frango c/ Catupiry", "Batata Frita"],
+  );
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(line.components.map((c) => c.variantLabel))),
+    ["Grande", "Único"],
+  );
+  assert.equal(
+    Math.round(orders.totals(order).subtotal * 100),
+    Math.round(79.9 * line.quantity * 100),
+  );
+});
+
+test("grupo de medidas das pizzas, destaques sem seletor", async () => {
+  const menu = JSON.parse(await readFile(path.join(root, "menu.json"), "utf8"));
+  assert.equal(menu.variantGroups.length, 1);
+  const [group] = menu.variantGroups;
+  assert.deepEqual(group.sectionIds, ["pizzas"]);
+  assert.deepEqual(group.definitionIds, ["broto", "media", "grande"]);
+  assert.equal(group.defaultDefinitionId, "media");
+  assert.ok(
+    !menu.variantGroups.some((entry) =>
+      entry.sectionIds.includes("destaques"),
+    ),
+  );
+  const store = await loadStore({});
+  const catalog = await store.load();
+  assert.equal(catalog.variantGroups[0].id, "tamanhos-pizzas");
+  // Grupo salvo incluindo destaques: destaques sai na leitura.
+  const saved = store.saveVariantGroups([
+    {
+      id: "medidas-porcoes",
+      title: "Medidas das Porções",
+      sectionIds: ["porcoes", "destaques"],
+      definitionIds: ["300g", "500g"],
+      defaultDefinitionId: "500g",
+    },
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(saved[0].sectionIds)), [
+    "porcoes",
+  ]);
+  assert.equal(saved[0].defaultDefinitionId, "500g");
 });
