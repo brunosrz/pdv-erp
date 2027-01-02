@@ -224,7 +224,7 @@ function menuSectionsCell() {
         <button type="button" data-section-open="${esc(sectionData.id)}" class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent px-2 py-2 text-left">
           <span class="h-10 w-14 flex-none overflow-hidden rounded-lg bg-cover bg-center" style="${window.restaurantSections.headerStyle(sectionData)}"></span>
           <span class="flex min-w-0 flex-col gap-0.5">
-            <span class="truncate font-mulish font-semibold text-text-primary dark:text-text-primary-dark">${esc(window.restaurantSections.label(sectionData, t))}</span>
+            <span class="flex items-center gap-2 truncate font-mulish font-semibold text-text-primary dark:text-text-primary-dark"><span class="h-3 w-3 flex-none rounded-full" style="background-color:${esc(sectionData.color)}"></span>${esc(window.restaurantSections.label(sectionData, t))}</span>
             <span class="truncate font-mulish text-sm text-inactive dark:text-gray-4">${esc(count)}</span>
           </span>${chevron}
         </button>

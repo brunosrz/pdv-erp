@@ -107,15 +107,15 @@
     return sections.find((section) => matches(section, value))?.id || value;
   }
 
-  // Véu de escurecimento só sobre a imagem (gradiente preto), título
-  // por cima; a cor da sessão é o fundo e o filete inferior.
+  // Banner é imagem + véu + título. A cor da sessão NÃO vai no banner:
+  // ela representa a sessão no seletor do editor e na lista do Perfil.
   function headerStyle(section) {
     const alpha = (section.darkness / 100).toFixed(2);
     const veil = `linear-gradient(rgba(0,0,0,${alpha}),rgba(0,0,0,${alpha}))`;
     const image = section.image
       ? `,url('${String(section.image).replaceAll("'", "%27")}')`
       : "";
-    return `background-color:${section.color};background-image:${veil}${image};box-shadow:inset 0 -4px 0 ${section.color}`;
+    return `background-color:var(--color-black-4);background-image:${veil}${image}`;
   }
 
   window.restaurantSections = {

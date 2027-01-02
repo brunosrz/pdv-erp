@@ -51,7 +51,7 @@ test("rota limpa do cardapio com itens e canonical no servidor", async () => {
   assert.ok(html.includes("Queridinho"));
   assert.ok(html.includes("Destaques"));
   assert.ok(html.includes('data-section-id="destaques"'));
-  assert.ok(html.includes("box-shadow:inset 0 -4px 0 #fca336"));
+  assert.ok(!html.includes("box-shadow:inset 0 -4px"));
   assert.ok(html.includes("linear-gradient(rgba(0,0,0,0.26)"));
   assert.ok(
     html.includes(

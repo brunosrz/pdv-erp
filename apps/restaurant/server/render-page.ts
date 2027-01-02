@@ -339,13 +339,10 @@ async function renderMenuSsr(
         )
         .sort((a, b) => a.id - b.id);
       const alpha = ((Number(sectionData.darkness) || 0) / 100).toFixed(2);
-      const color = /^#[0-9a-f]{6}$/i.test(sectionData.color || "")
-        ? sectionData.color
-        : "#fca336";
       const image = sectionData.image
         ? `,url('${esc(String(sectionData.image)).replaceAll("'", "%27")}')`
         : "";
-      const style = `background-color:${color};background-image:linear-gradient(rgba(0,0,0,${alpha}),rgba(0,0,0,${alpha}))${image};box-shadow:inset 0 -4px 0 ${color}`;
+      const style = `background-color:var(--color-black-4);background-image:linear-gradient(rgba(0,0,0,${alpha}),rgba(0,0,0,${alpha}))${image}`;
       const title = sectionData.labelKey
         ? t(sectionData.labelKey)
         : sectionData.title;

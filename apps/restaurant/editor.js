@@ -82,8 +82,22 @@ function paintSelectors() {
         button.classList.remove(cls);
       button.classList.remove("bg-black-4");
       if (group === "section") {
+        // Cor da sessão representa a sessão no seletor: chip ativo na
+        // cor dela, texto claro ou escuro pelo contraste da cor.
         const section = menuSections.find((entry) => entry.id === value);
         button.style.backgroundColor = active ? section?.color || "" : "";
+        if (active && section?.color) {
+          const value255 = parseInt(section.color.slice(1), 16);
+          const luminance =
+            (0.299 * ((value255 >> 16) & 255) +
+              0.587 * ((value255 >> 8) & 255) +
+              0.114 * (value255 & 255)) /
+            255;
+          button.style.color =
+            luminance > 0.62
+              ? "var(--color-text-primary)"
+              : "var(--color-text-primary-dark)";
+        } else button.style.color = "";
         if (!active) button.classList.add("bg-black-4");
       } else {
         button.classList.add(active ? activeClass[value] : "bg-black-4");
