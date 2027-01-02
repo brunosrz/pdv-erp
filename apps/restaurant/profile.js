@@ -636,6 +636,7 @@ const SCREENS = {
       chipGroup(
         "deliveryMarkup",
         [
+          ["0", "0%"],
           ["10", "10%"],
           ["15", "15%"],
           ["20", "20%"],
