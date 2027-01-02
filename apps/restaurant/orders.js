@@ -7,6 +7,7 @@ const { FLOW, STATUS_KEYS } = orderStore;
 const { t } = window.restaurantI18n;
 
 let menuCache = [];
+let catalogGroups = [];
 let orderQuery = "";
 const normalizeText = (text) =>
   String(text)
@@ -81,12 +82,18 @@ function renderOrders() {
 
 async function generateOrders() {
   await window.restaurantI18n.ready;
-  menuCache = (
-    await window.restaurantSections
-      .loadMenu()
-      .then((menu) => menu.items)
-      .catch(() => [])
-  ).filter((item) => item.title !== "Item do cardápio");
+  const catalog = await window.restaurantSections.loadMenu().catch(() => ({
+    items: [],
+    optionGroups: [],
+  }));
+  catalogGroups = catalog.optionGroups || [];
+  menuCache = catalog.items.filter(
+    (item) =>
+      item.title !== "Item do cardápio" &&
+      item.available !== false &&
+      !item.deleted &&
+      !(item.status || []).includes("Desativado"),
+  );
   let orders = orderStore.loadOrders();
   if (!orders) {
     orders = orderStore.NAMES.slice(0, 2 + Math.floor(Math.random() * 4)).map(
@@ -98,6 +105,7 @@ async function generateOrders() {
             name,
             status: FLOW[Math.floor(Math.random() * FLOW.length)],
             time: new Date(Date.now() - index * 60000).toISOString(),
+            catalogGroups,
           },
         ),
     );
@@ -143,6 +151,7 @@ setInterval(() => {
     orderStore.createOrder(
       orders.length,
       menuCache[orders.length % Math.max(menuCache.length, 1)],
+      { catalogGroups },
     ),
   );
   orderStore.saveOrders(orders);

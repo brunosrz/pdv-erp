@@ -408,6 +408,49 @@
     return (loadOrders() || []).find((order) => order.id === String(id));
   }
 
+  function buildLines(item, groups = []) {
+    const variants = Array.isArray(item?.variants) ? item.variants : [];
+    const variant = variants[1] || variants[0] || null;
+    const chosen = [];
+    for (const entry of item?.optionGroups || []) {
+      const group = groups.find((candidate) => candidate.id === entry.groupId);
+      if (!group) continue;
+      const allowed = group.options.filter(
+        (option) =>
+          option.available !== false &&
+          (!entry.optionIds || entry.optionIds.includes(option.id)),
+      );
+      if (!allowed.length) continue;
+      let count = group.required
+        ? Math.max(group.min || 1, 1)
+        : Math.random() < 0.5
+          ? 1
+          : 0;
+      if (group.max) count = Math.min(count, group.max);
+      const shuffled = [...allowed].sort(() => Math.random() - 0.5);
+      for (const option of shuffled.slice(0, count))
+        chosen.push({
+          groupId: group.id,
+          groupTitle: group.title,
+          optionId: option.id,
+          title: option.title,
+          price: parseMoney(option.price),
+        });
+    }
+    return [
+      {
+        itemId: item?.id ?? null,
+        title: item?.title || "Item do cardápio",
+        variant: variant
+          ? { id: variant.id || "", label: variant.label || variant.size || "" }
+          : null,
+        quantity: 1 + Math.floor(Math.random() * 5),
+        unitPrice: parseMoney(variant?.price || item?.price || 48),
+        options: chosen,
+        components: Array.isArray(item?.components) ? item.components : [],
+      },
+    ];
+  }
   function createOrder(index, item, options = {}) {
     const time = options.time || new Date().toISOString();
     const status = FLOW.includes(options.status) ? options.status : "Iniciar";
@@ -419,15 +462,26 @@
         time,
         item: item || { title: "Frango c/ Catupiry + Bebida", price: 48 },
         status,
-        drink: DRINKS[index % DRINKS.length],
-        extra: EXTRAS[index % EXTRAS.length],
-        count: 1 + Math.floor(Math.random() * 5),
+        drink: "",
+        extra: "",
+        count: 1,
+        lines: buildLines(item, options.catalogGroups || []),
         address: address(Math.random),
         phone: phone(Math.random),
         note: pick(Math.random, NOTES),
       },
       index,
     );
+    order.count = order.lines[0]?.quantity || order.count;
+    const firstExtra = order.lines[0]?.options?.find(
+      (option) => option.price > 0,
+    );
+    order.extra = firstExtra
+      ? `${firstExtra.title} + R$ ${firstExtra.price.toFixed(2).replace(".", ",")}`
+      : "";
+    order.drink =
+      order.lines[0]?.options?.find((option) => option.groupId === "bebidas")
+        ?.title || "";
     // Pagamento sorteado depois do subtotal, pra troco fechar a conta
     // com a taxa configurada no Perfil.
     order.payment = payment(Math.random, itemsSubtotal(order));

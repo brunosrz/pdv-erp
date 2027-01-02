@@ -1,8 +1,6 @@
 // Editor e novo item: estado, seletores, adicionais, imagem e salvar.
 const isNewItem = /new-item(\.html)?$/.test(location.pathname);
 const itemId = new URLSearchParams(location.search).get("id");
-const extraKeys = ["pizzas", "lanches", "porcoes", "bebidas", "combos"];
-const slices = { Broto: 4, Média: 8, Grande: 12 };
 const SIZE_KEYS = {
   Broto: "restaurant_size_small",
   Média: "restaurant_size_medium",
@@ -25,17 +23,33 @@ const activeClass = {
 // Seletores em grade são todos multi-seleção com array (JSON manda).
 const state = {
   status: [],
-  sizes: ["Único"],
-  division: [],
   section: [],
-  prices: {},
+  kind:
+    new URLSearchParams(location.search).get("kind") === "combo"
+      ? "combo"
+      : "item",
+  variants: [
+    {
+      id: "unico",
+      label: "Único",
+      labelKey: "restaurant_size_single",
+      detail: "",
+      color: "#303030",
+      price: "",
+      oldPrice: "",
+    },
+  ],
+  optionGroups: [],
+  components: [],
 };
+let catalogGroups = [];
+let catalogItems = [];
 const asArray = (value) =>
   Array.isArray(value) ? value : value ? [value] : [];
 let baseItem = null;
 
 const grids = [...document.querySelectorAll(".selector-grid")];
-const groupNames = ["status", "sizes", "division", "section"];
+const groupNames = ["status", "section"];
 grids.forEach((grid, index) => {
   grid.dataset.group = groupNames[index];
   grid.querySelectorAll(".selector-option").forEach((button) => {
@@ -103,7 +117,9 @@ function paintSelectors() {
         } else button.style.color = "";
         if (!active) button.classList.add("bg-black-4");
       } else {
-        button.classList.add(active ? activeClass[value] : "bg-black-4");
+        button.classList.add(
+          active ? activeClass[value] || "bg-black-5" : "bg-black-4",
+        );
       }
     }
   }
@@ -132,38 +148,256 @@ const canonicalMoney = (cents) =>
     ? `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, "0")}`
     : "";
 
+const escHtml = (value) =>
+  String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const variantLabel = (variant) =>
+  variant.labelKey ? t(variant.labelKey) : variant.label;
+const groupLabel = (group) =>
+  group.labelKey ? t(group.labelKey) : group.title;
+
+function kindField() {
+  const box = document.querySelector(".editor__kind");
+  if (!box) return;
+  box.innerHTML = `<h2>${t("restaurant_editor_kind_label")}</h2><div class="grid grid-cols-2 gap-2.5">${[
+    "item",
+    "combo",
+  ]
+    .map(
+      (kind) =>
+        `<button type="button" data-kind="${kind}" aria-pressed="${state.kind === kind}" class="h-[30px] cursor-pointer rounded-md border-0 font-mulish text-[15px] font-bold text-text-primary-dark ${state.kind === kind ? "bg-accent-soft" : "bg-black-4"}">${t(kind === "combo" ? "restaurant_editor_kind_combo" : "restaurant_editor_kind_item")}</button>`,
+    )
+    .join("")}</div>`;
+  box.querySelectorAll("[data-kind]").forEach((button) =>
+    button.addEventListener("click", () => {
+      state.kind = button.dataset.kind;
+      kindField();
+      componentFields();
+    }),
+  );
+}
+
+// Variantes livres: lista editável do item (nome, detalhe, cor, preços
+// com máscara 00,00). Lanche ganha 300g/500g; pizza mantém as suas.
 function priceFields() {
-  const sizes = [
-    ...(state.sizes.includes("Único") ? [null] : []),
-    ...["Broto", "Média", "Grande"].filter((size) =>
-      state.sizes.includes(size),
-    ),
-  ];
-  document.querySelector(".editor__variants").innerHTML = sizes
-    .map((size) => {
-      const key = size || "Único";
-      const price = state.prices[key] || {};
-      return `<div class="flex flex-col gap-3">
-        <h2>${size ? t("restaurant_editor_price_heading", t(SIZE_KEYS[size]), t("restaurant_editor_slices", slices[size])) : t("restaurant_editor_price_label")}</h2>
-        <div class="editor__prices flex gap-[25px] w-full max-w-full box-border h-auto [&>*]:flex-1 [&>*]:min-w-0">
-          <label class="${fieldClass}"><span>${t("restaurant_editor_regular_price_label")}</span><input inputmode="numeric" autocomplete="off" data-price-size="${key}" data-price-kind="oldPrice" value="R$ ${maskMoney(moneyCents(price.oldPrice || price.price))}" /></label>
-          <label class="${fieldClass}"><span>${t("restaurant_editor_promotional_price_label")}</span><input class="!text-accent-soft font-bold" inputmode="numeric" autocomplete="off" data-price-size="${key}" data-price-kind="price" value="R$ ${maskMoney(moneyCents(price.price))}" /></label>
+  const box = document.querySelector(".editor__variants");
+  box.innerHTML =
+    state.variants
+      .map(
+        (
+          variant,
+          index,
+        ) => `<div class="flex flex-col gap-3" data-variant="${index}">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="m-0">${escHtml(variantLabel(variant))}${variant.detail ? ` - ${escHtml(variant.detail)}` : ""}</h2>
+          <span class="flex gap-2">
+            <button type="button" data-variant-move="-1" ${index === 0 ? "disabled" : ""} aria-label="${escHtml(t("restaurant_catalog_move_up", variantLabel(variant)))}" class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-black-4 font-bold text-text-primary-dark disabled:opacity-35">↑</button>
+            <button type="button" data-variant-move="1" ${index === state.variants.length - 1 ? "disabled" : ""} aria-label="${escHtml(t("restaurant_catalog_move_down", variantLabel(variant)))}" class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-black-4 font-bold text-text-primary-dark disabled:opacity-35">↓</button>
+            <button type="button" data-variant-remove ${state.variants.length === 1 ? "disabled" : ""} aria-label="${escHtml(t("restaurant_editor_variant_remove"))}" class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-black-4 font-bold text-danger disabled:opacity-35">×</button>
+          </span>
         </div>
-      </div>`;
+        <div class="grid grid-cols-2 gap-[25px]">
+          <label class="${fieldClass}"><span>${t("restaurant_editor_variant_name_label")}</span><input data-variant-field="label" value="${escHtml(variantLabel(variant))}" /></label>
+          <label class="${fieldClass}"><span>${t("restaurant_editor_variant_detail_label")}</span><input data-variant-field="detail" value="${escHtml(variant.detail)}" /></label>
+        </div>
+        <label class="${fieldClass}"><span>${t("restaurant_editor_variant_color_label")}</span><span class="flex items-center gap-3"><input type="color" data-variant-field="color" value="${escHtml(variant.color || "#fca336")}" class="h-9 w-14 cursor-pointer rounded border-0 bg-transparent p-0" /><input data-variant-field="colorHex" value="${escHtml(variant.color || "#fca336")}" spellcheck="false" class="uppercase" /></span></label>
+        <div class="editor__prices flex gap-[25px] w-full max-w-full box-border h-auto [&>*]:flex-1 [&>*]:min-w-0">
+          <label class="${fieldClass}"><span>${t("restaurant_editor_regular_price_label")}</span><input inputmode="numeric" autocomplete="off" data-price-kind="oldPrice" value="R$ ${maskMoney(moneyCents(variant.oldPrice || variant.price))}" /></label>
+          <label class="${fieldClass}"><span>${t("restaurant_editor_promotional_price_label")}</span><input class="!text-accent-soft font-bold" inputmode="numeric" autocomplete="off" data-price-kind="price" value="R$ ${maskMoney(moneyCents(variant.price))}" /></label>
+        </div>
+      </div>`,
+      )
+      .join("") +
+    `<button type="button" id="add-variant" class="cursor-pointer self-start border-0 bg-transparent px-2 py-2 font-mulish font-bold text-accent">+ ${t("restaurant_editor_variant_add")}</button>`;
+  box.querySelectorAll("[data-variant]").forEach((row) => {
+    const index = Number(row.dataset.variant);
+    row.querySelectorAll("[data-variant-field]").forEach((input) =>
+      input.addEventListener("input", () => {
+        const fieldName = input.dataset.variantField;
+        if (fieldName === "label") {
+          state.variants[index].label = input.value;
+          state.variants[index].labelKey = "";
+          if (!state.variants[index].id || state.variants[index].id === "unico")
+            state.variants[index].id = window.restaurantMenu.slug(input.value);
+        } else if (fieldName === "color" || fieldName === "colorHex") {
+          state.variants[index].color = input.value;
+          row
+            .querySelectorAll(
+              "[data-variant-field='color'],[data-variant-field='colorHex']",
+            )
+            .forEach((entry) => {
+              if (entry !== input && /^#[0-9a-f]{6}$/i.test(input.value))
+                entry.value = input.value;
+            });
+        } else state.variants[index][fieldName] = input.value;
+      }),
+    );
+    row.querySelectorAll("[data-price-kind]").forEach((input) =>
+      input.addEventListener("input", () => {
+        const digits = input.value.replace(/\D/g, "").slice(0, 9);
+        const cents = Number(digits) || 0;
+        input.value = `R$ ${maskMoney(cents)}`;
+        input.setSelectionRange(input.value.length, input.value.length);
+        state.variants[index][input.dataset.priceKind] = canonicalMoney(cents);
+        refreshErrors();
+      }),
+    );
+    row.querySelectorAll("[data-variant-move]").forEach((button) =>
+      button.addEventListener("click", () => {
+        const target = index + Number(button.dataset.variantMove);
+        [state.variants[index], state.variants[target]] = [
+          state.variants[target],
+          state.variants[index],
+        ];
+        priceFields();
+      }),
+    );
+    row
+      .querySelector("[data-variant-remove]")
+      ?.addEventListener("click", () => {
+        state.variants.splice(index, 1);
+        priceFields();
+        refreshErrors();
+      });
+  });
+  box.querySelector("#add-variant").addEventListener("click", () => {
+    state.variants.push({
+      id: `variante-${Date.now()}`,
+      label: "",
+      labelKey: "",
+      detail: "",
+      color: "#fca336",
+      price: "",
+      oldPrice: "",
+    });
+    priceFields();
+  });
+}
+
+// Grupos gerados do catálogo: selecionar quais opções valem pro item.
+function groupFields() {
+  const box = document.querySelector(".editor__groups");
+  if (!box) return;
+  box.innerHTML = catalogGroups
+    .map((group) => {
+      const entry = state.optionGroups.find(
+        (item) => item.groupId === group.id,
+      );
+      const activeIds = entry
+        ? entry.optionIds || group.options.map((o) => o.id)
+        : [];
+      return `<section class="extra-group" data-group-id="${escHtml(group.id)}">
+        <h2 class="flex justify-between gap-3 bg-gray-2 p-3 text-text-primary dark:bg-black-5 dark:text-text-primary-dark"><span>${escHtml(groupLabel(group))}${group.required ? ` <small>${escHtml(t("restaurant_editor_group_required_badge", group.min, group.max || "∞"))}</small>` : ""}</span><span class="extra-check text-success">${activeIds.length ? "✓" : ""}</span></h2>
+        <div class="extra-list flex w-full flex-col gap-3 @min-[600px]:grid @min-[600px]:grid-cols-[repeat(auto-fit,minmax(220px,1fr))] @min-[600px]:gap-4">
+          ${group.options
+            .map(
+              (
+                option,
+              ) => `<div class="extra-item flex items-center justify-between gap-3 p-3 [&_img]:ml-auto [&_img]:h-16 [&_img]:w-16 [&_img]:rounded-xl [&_img]:object-cover [&_p]:m-0 [&_p]:text-text-primary dark:[&_p]:text-text-primary-dark">
+                <p>${escHtml(option.title)}<br />+ R$ ${escHtml(window.restaurantI18n.formatPriceText(option.price))}${option.available ? "" : `<br />${escHtml(t("restaurant_menu_sold_out"))}`}</p>
+                ${option.image ? `<img src="${escHtml(option.image)}" alt="" />` : ""}
+                <button type="button" class="extra-toggle border-0 bg-transparent text-[28px] text-danger cursor-pointer ${activeIds.includes(option.id) ? "is-active" : ""}" data-option-id="${escHtml(option.id)}" aria-label="${escHtml(t("restaurant_editor_toggle_extra_label", option.title))}">${activeIds.includes(option.id) ? "×" : "+"}</button>
+              </div>`,
+            )
+            .join("")}
+        </div>
+      </section>`;
     })
     .join("");
-  for (const input of document.querySelectorAll("[data-price-size]")) {
-    input.addEventListener("input", () => {
-      const digits = input.value.replace(/\D/g, "").slice(0, 9);
-      const cents = Number(digits) || 0;
-      input.value = `R$ ${maskMoney(cents)}`;
-      input.setSelectionRange(input.value.length, input.value.length);
-      const key = input.dataset.priceSize;
-      state.prices[key] = state.prices[key] || {};
-      state.prices[key][input.dataset.priceKind] = canonicalMoney(cents);
-      refreshErrors();
-    });
+  box.querySelectorAll(".extra-toggle").forEach((button) =>
+    button.addEventListener("click", () => {
+      const groupId = button.closest("[data-group-id]").dataset.groupId;
+      const group = catalogGroups.find((entry) => entry.id === groupId);
+      let entry = state.optionGroups.find((item) => item.groupId === groupId);
+      if (!entry) {
+        entry = { groupId, optionIds: [] };
+        state.optionGroups.push(entry);
+      }
+      if (!entry.optionIds) entry.optionIds = group.options.map((o) => o.id);
+      const optionId = button.dataset.optionId;
+      entry.optionIds = entry.optionIds.includes(optionId)
+        ? entry.optionIds.filter((id) => id !== optionId)
+        : [...entry.optionIds, optionId];
+      if (!entry.optionIds.length)
+        state.optionGroups = state.optionGroups.filter(
+          (item) => item !== entry,
+        );
+      groupFields();
+    }),
+  );
+}
+
+// Componentes do combo: itens existentes com variante e quantidade.
+function componentFields() {
+  const box = document.querySelector(".editor__components");
+  if (!box) return;
+  if (state.kind !== "combo") {
+    box.innerHTML = "";
+    return;
   }
+  const choices = catalogItems.filter(
+    (item) => String(item.id) !== String(itemId) && !item.deleted,
+  );
+  box.innerHTML = `<div class="flex flex-col gap-3">
+    <h2 class="m-0">${t("restaurant_editor_components_label")}</h2>
+    <p class="m-0 font-mulish text-sm text-inactive dark:text-gray-4">${t("restaurant_editor_components_hint")}</p>
+    ${state.components
+      .map((component, index) => {
+        const item = choices.find(
+          (entry) => String(entry.id) === String(component.itemId),
+        );
+        return `<div class="flex flex-wrap items-center gap-3" data-component="${index}">
+          <select data-component-field="itemId" class="min-w-0 flex-1 rounded-lg border-2 border-solid border-gray-3 bg-transparent px-3 py-2 font-mulish font-semibold text-text-primary dark:border-black-5 dark:bg-background-primary-dark dark:text-text-primary-dark">
+            ${choices.map((entry) => `<option value="${escHtml(entry.id)}" ${String(entry.id) === String(component.itemId) ? "selected" : ""}>${escHtml(entry.title)}${entry.available === false ? ` (${escHtml(t("restaurant_menu_sold_out"))})` : ""}</option>`).join("")}
+          </select>
+          <select data-component-field="variantId" class="rounded-lg border-2 border-solid border-gray-3 bg-transparent px-3 py-2 font-mulish font-semibold text-text-primary dark:border-black-5 dark:bg-background-primary-dark dark:text-text-primary-dark">
+            ${(item?.variants || []).map((variant) => `<option value="${escHtml(variant.id)}" ${variant.id === component.variantId ? "selected" : ""}>${escHtml(variantLabel(variant))}</option>`).join("")}
+          </select>
+          <input data-component-field="quantity" type="number" min="1" max="99" value="${escHtml(component.quantity || 1)}" aria-label="${escHtml(t("common_quantity_label"))}" class="w-16 rounded-lg border-2 border-solid border-gray-3 bg-transparent px-2 py-2 text-center font-mulish font-semibold text-text-primary dark:border-black-5 dark:text-text-primary-dark" />
+          <button type="button" data-component-remove class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-black-4 font-bold text-danger">×</button>
+        </div>`;
+      })
+      .join("")}
+    <button type="button" id="add-component" class="cursor-pointer self-start border-0 bg-transparent px-2 py-2 font-mulish font-bold text-accent">+ ${t("restaurant_editor_component_add")}</button>
+  </div>`;
+  box.querySelectorAll("[data-component]").forEach((row) => {
+    const index = Number(row.dataset.component);
+    row.querySelectorAll("[data-component-field]").forEach((input) =>
+      input.addEventListener("change", () => {
+        const fieldName = input.dataset.componentField;
+        state.components[index][fieldName] =
+          fieldName === "quantity"
+            ? Math.max(1, Number(input.value) || 1)
+            : input.value;
+        if (fieldName === "itemId") {
+          const item = choices.find(
+            (entry) => String(entry.id) === input.value,
+          );
+          state.components[index].variantId = item?.variants?.[0]?.id || "";
+          componentFields();
+        }
+      }),
+    );
+    row
+      .querySelector("[data-component-remove]")
+      .addEventListener("click", () => {
+        state.components.splice(index, 1);
+        componentFields();
+      });
+  });
+  box.querySelector("#add-component").addEventListener("click", () => {
+    const first = choices[0];
+    if (!first) return;
+    state.components.push({
+      itemId: first.id,
+      variantId: first.variants?.[0]?.id || "",
+      quantity: 1,
+    });
+    componentFields();
+  });
 }
 
 for (const grid of grids) {
@@ -175,49 +409,9 @@ for (const grid of grids) {
     state[group] = state[group].includes(value)
       ? state[group].filter((entry) => entry !== value)
       : [...state[group], value];
-    if (group === "sizes") priceFields();
     paintSelectors();
     refreshErrors();
   });
-}
-
-// Adicionais, bebidas e combos (combos é radio: um ativo por vez).
-function paintExtraGroup(group) {
-  group.querySelector(".extra-check").textContent = group.querySelector(
-    ".extra-toggle.is-active",
-  )
-    ? "✓"
-    : "";
-}
-document.querySelectorAll(".extra-group").forEach((group, groupIndex) => {
-  group.dataset.extraKey = extraKeys[groupIndex];
-  group.querySelectorAll(".extra-toggle").forEach((button) => {
-    button.addEventListener("click", () => {
-      const wasActive = button.classList.contains("is-active");
-      if (group.dataset.extraKey === "combos") {
-        group.querySelectorAll(".extra-toggle").forEach((entry) => {
-          entry.classList.remove("is-active");
-          entry.textContent = "+";
-        });
-      }
-      button.classList.toggle("is-active", !wasActive);
-      button.textContent = wasActive ? "+" : "×";
-      paintExtraGroup(group);
-    });
-  });
-});
-
-function extrasState() {
-  const extras = {};
-  const details = {};
-  document.querySelectorAll(".extra-group").forEach((group) => {
-    const active = [...group.querySelectorAll(".extra-item")]
-      .filter((item) => item.querySelector(".extra-toggle.is-active"))
-      .map((item) => item.querySelector("p").firstChild.textContent.trim());
-    extras[group.dataset.extraKey] = active.length > 0;
-    details[group.dataset.extraKey] = active;
-  });
-  return { extras, extraDetails: details };
 }
 
 // Imagem: editar (modal + drag and drop) e Fancybox só com imagem de verdade.
@@ -351,22 +545,16 @@ function missingFields() {
       mark: descriptionInput()?.closest(".editor__field"),
       focus: descriptionInput(),
     });
-  if (!state.sizes.length)
-    missing.push({
-      label: t("restaurant_editor_missing_size"),
-      mark: grids[groupNames.indexOf("sizes")],
-      focus:
-        grids[groupNames.indexOf("sizes")]?.querySelector(".selector-option"),
-    });
-  else if (
-    !state.sizes.some(
-      (size) => priceValue(effectivePrice(state.prices[size])) > 0,
+  if (
+    !state.variants.some(
+      (variant) =>
+        variant.label.trim() && priceValue(effectivePrice(variant)) > 0,
     )
   )
     missing.push({
-      label: t("restaurant_editor_missing_price"),
+      label: t("restaurant_editor_missing_variant"),
       mark: document.querySelector(".editor__variants"),
-      focus: document.querySelector("[data-price-size]"),
+      focus: document.querySelector("[data-price-kind]"),
     });
   if (!state.section.length)
     missing.push({
@@ -421,47 +609,39 @@ document.querySelector(".editor__save")?.addEventListener("click", () => {
     return;
   }
   const title = titleInput().value.trim();
-  const { extras, extraDetails } = extrasState();
-  const variants = ["Broto", "Média", "Grande"]
-    .filter((size) => state.sizes.includes(size))
-    .map((size) => {
-      const price = state.prices[size] || {};
-      const variant = { size, price: effectivePrice(price) || "0,00" };
-      if (price.oldPrice && price.oldPrice !== price.price)
-        variant.oldPrice = price.oldPrice;
-      return variant;
-    });
-  const single = state.prices["Único"] || {};
+  const variants = state.variants
+    .filter((variant) => variant.label.trim())
+    .map((variant) => ({
+      id: variant.id || window.restaurantMenu.slug(variant.label),
+      label: variant.label.trim(),
+      labelKey: variant.labelKey || "",
+      detail: variant.detail || "",
+      color: variant.color || "#fca336",
+      price: effectivePrice(variant) || "0,00",
+      oldPrice:
+        variant.oldPrice && variant.oldPrice !== variant.price
+          ? variant.oldPrice
+          : "",
+    }));
   const item = {
+    ...(baseItem || {}),
+    id: isNewItem
+      ? Math.max(1000, ...catalogItems.map((entry) => Number(entry.id) || 0)) +
+        1
+      : (baseItem?.id ?? itemId),
+    kind: state.kind,
     title,
     description: descriptionInput().value.trim(),
     image: imageBox.dataset.image,
     section: state.section,
     status: state.status,
-    sizes: state.sizes,
-    division: state.division,
-    extras,
-    extraDetails,
+    available: baseItem?.available !== false,
+    sectionOrder: baseItem?.sectionOrder || {},
     variants,
-    price: state.sizes.includes("Único")
-      ? effectivePrice(single) || "0,00"
-      : undefined,
-    oldPrice:
-      state.sizes.includes("Único") && single.oldPrice !== single.price
-        ? single.oldPrice
-        : undefined,
+    optionGroups: state.optionGroups,
+    components: state.kind === "combo" ? state.components : [],
   };
-  if (isNewItem) {
-    const created = JSON.parse(localStorage.getItem("menuNewItems") || "[]");
-    const id =
-      Math.max(1000, ...created.map((entry) => Number(entry.id) || 0)) + 1;
-    created.push({ id, ...item });
-    localStorage.setItem("menuNewItems", JSON.stringify(created));
-  } else {
-    const data = JSON.parse(localStorage.getItem("menuOverrides") || "{}");
-    data[itemId] = { ...(data[itemId] || {}), ...item, deleted: false };
-    localStorage.setItem("menuOverrides", JSON.stringify(data));
-  }
+  window.restaurantMenu.saveItem(item, isNewItem);
   showFeedback(t("restaurant_editor_item_saved"));
   setTimeout(() => (location.href = "menu.html"), 450);
 });
@@ -472,70 +652,46 @@ async function loadItem() {
     window.restaurantI18n.ready,
   ]);
   menuSections = menu.sections;
+  catalogGroups = menu.optionGroups || [];
+  catalogItems = menu.items;
   buildSectionOptions();
   if (isNewItem) {
     paintSelectors();
+    kindField();
     priceFields();
-    document
-      .querySelectorAll(".extra-group")
-      .forEach((group) => paintExtraGroup(group));
+    groupFields();
+    componentFields();
     return;
   }
-  const items = menu.items;
-  const created = JSON.parse(localStorage.getItem("menuNewItems") || "[]");
-  const base =
-    [...items, ...created].find((entry) => String(entry.id) === itemId) ||
-    items[0];
-  const overrides = JSON.parse(localStorage.getItem("menuOverrides") || "{}");
-  baseItem = { ...base, ...(overrides[itemId] || {}) };
+  baseItem =
+    catalogItems.find((entry) => String(entry.id) === itemId) ||
+    catalogItems[0];
   setImage(baseItem.image || "");
   document.querySelector(".editor__field input").value = baseItem.title || "";
   document.querySelector(".editor__field textarea").value =
     baseItem.description || "";
   state.status = asArray(baseItem.status);
-  state.section = asArray(baseItem.section).map((value) =>
-    window.restaurantSections.idOf(menuSections, value),
-  );
-  state.division = asArray(baseItem.division);
-  state.sizes = [
-    ...(baseItem.price !== undefined && baseItem.price !== "" ? ["Único"] : []),
-    ...(baseItem.variants || []).map((variant) => variant.size),
-  ];
-  if (!state.sizes.length) state.sizes = ["Único"];
-  for (const variant of baseItem.variants || [])
-    state.prices[variant.size] = {
-      price: variant.price,
-      oldPrice: variant.oldPrice || variant.price,
-    };
-  state.prices["Único"] = {
-    price: baseItem.price || "",
-    oldPrice: baseItem.oldPrice || baseItem.price || "",
-  };
+  state.section = asArray(baseItem.section);
+  state.kind = baseItem.kind || "item";
+  state.variants = JSON.parse(JSON.stringify(baseItem.variants || []));
+  state.optionGroups = JSON.parse(JSON.stringify(baseItem.optionGroups || []));
+  state.components = JSON.parse(JSON.stringify(baseItem.components || []));
   paintSelectors();
+  kindField();
   priceFields();
-  document.querySelectorAll(".extra-group").forEach((group) => {
-    const key = group.dataset.extraKey;
-    const saved = baseItem.extraDetails?.[key];
-    group.querySelectorAll(".extra-item").forEach((entry, index) => {
-      const name = entry.querySelector("p").firstChild.textContent.trim();
-      const active = saved
-        ? saved.includes(name)
-        : key === "combos"
-          ? Boolean(baseItem.extras?.[key]) && index === 2
-          : Boolean(baseItem.extras?.[key]);
-      const button = entry.querySelector(".extra-toggle");
-      button.classList.toggle("is-active", active);
-      button.textContent = active ? "×" : "+";
-    });
-    paintExtraGroup(group);
-  });
+  groupFields();
+  componentFields();
 }
 loadItem();
 addEventListener("restaurant-locale", () => {
   buildSectionOptions();
   paintSelectors();
-  if (document.querySelector(".editor__variants")?.children.length)
+  kindField();
+  if (document.querySelector(".editor__variants")?.children.length) {
     priceFields();
+    groupFields();
+    componentFields();
+  }
 });
 
 document.addEventListener("keydown", (event) => {
