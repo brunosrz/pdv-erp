@@ -38,6 +38,15 @@
     }
   }
   function paintBadge() {
+    if (/(^|\/)(index(\.html)?)?$/.test(location.pathname)) {
+      try {
+        const orders = JSON.parse(localStorage.getItem("orders") || "[]");
+        localStorage.setItem(
+          "seenOrderIds",
+          JSON.stringify(orders.map((order) => order.id)),
+        );
+      } catch {}
+    }
     const count = unseenCount();
     document.querySelectorAll(".app-bar a").forEach((link, index) => {
       if (index !== 0) return;
@@ -67,6 +76,7 @@
   function beep() {
     try {
       const context = new (window.AudioContext || window.webkitAudioContext)();
+      context.resume?.();
       const oscillator = context.createOscillator();
       const gain = context.createGain();
       oscillator.frequency.value = 880;
@@ -154,21 +164,29 @@
     const box = palette.querySelector("#global-results");
     const render = () => {
       const term = normalize(input.value.trim());
+      const groupOrder = [
+        t("restaurant_search_group_orders"),
+        t("restaurant_search_group_items"),
+        t("restaurant_search_group_combos"),
+        t("restaurant_search_group_sections"),
+      ];
+      const score = (entry) =>
+        normalize(entry.title) === term
+          ? 0
+          : normalize(entry.title).includes(term)
+            ? 1
+            : 2;
       results = index
         .filter(
           (entry) =>
             !term ||
             normalize(`${entry.title} ${entry.subtitle}`).includes(term),
         )
-        .sort((a, b) => {
-          const score = (entry) =>
-            normalize(entry.title) === term
-              ? 0
-              : normalize(entry.title).includes(term)
-                ? 1
-                : 2;
-          return score(a) - score(b);
-        })
+        .sort(
+          (a, b) =>
+            groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group) ||
+            score(a) - score(b),
+        )
         .slice(0, 30);
       selected = Math.min(selected, Math.max(0, results.length - 1));
       let lastGroup = "";

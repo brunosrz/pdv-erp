@@ -188,9 +188,10 @@ function renderOrder() {
     `<section class="print-ticket" aria-hidden="true">
     <h1>${esc(storeName)}</h1><p>${esc(t("restaurant_order_ticket_title"))} ${esc(order.code)} · ${esc(formatDateTime(order.time))}</p>
     <p>${esc(order.name)} · ${esc(order.phone)}</p><p>${esc(addressText)}</p><hr />
-    ${(order.lines || []).map((line) => `<p>${esc(line.quantity)} - ${esc(line.title)}${line.variant?.label ? ` (${esc(line.variant.label)})` : ""}<br />${(line.options || []).map((option) => `&nbsp;&nbsp;${esc(option.title)}`).join("<br />")}</p>`).join("")}
+    ${(order.lines || []).map((line) => `<p>${esc(line.quantity)} - ${esc(line.title)}${line.variant?.label ? ` (${esc(line.variant.label)})` : ""}${(line.components || []).map((component) => `<br />&nbsp;&nbsp;${esc(component.quantity || 1)}× ${esc(component.title || component.itemId)}`).join("")}${(line.options || []).map((option) => `<br />&nbsp;&nbsp;${esc(option.title)}${option.price ? ` + ${esc(money(option.price))}` : ""}`).join("")}</p>`).join("")}
     ${order.note ? `<p>${esc(order.note)}</p>` : ""}<hr />
     <p>${esc(t(PAYMENT_KEYS[order.payment.method]))}${order.payment.method === "cash" ? ` · ${esc(t("restaurant_order_change_for_label"))} ${esc(money(totals.changeFor))} · ${esc(t("restaurant_order_change_due_label"))} ${esc(money(totals.changeDue))}` : ""}</p>
+    <p>${esc(t("restaurant_order_subtotal_label"))}: ${esc(money(totals.subtotal))} · ${esc(t("restaurant_profile_delivery_fee_label"))}: ${esc(money(totals.deliveryFee))}</p>
     <p><strong>${esc(t("common_total_label"))}: ${esc(money(totals.total))}</strong></p>
   </section>`,
   );

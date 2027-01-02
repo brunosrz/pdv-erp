@@ -86,7 +86,6 @@ if (localStorage.getItem('theme') !== 'light') document.body.classList.add('dark
         </div>
       </header>
       <section class="home__content flex flex-col items-center self-stretch py-5 px-[12.5px] gap-5 flex-1 @min-[600px]:px-8 desktop:px-16">
-        <h1 class="home__title font-josefin font-medium text-[22px] tracking-[-0.02em] text-text-primary text-center w-full m-0 dark:text-text-primary-dark dark:bg-background-secondary-dark"><span data-i18n="restaurant_orders_recent_title">Pedidos Recentes</span></h1>
         <div id="home-summary" class="flex w-full flex-col gap-3"></div><div class="home__orders flex flex-col items-stretch self-stretch w-full gap-[18px] @min-[600px]:grid @min-[600px]:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] @min-[600px]:gap-4">
           <article class="order group box-border flex flex-col items-start w-full py-5 px-[12.5px] gap-[18px] bg-background-secondary border-2 border-solid border-status-start rounded-lg font-mulish text-text-primary dark:bg-background-secondary-dark dark:text-text-primary-dark data-[status=Iniciar]:border-status-start data-[status=Pronto]:border-status-ready data-[status='Em_entrega']:border-status-delivering data-[status='Pedido_Finalizado']:border-status-finished" data-status="Iniciar">
             <header class="order__header flex flex-row justify-between items-end self-stretch gap-[23px]">

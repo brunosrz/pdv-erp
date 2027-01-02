@@ -243,13 +243,13 @@ function menuSectionsCell() {
       row(
         "catalog-groups",
         t("restaurant_catalog_groups_label"),
-        t("restaurant_catalog_group_options_count", catalogGroups.length),
+        t("restaurant_catalog_groups_count", catalogGroups.length),
       ) +
       row(
         "catalog-combos",
         t("restaurant_catalog_combos_label"),
         t(
-          "restaurant_catalog_group_options_count",
+          "restaurant_catalog_combos_count",
           allMenuItems.filter((item) => item.kind === "combo").length,
         ),
       ),
@@ -1432,28 +1432,30 @@ function openGroups() {
   );
 }
 
-function openGroupEdit(id) {
+function openGroupEdit(id, draftOverride = null) {
   const existing = catalogGroups.find((group) => group.id === id);
-  const draft = existing
-    ? JSON.parse(JSON.stringify(existing))
-    : {
-        id: "",
-        title: "",
-        labelKey: "",
-        kind: "extra",
-        required: false,
-        min: 0,
-        max: 0,
-        options: [],
-      };
+  const draft = draftOverride
+    ? draftOverride
+    : existing
+      ? JSON.parse(JSON.stringify(existing))
+      : {
+          id: "",
+          title: "",
+          labelKey: "",
+          kind: "extra",
+          required: false,
+          min: 0,
+          max: 0,
+          options: [],
+        };
   showCatalog(
     t(
-      existing
+      existing || draftOverride
         ? "restaurant_catalog_group_edit_title"
         : "restaurant_catalog_group_new_title",
     ),
     "",
-    `${field(t("restaurant_catalog_group_name_label"), `<input id="group-name" value="${esc(existing ? groupLabel(existing) : "")}" class="${inputClass}" />`)}
+    `${field(t("restaurant_catalog_group_name_label"), `<input id="group-name" value="${esc(draftOverride ? draft.title : existing ? groupLabel(existing) : "")}" class="${inputClass}" />`)}
      ${field(t("restaurant_catalog_group_kind_label"), `<div class="flex gap-2">${["extra", "choice"].map((kind) => `<button type="button" data-group-kind="${kind}" aria-pressed="${draft.kind === kind}" class="${chipClass(draft.kind === kind)}">${t(kind === "extra" ? "restaurant_catalog_group_kind_extra" : "restaurant_catalog_group_kind_choice")}</button>`).join("")}</div>`)}
      <div class="flex items-center justify-between gap-4"><span class="${labelClass}">${t("restaurant_catalog_group_required_label")}</span>${toggleSwitch("groupRequired", t("restaurant_catalog_group_required_label"), draft.required)}</div>
      ${stepper("groupMin", t("restaurant_catalog_group_min_label"), "", 1, 0, 20, 0, { groupMin: draft.min })}
@@ -1477,22 +1479,41 @@ function openGroupEdit(id) {
         draft.max = Number(editEl.querySelector("#cfg-groupMax").value) || 0;
         return draft;
       };
-      const persistGroup = () => {
+      const validateDraft = () => {
         readDraft();
+        const feedback = editEl.querySelector("#group-feedback");
         if (!draft.title) {
-          editEl.querySelector("#group-feedback").textContent = t(
-            "restaurant_catalog_group_name_required",
-          );
+          feedback.textContent = t("restaurant_catalog_group_name_required");
           return false;
         }
-        if (!draft.id) draft.id = window.restaurantMenu.slug(draft.title);
-        const groups = existing
+        if (draft.required && draft.min < 1) draft.min = 1;
+        if (draft.max > 0 && draft.min > draft.max) {
+          feedback.textContent = t("restaurant_catalog_group_min_max_invalid");
+          return false;
+        }
+        if (!draft.id) {
+          const base = window.restaurantMenu.slug(draft.title);
+          draft.id = base;
+          let suffix = 2;
+          while (catalogGroups.some((group) => group.id === draft.id))
+            draft.id = `${base}-${suffix++}`;
+        }
+        return true;
+      };
+      const persistGroup = () => {
+        if (!validateDraft()) return false;
+        const groups = catalogGroups.some((group) => group.id === draft.id)
           ? catalogGroups.map((group) =>
               group.id === draft.id ? draft : group,
             )
           : [...catalogGroups, draft];
         catalogGroups = groups;
-        window.restaurantMenu.saveGroups(groups);
+        try {
+          window.restaurantMenu.saveGroups(groups);
+        } catch {
+          toast(t("restaurant_profile_storage_full"));
+          return false;
+        }
         return true;
       };
       editEl.querySelectorAll("[data-group-kind]").forEach((button) =>
@@ -1521,12 +1542,11 @@ function openGroupEdit(id) {
       bindSteppers();
       editEl.querySelectorAll("[data-option-open]").forEach((button) =>
         button.addEventListener("click", () => {
-          if (persistGroup())
-            openOptionEdit(draft.id, button.dataset.optionOpen);
+          if (validateDraft()) openOptionEdit(draft, button.dataset.optionOpen);
         }),
       );
       editEl.querySelector("#add-option").addEventListener("click", () => {
-        if (persistGroup()) openOptionEdit(draft.id, null);
+        if (validateDraft()) openOptionEdit(draft, null);
       });
       editEl
         .querySelector("#group-cancel")
@@ -1573,9 +1593,11 @@ function bindSteppers() {
 const moneyMask = (cents) =>
   `${String(Math.floor(cents / 100)).padStart(2, "0")},${String(cents % 100).padStart(2, "0")}`;
 
-function openOptionEdit(groupId, optionId) {
-  const group = catalogGroups.find((entry) => entry.id === groupId);
+// Opção edita o rascunho do grupo em memória; quem grava no storage é o
+// Salvar do grupo. Cancelar em qualquer nível descarta o rascunho.
+function openOptionEdit(group, optionId) {
   if (!group) return openGroups();
+  const groupId = group.id;
   const existing = group.options.find((option) => option.id === optionId);
   const draft = existing
     ? { ...existing }
@@ -1658,21 +1680,9 @@ function openOptionEdit(groupId, optionId) {
         };
         reader.readAsDataURL(file);
       });
-      const saveGroupsWith = (options) => {
-        catalogGroups = catalogGroups.map((entry) =>
-          entry.id === groupId ? { ...entry, options } : entry,
-        );
-        try {
-          window.restaurantMenu.saveGroups(catalogGroups);
-        } catch {
-          toast(t("restaurant_profile_storage_full"));
-          return false;
-        }
-        return true;
-      };
       editEl
         .querySelector("#option-cancel")
-        .addEventListener("click", () => openGroupEdit(groupId));
+        .addEventListener("click", () => openGroupEdit(groupId, group));
       editEl.querySelector("#option-save").addEventListener("click", () => {
         draft.title = editEl.querySelector("#option-name").value.trim();
         if (!draft.title) {
@@ -1681,16 +1691,20 @@ function openOptionEdit(groupId, optionId) {
           );
           return;
         }
-        if (!draft.id) draft.id = window.restaurantMenu.slug(draft.title);
-        const options = existing
+        if (!draft.id) {
+          const base = window.restaurantMenu.slug(draft.title);
+          draft.id = base;
+          let suffix = 2;
+          while (group.options.some((option) => option.id === draft.id))
+            draft.id = `${base}-${suffix++}`;
+        }
+        group.options = existing
           ? group.options.map((option) =>
               option.id === draft.id ? draft : option,
             )
           : [...group.options, draft];
-        if (saveGroupsWith(options)) {
-          toast(t("restaurant_catalog_option_saved"));
-          openGroupEdit(groupId);
-        }
+        toast(t("restaurant_catalog_option_saved"));
+        openGroupEdit(groupId, group);
       });
       editEl.querySelector("#option-delete")?.addEventListener("click", () => {
         const usage = groupUsage(groupId, draft.id);
@@ -1701,15 +1715,13 @@ function openOptionEdit(groupId, optionId) {
           );
           return;
         }
-        if (
-          saveGroupsWith(
-            group.options.filter((option) => option.id !== draft.id),
-          )
-        )
-          openGroupEdit(groupId);
+        group.options = group.options.filter(
+          (option) => option.id !== draft.id,
+        );
+        openGroupEdit(groupId, group);
       });
     },
-    () => openGroupEdit(groupId),
+    () => openGroupEdit(groupId, group),
   );
 }
 

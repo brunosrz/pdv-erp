@@ -22,11 +22,30 @@ const sameDay = (date, offset) => {
   target.setDate(target.getDate() - offset);
   return date.toDateString() === target.toDateString();
 };
+function closedAt(order) {
+  // Dia do histórico é o dia em que o pedido fechou (finalizou/cancelou),
+  // não o dia em que foi criado.
+  return new Date(
+    order.cancelledAt ||
+      order.statusHistory?.find((entry) => entry.status === "Pedido Finalizado")
+        ?.at ||
+      order.time,
+  );
+}
 function inDay(order) {
-  const date = new Date(order.cancelledAt || order.time);
+  const date = closedAt(order);
   if (dayFilter === "today") return sameDay(date, 0);
   if (dayFilter === "yesterday") return sameDay(date, 1);
-  if (dayFilter === "week") return Date.now() - date.getTime() <= 7 * 86400000;
+  if (dayFilter === "week")
+    return Date.now() - date.getTime() <= 7 * 86400000 && date <= new Date();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dayFilter)) {
+    const [year, month, day] = dayFilter.split("-").map(Number);
+    return (
+      date.getFullYear() === year &&
+      date.getMonth() === month - 1 &&
+      date.getDate() === day
+    );
+  }
   return true;
 }
 const chip = (attr, value, label, active) =>
@@ -48,7 +67,7 @@ function renderHistory() {
           `${order.name} ${order.code} ${order.phone} ${order.item.title}`,
         ).includes(query),
     )
-    .sort((a, b) => Date.parse(b.time) - Date.parse(a.time));
+    .sort((a, b) => closedAt(b) - closedAt(a));
   root.innerHTML = `
     <div class="flex flex-col gap-1">
       <h1 class="m-0 font-josefin text-[28px] font-bold text-text-primary dark:text-text-primary-dark">${esc(t("restaurant_history_title"))}</h1>
@@ -56,7 +75,7 @@ function renderHistory() {
     </div>
     <input id="history-search" type="search" value="${esc(query)}" placeholder="${esc(t("restaurant_history_search_placeholder"))}" class="w-full box-border rounded-lg border-2 border-solid border-gray-3 bg-transparent px-3 py-2 font-mulish font-semibold text-text-primary dark:border-black-5 dark:text-text-primary-dark" />
     <div class="flex gap-2">${chip("data-status-filter", "all", t("restaurant_history_filter_all"), statusFilter === "all")}${chip("data-status-filter", "finished", t("restaurant_history_filter_finished"), statusFilter === "finished")}${chip("data-status-filter", "cancelled", t("restaurant_history_filter_cancelled"), statusFilter === "cancelled")}</div>
-    <div class="flex gap-2">${chip("data-day-filter", "today", t("restaurant_history_day_today"), dayFilter === "today")}${chip("data-day-filter", "yesterday", t("restaurant_history_day_yesterday"), dayFilter === "yesterday")}${chip("data-day-filter", "week", t("restaurant_history_day_week"), dayFilter === "week")}${chip("data-day-filter", "all", t("restaurant_history_day_all"), dayFilter === "all")}</div>
+    <div class="flex flex-wrap gap-2">${chip("data-day-filter", "today", t("restaurant_history_day_today"), dayFilter === "today")}${chip("data-day-filter", "yesterday", t("restaurant_history_day_yesterday"), dayFilter === "yesterday")}${chip("data-day-filter", "week", t("restaurant_history_day_week"), dayFilter === "week")}${chip("data-day-filter", "all", t("restaurant_history_day_all"), dayFilter === "all")}<input id="history-date" type="date" value="${/^\d{4}-\d{2}-\d{2}$/.test(dayFilter) ? dayFilter : ""}" aria-label="${esc(t("restaurant_history_day_date_label"))}" class="min-w-0 flex-1 rounded-lg border-2 border-solid ${/^\d{4}-\d{2}-\d{2}$/.test(dayFilter) ? "border-accent-soft" : "border-gray-3 dark:border-black-5"} bg-transparent px-3 py-2 font-mulish font-bold text-text-primary [color-scheme:light] dark:text-text-primary-dark dark:[color-scheme:dark]" /></div>
     <div class="flex flex-col gap-3">
       ${
         orders.length
@@ -93,6 +112,12 @@ function renderHistory() {
       renderHistory();
     }),
   );
+  root.querySelector("#history-date")?.addEventListener("change", (event) => {
+    if (event.target.value) {
+      dayFilter = event.target.value;
+      renderHistory();
+    }
+  });
 }
 window.restaurantI18n.ready.then(renderHistory);
 addEventListener("restaurant-locale", renderHistory);

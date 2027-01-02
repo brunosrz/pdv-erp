@@ -34,14 +34,23 @@ const asArray = (value) =>
 const savedMenuState = JSON.parse(localStorage.getItem("menuState") || "{}");
 let activeFilter = savedMenuState.filter || "";
 let activeSort = savedMenuState.sort || "";
-let activeSize = savedMenuState.size || "Média";
+// Variante ativa é por sessão: 300g em Lanches não mexe em Pizzas.
+// Estado antigo guardava um tamanho global ("size") — vira o padrão.
+let activeVariants =
+  savedMenuState.variants && typeof savedMenuState.variants === "object"
+    ? savedMenuState.variants
+    : {};
+const legacySize = savedMenuState.size || "Média";
+function activeVariantFor(sectionId) {
+  return (sectionId && activeVariants[sectionId]) || legacySize;
+}
 function persistMenuState() {
   localStorage.setItem(
     "menuState",
     JSON.stringify({
       filter: activeFilter,
       sort: activeSort,
-      size: activeSize,
+      variants: activeVariants,
       query: searchInput?.value || "",
     }),
   );
@@ -62,16 +71,18 @@ function itemCard(data, sectionId = "", draggable = false) {
             const item = menuItems.find(
               (entry) => String(entry.id) === String(component.itemId),
             );
-            return item ? `${component.quantity || 1}× ${item.title}` : "";
+            if (!item)
+              return `${component.quantity || 1}× ${t("restaurant_menu_component_unavailable")}`;
+            return `${component.quantity || 1}× ${item.title}${item.available === false ? ` (${t("restaurant_menu_sold_out")})` : ""}`;
           })
-          .filter(Boolean)
           .join(" + ")
       : "";
   link.querySelector(".menu-item__description").textContent =
     componentSummary || data.description;
+  const wanted = activeVariantFor(sectionId);
   const variant =
     data.variants?.find(
-      (entry) => entry.label === activeSize || entry.id === activeSize,
+      (entry) => entry.label === wanted || entry.id === wanted,
     ) || data.variants?.[0];
   const shownPrice = variant?.price || data.price;
   const shownOld = variant?.oldPrice || data.oldPrice;
@@ -85,9 +96,16 @@ function itemCard(data, sectionId = "", draggable = false) {
     size.textContent = sizeLabel(variant);
     link.querySelector(".menu-item__price").append(size);
   }
-  if (shownOld) {
-    const price = (value) => parseFloat(String(value).replace(",", "."));
-    const percent = Math.round((1 - price(shownPrice) / price(shownOld)) * 100);
+  const priceNumber = (value) =>
+    parseFloat(
+      String(value || "")
+        .replace(/\./g, "")
+        .replace(",", "."),
+    );
+  if (shownOld && priceNumber(shownOld) > priceNumber(shownPrice)) {
+    const percent = Math.round(
+      (1 - priceNumber(shownPrice) / priceNumber(shownOld)) * 100,
+    );
     const old = document.createElement("div");
     old.className =
       "menu-item__old-price flex flex-row items-center gap-1 h-2.5";
@@ -125,7 +143,7 @@ function itemCard(data, sectionId = "", draggable = false) {
     link.querySelector(".menu-item__prices").classList.add("opacity-50");
   }
   const actions = document.createElement("span");
-  actions.className = "flex gap-1.5";
+  actions.className = "flex flex-wrap gap-1.5";
   actions.innerHTML = `${draggable ? `<button type="button" class="drag-handle flex h-7 w-7 cursor-grab items-center justify-center rounded-md border-0 bg-black-4 text-text-primary-dark" aria-label="${escHtml(t("restaurant_menu_drag_item", data.title))}">⠿</button>` : ""}<button type="button" class="sold-out-toggle flex h-7 cursor-pointer items-center rounded-md border-0 bg-black-4 px-2 font-mulish text-[10px] font-bold text-text-primary-dark" aria-label="${escHtml(t(data.available === false ? "restaurant_menu_mark_available" : "restaurant_menu_mark_sold_out", data.title))}">${escHtml(t(data.available === false ? "restaurant_catalog_option_available_label" : "restaurant_menu_sold_out"))}</button><button type="button" class="duplicate-item flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border-0 bg-black-4 text-text-primary-dark" aria-label="${escHtml(t("restaurant_menu_duplicate_item", data.title))}">⧉</button>`;
   link.querySelector(".menu-item__content").append(actions);
   actions
@@ -148,6 +166,32 @@ function itemCard(data, sectionId = "", draggable = false) {
       const copy = JSON.parse(JSON.stringify(data));
       copy.id =
         Math.max(1000, ...menuItems.map((entry) => Number(entry.id) || 0)) + 1;
+      copy.sectionOrder = { ...(copy.sectionOrder || {}) };
+      for (const sectionIdOfCopy of asArray(copy.section)) {
+        const siblings = menuItems
+          .filter((entry) =>
+            window.restaurantSections.itemInSection(
+              entry,
+              sections.find((entry2) => entry2.id === sectionIdOfCopy) || {
+                id: sectionIdOfCopy,
+                title: sectionIdOfCopy,
+                aliases: [],
+              },
+            ),
+          )
+          .sort(
+            (a, b) =>
+              (a.sectionOrder?.[sectionIdOfCopy] ?? a.id) -
+              (b.sectionOrder?.[sectionIdOfCopy] ?? b.id),
+          );
+        const position = siblings.findIndex(
+          (entry) => String(entry.id) === String(data.id),
+        );
+        const current =
+          data.sectionOrder?.[sectionIdOfCopy] ??
+          (position >= 0 ? position : 0);
+        copy.sectionOrder[sectionIdOfCopy] = current + 0.5;
+      }
       copy.title = `${data.title} ${t("restaurant_menu_copy_suffix")}`;
       window.restaurantMenu.saveItem(copy, true);
       location.href = `editor.html?id=${copy.id}`;
@@ -236,7 +280,7 @@ function moveItem(data, sectionId, direction) {
   lucide.createIcons();
 }
 
-function variantSelector(items) {
+function variantSelector(items, sectionId = "") {
   const variants = [];
   for (const item of items)
     for (const variant of item.variants || [])
@@ -250,14 +294,17 @@ function variantSelector(items) {
   selector.className = "size-selector flex flex-row flex-wrap gap-2.5";
   selector.innerHTML = variants
     .map((variant) => {
-      const active = activeSize === variant.label;
+      const active = activeVariantFor(sectionId) === variant.label;
       const veil = document.body.classList.contains("dark") ? "black" : "white";
       return `<button type="button" class="size-selector__option flex h-[25px] min-w-[110px] cursor-pointer items-center justify-center rounded-md border-none px-2.5 font-alfa text-[11px] text-text-primary-dark" data-size="${escHtml(variant.label)}" aria-pressed="${active}" style="background-color:${active ? variant.color : `color-mix(in srgb, ${variant.color} 60%, ${veil})`}">${escHtml(sizeLabel(variant))}${variant.detail ? ` - ${escHtml(variant.detail)}` : ""}</button>`;
     })
     .join("");
   selector.querySelectorAll(".size-selector__option").forEach((button) =>
     button.addEventListener("click", () => {
-      activeSize = button.dataset.size;
+      if (sectionId) activeVariants[sectionId] = button.dataset.size;
+      else
+        for (const section of sections)
+          activeVariants[section.id] = button.dataset.size;
       persistMenuState();
       renderMenu(searchInput?.value || "");
       lucide.createIcons();
@@ -281,7 +328,7 @@ function renderMenu(query = "") {
       parseFloat(
         String(
           (
-            data.variants?.find((v) => v.label === activeSize) ||
+            data.variants?.find((v) => v.label === activeVariantFor("")) ||
             data.variants?.[0]
           )?.price || data.price,
         ).replace(",", "."),
@@ -317,7 +364,7 @@ function renderMenu(query = "") {
       const key = normalize(data.title.replace(/ \+ Bebida$/, ""));
       if (seen.has(key)) continue;
       seen.add(key);
-      list.append(itemCard(data));
+      list.append(itemCard(data, asArray(data.section)[0] || ""));
     }
     if (!list.children.length) {
       const empty = document.createElement("p");
@@ -341,8 +388,9 @@ function renderMenu(query = "") {
       parseFloat(
         String(
           (
-            data.variants?.find((v) => v.label === activeSize) ||
-            data.variants?.[0]
+            data.variants?.find(
+              (v) => v.label === activeVariantFor(sectionData.id),
+            ) || data.variants?.[0]
           )?.price || data.price,
         ).replace(",", "."),
       );
@@ -360,7 +408,7 @@ function renderMenu(query = "") {
               : (a.sectionOrder?.[sectionData.id] ?? a.id) -
                 (b.sectionOrder?.[sectionData.id] ?? b.id),
       );
-    const selector = variantSelector(items);
+    const selector = variantSelector(items, sectionData.id);
     if (selector) section.insertBefore(selector, list);
     for (const data of items) {
       list.append(itemCard(data, sectionData.id, true));

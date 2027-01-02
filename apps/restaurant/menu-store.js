@@ -38,7 +38,10 @@
 
   function normalizeVariant(variant, index) {
     const label = String(variant?.label || variant?.size || "Único");
-    const meta = SIZE_META[label] || [];
+    // Meta (fatias/cor/labelKey) só migra variante legada {size, price};
+    // variante livre já tem id/label próprios e não ganha detalhe inventado
+    // só por se chamar "Grande".
+    const meta = variant?.label || variant?.id ? [] : SIZE_META[label] || [];
     return {
       id: String(variant?.id || meta[0] || slug(label) || `variante-${index}`),
       label,
@@ -147,6 +150,7 @@
   }
 
   function load() {
+    if (cache) return Promise.resolve(cache);
     if (!promise)
       promise = fetch("menu.json")
         .then((response) => response.json())
@@ -161,11 +165,9 @@
     cache = null;
   };
   function saveGroups(groups) {
-    localStorage.setItem(
-      "menuOptionGroups",
-      JSON.stringify(groups.map(normalizeGroup).filter(Boolean)),
-    );
-    invalidate();
+    const clean = groups.map(normalizeGroup).filter(Boolean);
+    localStorage.setItem("menuOptionGroups", JSON.stringify(clean));
+    if (cache) cache = { ...cache, optionGroups: clean };
     dispatchEvent(new Event("restaurant-catalog"));
   }
   function saveItem(item, isNew) {
@@ -195,7 +197,16 @@
         localStorage.setItem("menuOverrides", JSON.stringify(overrides));
       }
     }
-    invalidate();
+    if (cache) {
+      const items = cache.items.some(
+        (entry) => String(entry.id) === String(clean.id),
+      )
+        ? cache.items.map((entry) =>
+            String(entry.id) === String(clean.id) ? clean : entry,
+          )
+        : [...cache.items, clean];
+      cache = { ...cache, items };
+    }
     dispatchEvent(new Event("restaurant-catalog"));
     return clean;
   }

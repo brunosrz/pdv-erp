@@ -118,12 +118,6 @@
     "Entregar na portaria.",
     "Sem pimenta.",
   ];
-  const DRINKS = [
-    "Coca Cola 2L",
-    "Fanta Laranja 2L",
-    "Suco Natural de Maracujá - 500ml",
-  ];
-  const EXTRAS = ["Bacon 100g + R$ 12,00", "Cheddar + R$ 10,00", ""];
 
   const text = (value) => String(value ?? "").trim();
   const asCount = (value) => {

@@ -53,3 +53,45 @@ test("migração de override antigo por nome de adicional", async () => {
   assert.equal(item.variants[0].id, "unico");
   assert.equal(item.variants[0].price, "9,90");
 });
+
+test("patchItem em loop persiste todos (ordenar/duplicar sessão)", async () => {
+  const storage = {};
+  const store = await loadStore(storage);
+  const catalog = await store.load();
+  const pizzas = catalog.items.filter((item) =>
+    item.section.includes("pizzas"),
+  );
+  pizzas.forEach((item, index) =>
+    store.patchItem(item.id, { sectionOrder: { pizzas: index } }),
+  );
+  const overrides = JSON.parse(storage.menuOverrides);
+  assert.equal(
+    pizzas.filter(
+      (item) => overrides[item.id]?.sectionOrder?.pizzas !== undefined,
+    ).length,
+    pizzas.length,
+  );
+  const again = await store.load();
+  assert.equal(
+    again.items.find((item) => item.id === pizzas[1].id).sectionOrder.pizzas,
+    1,
+  );
+});
+
+test("variante livre chamada Grande não ganha detalhe inventado", async () => {
+  const store = await loadStore({});
+  const item = store.migrateItem(
+    {
+      id: 99,
+      title: "Lanche",
+      variants: [
+        { id: "grande-lanche", label: "Grande", price: "30,00" },
+        { size: "Grande", price: "60,00" },
+      ],
+    },
+    [],
+  );
+  assert.equal(item.variants[0].detail, "");
+  assert.equal(item.variants[0].labelKey, "");
+  assert.equal(item.variants[1].detail, "12 fatias");
+});

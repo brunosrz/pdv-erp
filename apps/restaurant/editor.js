@@ -1,12 +1,6 @@
 // Editor e novo item: estado, seletores, adicionais, imagem e salvar.
 const isNewItem = /new-item(\.html)?$/.test(location.pathname);
 const itemId = new URLSearchParams(location.search).get("id");
-const SIZE_KEYS = {
-  Broto: "restaurant_size_small",
-  Média: "restaurant_size_medium",
-  Grande: "restaurant_size_large",
-  Único: "restaurant_size_single",
-};
 const { t } = window.restaurantI18n;
 const fieldClass =
   "editor__field flex flex-col gap-3 border-2 border-solid border-text-primary rounded-xl p-3 bg-text-primary-dark w-full max-w-full box-border h-auto dark:bg-background-primary-dark dark:border-text-primary-dark dark:text-text-primary-dark [&_input]:bg-transparent [&_input]:border-0 [&_input]:text-text-primary dark:[&_input]:text-text-primary-dark [&_input]:font-inherit";
@@ -15,10 +9,6 @@ const activeClass = {
   Promoção: "bg-promotion",
   Limitado: "bg-limited",
   Desativado: "bg-black-5",
-  Único: "bg-black-5",
-  Grande: "bg-size-large",
-  Média: "bg-size-medium",
-  Broto: "bg-size-small",
 };
 // Seletores em grade são todos multi-seleção com array (JSON manda).
 const state = {
@@ -290,7 +280,7 @@ function groupFields() {
         ? entry.optionIds || group.options.map((o) => o.id)
         : [];
       return `<section class="extra-group" data-group-id="${escHtml(group.id)}">
-        <h2 class="flex justify-between gap-3 bg-gray-2 p-3 text-text-primary dark:bg-black-5 dark:text-text-primary-dark"><span>${escHtml(groupLabel(group))}${group.required ? ` <small>${escHtml(t("restaurant_editor_group_required_badge", group.min, group.max || "∞"))}</small>` : ""}</span><span class="extra-check text-success">${activeIds.length ? "✓" : ""}</span></h2>
+        <h2 class="flex justify-between gap-3 bg-gray-2 p-3 text-text-primary dark:bg-black-5 dark:text-text-primary-dark"><span>${escHtml(groupLabel(group))}${group.required || group.min > 0 ? ` <small>${escHtml(t("restaurant_editor_group_required_badge", Math.max(group.min, group.required ? 1 : 0), group.max || "∞"))}</small>` : ""}</span><span class="extra-check text-success">${activeIds.length ? "✓" : ""}</span></h2>
         <div class="extra-list flex w-full flex-col gap-3 @min-[600px]:grid @min-[600px]:grid-cols-[repeat(auto-fit,minmax(220px,1fr))] @min-[600px]:gap-4">
           ${group.options
             .map(
@@ -350,9 +340,11 @@ function componentFields() {
           (entry) => String(entry.id) === String(component.itemId),
         );
         return `<div class="flex flex-wrap items-center gap-3" data-component="${index}">
-          <select data-component-field="itemId" class="min-w-0 flex-1 rounded-lg border-2 border-solid border-gray-3 bg-transparent px-3 py-2 font-mulish font-semibold text-text-primary dark:border-black-5 dark:bg-background-primary-dark dark:text-text-primary-dark">
+          <select data-component-field="itemId" class="min-w-0 flex-1 rounded-lg border-2 border-solid ${item ? "border-gray-3 dark:border-black-5" : "border-danger"} bg-transparent px-3 py-2 font-mulish font-semibold text-text-primary dark:bg-background-primary-dark dark:text-text-primary-dark">
+            ${item ? "" : `<option value="${escHtml(component.itemId)}" selected>${escHtml(t("restaurant_menu_component_unavailable"))}</option>`}
             ${choices.map((entry) => `<option value="${escHtml(entry.id)}" ${String(entry.id) === String(component.itemId) ? "selected" : ""}>${escHtml(entry.title)}${entry.available === false ? ` (${escHtml(t("restaurant_menu_sold_out"))})` : ""}</option>`).join("")}
           </select>
+          ${item ? "" : `<span class="font-mulish text-sm font-bold text-danger">${escHtml(t("restaurant_editor_component_missing_hint"))}</span>`}
           <select data-component-field="variantId" class="rounded-lg border-2 border-solid border-gray-3 bg-transparent px-3 py-2 font-mulish font-semibold text-text-primary dark:border-black-5 dark:bg-background-primary-dark dark:text-text-primary-dark">
             ${(item?.variants || []).map((variant) => `<option value="${escHtml(variant.id)}" ${variant.id === component.variantId ? "selected" : ""}>${escHtml(variantLabel(variant))}</option>`).join("")}
           </select>
@@ -545,16 +537,29 @@ function missingFields() {
       mark: descriptionInput()?.closest(".editor__field"),
       focus: descriptionInput(),
     });
+  const labeledVariants = state.variants.filter((variant) =>
+    variant.label.trim(),
+  );
+  const variantLabels = labeledVariants.map((variant) =>
+    variant.label.trim().toLowerCase(),
+  );
   if (
-    !state.variants.some(
-      (variant) =>
-        variant.label.trim() && priceValue(effectivePrice(variant)) > 0,
-    )
+    !labeledVariants.length ||
+    labeledVariants.some(
+      (variant) => priceValue(effectivePrice(variant)) <= 0,
+    ) ||
+    new Set(variantLabels).size !== variantLabels.length
   )
     missing.push({
       label: t("restaurant_editor_missing_variant"),
       mark: document.querySelector(".editor__variants"),
       focus: document.querySelector("[data-price-kind]"),
+    });
+  if (state.kind === "combo" && !state.components.length)
+    missing.push({
+      label: t("restaurant_editor_missing_components"),
+      mark: document.querySelector(".editor__components"),
+      focus: document.querySelector("#add-component"),
     });
   if (!state.section.length)
     missing.push({
@@ -573,6 +578,7 @@ function paintErrors(missing) {
     titleInput()?.closest(".editor__field"),
     descriptionInput()?.closest(".editor__field"),
     document.querySelector(".editor__variants"),
+    document.querySelector(".editor__components"),
     ...grids,
   ];
   for (const element of candidates) {
@@ -617,9 +623,9 @@ document.querySelector(".editor__save")?.addEventListener("click", () => {
       labelKey: variant.labelKey || "",
       detail: variant.detail || "",
       color: variant.color || "#fca336",
-      price: effectivePrice(variant) || "0,00",
+      price: effectivePrice(variant),
       oldPrice:
-        variant.oldPrice && variant.oldPrice !== variant.price
+        priceValue(variant.oldPrice) > priceValue(effectivePrice(variant))
           ? variant.oldPrice
           : "",
     }));
