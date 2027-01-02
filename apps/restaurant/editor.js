@@ -93,8 +93,11 @@ function paintSelectors() {
               0.587 * ((value255 >> 8) & 255) +
               0.114 * (value255 & 255)) /
             255;
+          // Limiar alto de proposito: texto branco continua legivel
+          // em cor media/clara (laranja #fca336 incluido); so cor
+          // quase branca pede texto escuro.
           button.style.color =
-            luminance > 0.62
+            luminance > 0.85
               ? "var(--color-text-primary)"
               : "var(--color-text-primary-dark)";
         } else button.style.color = "";
