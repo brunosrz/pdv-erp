@@ -28,6 +28,7 @@ const escHtml = (value) =>
     .replaceAll('"', "&quot;");
 
 let menuItems = [];
+let organizing = false;
 // section/status são arrays; override antigo com string lê como [string].
 const asArray = (value) =>
   Array.isArray(value) ? value : value ? [value] : [];
@@ -142,62 +143,19 @@ function itemCard(data, sectionId = "", draggable = false) {
     image.append(soldOut);
     link.querySelector(".menu-item__prices").classList.add("opacity-50");
   }
-  const actions = document.createElement("span");
-  actions.className = "flex flex-wrap gap-1.5";
-  actions.innerHTML = `${draggable ? `<button type="button" class="drag-handle flex h-7 w-7 cursor-grab items-center justify-center rounded-md border-0 bg-black-4 text-text-primary-dark" aria-label="${escHtml(t("restaurant_menu_drag_item", data.title))}">⠿</button>` : ""}<button type="button" class="sold-out-toggle flex h-7 cursor-pointer items-center rounded-md border-0 bg-black-4 px-2 font-mulish text-[10px] font-bold text-text-primary-dark" aria-label="${escHtml(t(data.available === false ? "restaurant_menu_mark_available" : "restaurant_menu_mark_sold_out", data.title))}">${escHtml(t(data.available === false ? "restaurant_catalog_option_available_label" : "restaurant_menu_sold_out"))}</button><button type="button" class="duplicate-item flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border-0 bg-black-4 text-text-primary-dark" aria-label="${escHtml(t("restaurant_menu_duplicate_item", data.title))}">⧉</button>`;
-  link.querySelector(".menu-item__content").append(actions);
-  actions
-    .querySelector(".sold-out-toggle")
-    .addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      window.restaurantMenu.patchItem(data.id, {
-        available: data.available === false,
-      });
-      data.available = data.available === false;
-      renderMenu(searchInput?.value || "");
-      lucide.createIcons();
-    });
-  actions
-    .querySelector(".duplicate-item")
-    .addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const copy = JSON.parse(JSON.stringify(data));
-      copy.id =
-        Math.max(1000, ...menuItems.map((entry) => Number(entry.id) || 0)) + 1;
-      copy.sectionOrder = { ...(copy.sectionOrder || {}) };
-      for (const sectionIdOfCopy of asArray(copy.section)) {
-        const siblings = menuItems
-          .filter((entry) =>
-            window.restaurantSections.itemInSection(
-              entry,
-              sections.find((entry2) => entry2.id === sectionIdOfCopy) || {
-                id: sectionIdOfCopy,
-                title: sectionIdOfCopy,
-                aliases: [],
-              },
-            ),
-          )
-          .sort(
-            (a, b) =>
-              (a.sectionOrder?.[sectionIdOfCopy] ?? a.id) -
-              (b.sectionOrder?.[sectionIdOfCopy] ?? b.id),
-          );
-        const position = siblings.findIndex(
-          (entry) => String(entry.id) === String(data.id),
-        );
-        const current =
-          data.sectionOrder?.[sectionIdOfCopy] ??
-          (position >= 0 ? position : 0);
-        copy.sectionOrder[sectionIdOfCopy] = current + 0.5;
-      }
-      copy.title = `${data.title} ${t("restaurant_menu_copy_suffix")}`;
-      window.restaurantMenu.saveItem(copy, true);
-      location.href = `editor.html?id=${copy.id}`;
-    });
-  const handle = actions.querySelector(".drag-handle");
-  if (handle) {
+  if (organizing && draggable) {
+    const image = link.querySelector(".menu-item__image");
+    image.classList.add("relative");
+    const handle = document.createElement("button");
+    handle.type = "button";
+    handle.className =
+      "drag-handle absolute right-1.5 bottom-1.5 z-[2] flex h-8 w-8 cursor-grab items-center justify-center rounded-md border-0 bg-black-4/90 text-text-primary-dark shadow";
+    handle.setAttribute(
+      "aria-label",
+      t("restaurant_menu_drag_item", data.title),
+    );
+    handle.textContent = "⠿";
+    image.append(handle);
     handle.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -205,7 +163,15 @@ function itemCard(data, sectionId = "", draggable = false) {
     handle.addEventListener("keydown", (event) => {
       if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
       event.preventDefault();
-      moveItem(data, sectionId, event.key === "ArrowUp" ? -1 : 1);
+      const list = link.parentElement;
+      const sibling =
+        event.key === "ArrowUp"
+          ? link.previousElementSibling
+          : link.nextElementSibling;
+      if (!sibling) return;
+      if (event.key === "ArrowUp") list.insertBefore(link, sibling);
+      else list.insertBefore(sibling, link);
+      handle.focus();
     });
     handle.addEventListener("pointerdown", (event) => {
       event.preventDefault();
@@ -229,12 +195,14 @@ function itemCard(data, sectionId = "", draggable = false) {
         removeEventListener("pointermove", move);
         removeEventListener("pointerup", up);
         card.classList.remove("opacity-70");
-        persistOrder(list, sectionId);
       };
       addEventListener("pointermove", move);
       addEventListener("pointerup", up);
     });
   }
+  link.addEventListener("click", (event) => {
+    if (organizing) event.preventDefault();
+  });
   link.dataset.itemId = data.id;
   return link;
 }
@@ -250,36 +218,7 @@ function persistOrder(list, sectionId) {
       sectionOrder: item.sectionOrder,
     });
   });
-  renderMenu(searchInput?.value || "");
-  lucide.createIcons();
 }
-function moveItem(data, sectionId, direction) {
-  const items = menuItems
-    .filter((entry) =>
-      window.restaurantSections.itemInSection(
-        entry,
-        sections.find((s) => s.id === sectionId),
-      ),
-    )
-    .sort(
-      (a, b) =>
-        (a.sectionOrder?.[sectionId] ?? a.id) -
-        (b.sectionOrder?.[sectionId] ?? b.id),
-    );
-  const index = items.findIndex((entry) => entry.id === data.id);
-  const target = index + direction;
-  if (target < 0 || target >= items.length) return;
-  [items[index], items[target]] = [items[target], items[index]];
-  items.forEach((item, order) => {
-    item.sectionOrder = { ...(item.sectionOrder || {}), [sectionId]: order };
-    window.restaurantMenu.patchItem(item.id, {
-      sectionOrder: item.sectionOrder,
-    });
-  });
-  renderMenu(searchInput?.value || "");
-  lucide.createIcons();
-}
-
 function variantSelector(items, sectionId = "") {
   const variants = [];
   for (const item of items)
@@ -444,13 +383,12 @@ Promise.all([
   window.restaurantI18n.ready,
 ]).then(([{ sections: menuSections, items }]) => {
   sections = menuSections;
-  menuItems = items.filter(
-    (item) => !item.deleted && !item.status.includes("Desativado"),
-  );
+  menuItems = items.filter((item) => !item.deleted);
   if (searchInput && savedMenuState.query)
     searchInput.value = savedMenuState.query;
   syncFilterLabels();
   renderMenu(searchInput?.value || "");
+  syncOrganizeButton();
   lucide.createIcons();
   const sectionId = new URLSearchParams(location.search).get("section");
   if (sectionId)
@@ -486,6 +424,44 @@ addEventListener("restaurant-locale", () => {
   lucide.createIcons();
 });
 
+const organizeToggle = document.querySelector("#organize-toggle");
+const organizeCancel = document.querySelector("#organize-cancel");
+function syncOrganizeButton() {
+  if (!organizeToggle) return;
+  const blocked = Boolean(
+    searchInput?.value.trim() || activeFilter || activeSort,
+  );
+  organizeToggle.disabled = blocked && !organizing;
+  organizeToggle.classList.toggle("opacity-40", organizeToggle.disabled);
+  organizeToggle.querySelector("span").textContent = t(
+    organizing
+      ? "restaurant_menu_organize_confirm_button"
+      : "restaurant_menu_organize_button",
+  );
+  if (organizeCancel) organizeCancel.hidden = !organizing;
+}
+function setOrganizing(next, confirm = false) {
+  if (organizing && !next && confirm) {
+    document
+      .querySelectorAll(".menu-section")
+      .forEach((section) =>
+        persistOrder(
+          section.querySelector(".menu-items"),
+          section.dataset.sectionId,
+        ),
+      );
+  }
+  organizing = next;
+  syncOrganizeButton();
+  renderMenu(searchInput?.value || "");
+  lucide.createIcons();
+}
+organizeToggle?.addEventListener("click", () =>
+  setOrganizing(!organizing, organizing),
+);
+organizeCancel?.addEventListener("click", () => setOrganizing(false));
+addEventListener("restaurant-locale", syncOrganizeButton);
+
 const normalize = (text) =>
   text
     .normalize("NFD")
@@ -497,8 +473,10 @@ function filterMenu(query) {
 }
 
 searchInput?.addEventListener("input", (event) => {
+  if (organizing) organizing = false;
   persistMenuState();
   filterMenu(event.target.value);
+  syncOrganizeButton();
 });
 
 document.addEventListener("keydown", (event) => {
@@ -526,9 +504,11 @@ for (const button of document.querySelectorAll(".dropdown__menu button")) {
       activeFilter = activeFilter === value ? "" : value;
     }
     if ("sort" in button.dataset) activeSort = button.dataset.sort;
+    if (organizing) organizing = false;
     syncFilterLabels();
     persistMenuState();
     renderMenu(searchInput?.value || "");
+    syncOrganizeButton();
     lucide.createIcons();
   });
 }

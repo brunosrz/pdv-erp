@@ -265,10 +265,13 @@
         openPalette();
       } else if (event.key === "?") showHelp();
       else if (event.key === "Escape") closePalette();
-      else if (["1", "2", "3"].includes(event.key)) {
-        location.href = ["index.html", "menu.html", "profile.html"][
-          Number(event.key) - 1
-        ];
+      else if (["1", "2", "3", "4"].includes(event.key)) {
+        location.href = [
+          "index.html",
+          "menu.html",
+          "catalog.html",
+          "profile.html",
+        ][Number(event.key) - 1];
       } else if (event.key === "j" || event.key === "k") {
         const cards = [...document.querySelectorAll(".order")];
         if (!cards.length) return;

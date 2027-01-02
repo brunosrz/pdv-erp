@@ -87,6 +87,10 @@ export async function renderPage(event: any, page: string): Promise<string> {
       "https://restaurant.brunosrz.com/history",
     )
     .replaceAll(
+      "https://restaurant.brunosrz.com/catalog.html",
+      "https://restaurant.brunosrz.com/catalog",
+    )
+    .replaceAll(
       "https://restaurant.brunosrz.com/index.html",
       "https://restaurant.brunosrz.com/",
     );
@@ -132,6 +136,10 @@ const STORE_PAGES: Record<string, [string, string]> = {
   "history.html": [
     "restaurant_seo_history_label",
     "restaurant_seo_history_about",
+  ],
+  "catalog.html": [
+    "restaurant_seo_catalog_label",
+    "restaurant_seo_catalog_about",
   ],
   "editor.html": ["restaurant_seo_editor_label", "restaurant_seo_editor_about"],
   "new-item.html": [

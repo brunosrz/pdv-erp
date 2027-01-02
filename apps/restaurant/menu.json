@@ -34,6 +34,36 @@
       "darkness": 26
     }
   ],
+  "variantDefinitions": [
+    {
+      "id": "unico",
+      "label": "Único",
+      "labelKey": "restaurant_size_single",
+      "detail": "",
+      "color": "#303030"
+    },
+    {
+      "id": "broto",
+      "label": "Broto",
+      "labelKey": "restaurant_size_small",
+      "detail": "4 fatias",
+      "color": "#019ac9"
+    },
+    {
+      "id": "media",
+      "label": "Média",
+      "labelKey": "restaurant_size_medium",
+      "detail": "8 fatias",
+      "color": "#ff0059"
+    },
+    {
+      "id": "grande",
+      "label": "Grande",
+      "labelKey": "restaurant_size_large",
+      "detail": "12 fatias",
+      "color": "#00a589"
+    }
+  ],
   "optionGroups": [
     {
       "id": "adicionais-pizzas",
@@ -208,31 +238,6 @@
           "available": true
         }
       ]
-    },
-    {
-      "id": "divisao",
-      "title": "Divisão",
-      "labelKey": "restaurant_editor_division_label",
-      "kind": "choice",
-      "required": false,
-      "min": 0,
-      "max": 1,
-      "options": [
-        {
-          "id": "grande",
-          "title": "Grande",
-          "price": "0,00",
-          "image": "",
-          "available": true
-        },
-        {
-          "id": "media",
-          "title": "Média",
-          "price": "0,00",
-          "image": "",
-          "available": true
-        }
-      ]
     }
   ],
   "items": [
@@ -288,7 +293,8 @@
           "groupId": "combos-legado"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 2,
@@ -321,7 +327,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 3,
@@ -354,7 +361,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 4,
@@ -405,7 +413,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 5,
@@ -438,7 +447,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 6,
@@ -471,7 +481,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 7,
@@ -522,7 +533,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 8,
@@ -573,7 +585,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 9,
@@ -624,7 +637,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 10,
@@ -675,7 +689,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 11,
@@ -726,7 +741,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 12,
@@ -777,7 +793,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 13,
@@ -810,7 +827,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 14,
@@ -843,7 +861,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 15,
@@ -876,7 +895,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 16,
@@ -909,7 +929,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 17,
@@ -942,7 +963,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 18,
@@ -975,7 +997,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 19,
@@ -1008,7 +1031,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 20,
@@ -1041,7 +1065,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 21,
@@ -1074,7 +1099,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 22,
@@ -1107,7 +1133,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 23,
@@ -1140,7 +1167,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 24,
@@ -1173,7 +1201,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 25,
@@ -1206,7 +1235,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     },
     {
       "id": 26,
@@ -1239,7 +1269,8 @@
           "groupId": "bebidas"
         }
       ],
-      "components": []
+      "components": [],
+      "division": []
     }
   ]
 }

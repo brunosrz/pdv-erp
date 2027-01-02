@@ -95,3 +95,49 @@ test("variante livre chamada Grande não ganha detalhe inventado", async () => {
   assert.equal(item.variants[0].labelKey, "");
   assert.equal(item.variants[1].detail, "12 fatias");
 });
+
+test("definições de tamanho são donas de nome, detalhe e cor", async () => {
+  const storage = {};
+  const store = await loadStore(storage);
+  const catalog = await store.load();
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(catalog.variantDefinitions.map((d) => d.id))),
+    ["unico", "broto", "media", "grande"],
+  );
+  store.saveDefinitions([
+    ...catalog.variantDefinitions,
+    { id: "300g", label: "300g", labelKey: "", detail: "", color: "#123456" },
+  ]);
+  const reloaded = await store.load();
+  assert.ok(reloaded.variantDefinitions.some((d) => d.id === "300g"));
+  const pizza = reloaded.items.find((item) =>
+    item.variants.some((variant) => variant.id === "grande"),
+  );
+  const grande = pizza.variants.find((variant) => variant.id === "grande");
+  assert.equal(grande.detail, "12 fatias");
+  assert.equal(grande.color, "#00a589");
+});
+
+test("grupo divisao legado vira campo division e Desativado vira Indisponível", async () => {
+  const storage = {
+    menuOverrides: JSON.stringify({
+      2: {
+        status: ["Desativado"],
+        available: true,
+        optionGroups: [{ groupId: "divisao", optionIds: ["grande"] }],
+      },
+      3: { available: false, status: [] },
+    }),
+  };
+  const store = await loadStore(storage);
+  const catalog = await store.load();
+  const item2 = catalog.items.find((entry) => entry.id === 2);
+  assert.deepEqual(JSON.parse(JSON.stringify(item2.division)), ["Grande"]);
+  assert.ok(item2.status.includes("Indisponível"));
+  assert.equal(item2.available, false);
+  assert.ok(!item2.optionGroups.some((g) => g.groupId === "divisao"));
+  const item3 = catalog.items.find((entry) => entry.id === 3);
+  assert.ok(item3.status.includes("Indisponível"));
+  assert.equal(item3.available, false);
+  assert.ok(!catalog.optionGroups.some((g) => g.id === "divisao"));
+});

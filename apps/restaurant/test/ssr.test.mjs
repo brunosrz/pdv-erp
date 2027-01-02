@@ -35,7 +35,7 @@ const get = (url, headers = {}) =>
   fetch(`${base}${url}`, { headers, redirect: "manual" });
 
 test("build estatico sem Tailwind de navegador e com CSS compilado", async () => {
-  for (const page of ["index", "menu", "profile", "editor", "new-item", "order", "history"]) {
+  for (const page of ["index", "menu", "profile", "editor", "new-item", "order", "history", "catalog"]) {
     const html = await readFile(path.join(root, "dist", `${page}.html`), "utf8");
     assert.ok(!html.includes("tailwind-browser"), page);
     assert.ok(html.includes('href="css/app.css"'), page);

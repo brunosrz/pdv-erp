@@ -20,6 +20,10 @@ const STORE_PAGES = {
     "restaurant_seo_history_label",
     "restaurant_seo_history_about",
   ],
+  "catalog.html": [
+    "restaurant_seo_catalog_label",
+    "restaurant_seo_catalog_about",
+  ],
   "editor.html": ["restaurant_seo_editor_label", "restaurant_seo_editor_about"],
   "new-item.html": [
     "restaurant_seo_new_item_label",

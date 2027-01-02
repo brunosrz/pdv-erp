@@ -8,38 +8,36 @@ const activeClass = {
   Novidade: "bg-news",
   Promoção: "bg-promotion",
   Limitado: "bg-limited",
-  Desativado: "bg-black-5",
+  Indisponível: "bg-black-5",
+  Grande: "bg-size-large",
+  Média: "bg-size-medium",
 };
 // Seletores em grade são todos multi-seleção com array (JSON manda).
+// Editor usa o que foi definido na página de Definições: tamanhos,
+// adicionais, opcionais e combos se cadastram lá; aqui só se seleciona
+// e precifica. Seletores: Status, Tamanhos, Divisão, Sessão.
 const state = {
   status: [],
+  sizes: ["unico"],
+  division: [],
   section: [],
   kind:
     new URLSearchParams(location.search).get("kind") === "combo"
       ? "combo"
       : "item",
-  variants: [
-    {
-      id: "unico",
-      label: "Único",
-      labelKey: "restaurant_size_single",
-      detail: "",
-      color: "#303030",
-      price: "",
-      oldPrice: "",
-    },
-  ],
+  prices: {},
   optionGroups: [],
   components: [],
 };
 let catalogGroups = [];
+let variantDefinitions = [];
 let catalogItems = [];
 const asArray = (value) =>
   Array.isArray(value) ? value : value ? [value] : [];
 let baseItem = null;
 
 const grids = [...document.querySelectorAll(".selector-grid")];
-const groupNames = ["status", "section"];
+const groupNames = ["status", "sizes", "division", "section"];
 grids.forEach((grid, index) => {
   grid.dataset.group = groupNames[index];
   grid.querySelectorAll(".selector-option").forEach((button) => {
@@ -74,6 +72,24 @@ function buildSectionOptions() {
   });
 }
 
+const definitionLabel = (definition) =>
+  definition.labelKey ? t(definition.labelKey) : definition.label;
+function buildSizeOptions() {
+  const grid = grids[groupNames.indexOf("sizes")];
+  if (!grid) return;
+  grid.innerHTML = variantDefinitions
+    .map(
+      (definition) =>
+        `<button type="button" class="selector-option flex flex-row justify-center items-center px-4 gap-1 w-full h-[30px] border-0 rounded-md font-mulish font-bold text-[15px] text-text-primary-dark cursor-pointer box-border bg-black-4" data-value="${escHtml(definition.id)}"><span></span></button>`,
+    )
+    .join("");
+  grid.querySelectorAll(".selector-option").forEach((button, index) => {
+    button.querySelector("span").textContent = definitionLabel(
+      variantDefinitions[index],
+    );
+  });
+}
+
 function paintSelectors() {
   for (const grid of grids) {
     const group = grid.dataset.group;
@@ -85,7 +101,14 @@ function paintSelectors() {
       for (const cls of Object.values(activeClass))
         button.classList.remove(cls);
       button.classList.remove("bg-black-4");
-      if (group === "section") {
+      if (group === "sizes") {
+        const definition = variantDefinitions.find(
+          (entry) => entry.id === value,
+        );
+        button.style.backgroundColor = active ? definition?.color || "" : "";
+        button.style.color = "";
+        if (!active) button.classList.add("bg-black-4");
+      } else if (group === "section") {
         // Cor da sessão representa a sessão no seletor: chip ativo na
         // cor dela, texto claro ou escuro pelo contraste da cor.
         const section = menuSections.find((entry) => entry.id === value);
@@ -149,121 +172,38 @@ const variantLabel = (variant) =>
 const groupLabel = (group) =>
   group.labelKey ? t(group.labelKey) : group.title;
 
-function kindField() {
-  const box = document.querySelector(".editor__kind");
-  if (!box) return;
-  box.innerHTML = `<h2>${t("restaurant_editor_kind_label")}</h2><div class="grid grid-cols-2 gap-2.5">${[
-    "item",
-    "combo",
-  ]
-    .map(
-      (kind) =>
-        `<button type="button" data-kind="${kind}" aria-pressed="${state.kind === kind}" class="h-[30px] cursor-pointer rounded-md border-0 font-mulish text-[15px] font-bold text-text-primary-dark ${state.kind === kind ? "bg-accent-soft" : "bg-black-4"}">${t(kind === "combo" ? "restaurant_editor_kind_combo" : "restaurant_editor_kind_item")}</button>`,
-    )
-    .join("")}</div>`;
-  box.querySelectorAll("[data-kind]").forEach((button) =>
-    button.addEventListener("click", () => {
-      state.kind = button.dataset.kind;
-      kindField();
-      componentFields();
-    }),
-  );
-}
-
-// Variantes livres: lista editável do item (nome, detalhe, cor, preços
-// com máscara 00,00). Lanche ganha 300g/500g; pizza mantém as suas.
+// Preços por tamanho selecionado, na ordem das definições. Nome, detalhe
+// e cor vêm da definição — aqui só preço normal e promocional.
 function priceFields() {
   const box = document.querySelector(".editor__variants");
-  box.innerHTML =
-    state.variants
-      .map(
-        (
-          variant,
-          index,
-        ) => `<div class="flex flex-col gap-3" data-variant="${index}">
-        <div class="flex items-center justify-between gap-3">
-          <h2 class="m-0">${escHtml(variantLabel(variant))}${variant.detail ? ` - ${escHtml(variant.detail)}` : ""}</h2>
-          <span class="flex gap-2">
-            <button type="button" data-variant-move="-1" ${index === 0 ? "disabled" : ""} aria-label="${escHtml(t("restaurant_catalog_move_up", variantLabel(variant)))}" class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-black-4 font-bold text-text-primary-dark disabled:opacity-35">↑</button>
-            <button type="button" data-variant-move="1" ${index === state.variants.length - 1 ? "disabled" : ""} aria-label="${escHtml(t("restaurant_catalog_move_down", variantLabel(variant)))}" class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-black-4 font-bold text-text-primary-dark disabled:opacity-35">↓</button>
-            <button type="button" data-variant-remove ${state.variants.length === 1 ? "disabled" : ""} aria-label="${escHtml(t("restaurant_editor_variant_remove"))}" class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-black-4 font-bold text-danger disabled:opacity-35">×</button>
-          </span>
-        </div>
-        <div class="grid grid-cols-2 gap-[25px]">
-          <label class="${fieldClass}"><span>${t("restaurant_editor_variant_name_label")}</span><input data-variant-field="label" value="${escHtml(variantLabel(variant))}" /></label>
-          <label class="${fieldClass}"><span>${t("restaurant_editor_variant_detail_label")}</span><input data-variant-field="detail" value="${escHtml(variant.detail)}" /></label>
-        </div>
-        <label class="${fieldClass}"><span>${t("restaurant_editor_variant_color_label")}</span><span class="flex items-center gap-3"><input type="color" data-variant-field="color" value="${escHtml(variant.color || "#fca336")}" class="h-9 w-14 cursor-pointer rounded border-0 bg-transparent p-0" /><input data-variant-field="colorHex" value="${escHtml(variant.color || "#fca336")}" spellcheck="false" class="uppercase" /></span></label>
+  const selected = variantDefinitions.filter((definition) =>
+    state.sizes.includes(definition.id),
+  );
+  box.innerHTML = selected
+    .map((definition) => {
+      const price = state.prices[definition.id] || {};
+      return `<div class="flex flex-col gap-3" data-variant="${escHtml(definition.id)}">
+        <h2 class="m-0">${escHtml(definitionLabel(definition))}${definition.detail ? ` - ${escHtml(definition.detail)}` : ""}</h2>
         <div class="editor__prices flex gap-[25px] w-full max-w-full box-border h-auto [&>*]:flex-1 [&>*]:min-w-0">
-          <label class="${fieldClass}"><span>${t("restaurant_editor_regular_price_label")}</span><input inputmode="numeric" autocomplete="off" data-price-kind="oldPrice" value="R$ ${maskMoney(moneyCents(variant.oldPrice || variant.price))}" /></label>
-          <label class="${fieldClass}"><span>${t("restaurant_editor_promotional_price_label")}</span><input class="!text-accent-soft font-bold" inputmode="numeric" autocomplete="off" data-price-kind="price" value="R$ ${maskMoney(moneyCents(variant.price))}" /></label>
+          <label class="${fieldClass}"><span>${t("restaurant_editor_regular_price_label")}</span><input inputmode="numeric" autocomplete="off" data-price-kind="oldPrice" value="R$ ${maskMoney(moneyCents(price.oldPrice || price.price))}" /></label>
+          <label class="${fieldClass}"><span>${t("restaurant_editor_promotional_price_label")}</span><input class="!text-accent-soft font-bold" inputmode="numeric" autocomplete="off" data-price-kind="price" value="R$ ${maskMoney(moneyCents(price.price))}" /></label>
         </div>
-      </div>`,
-      )
-      .join("") +
-    `<button type="button" id="add-variant" class="cursor-pointer self-start border-0 bg-transparent px-2 py-2 font-mulish font-bold text-accent">+ ${t("restaurant_editor_variant_add")}</button>`;
+      </div>`;
+    })
+    .join("");
   box.querySelectorAll("[data-variant]").forEach((row) => {
-    const index = Number(row.dataset.variant);
-    row.querySelectorAll("[data-variant-field]").forEach((input) =>
-      input.addEventListener("input", () => {
-        const fieldName = input.dataset.variantField;
-        if (fieldName === "label") {
-          state.variants[index].label = input.value;
-          state.variants[index].labelKey = "";
-          if (!state.variants[index].id || state.variants[index].id === "unico")
-            state.variants[index].id = window.restaurantMenu.slug(input.value);
-        } else if (fieldName === "color" || fieldName === "colorHex") {
-          state.variants[index].color = input.value;
-          row
-            .querySelectorAll(
-              "[data-variant-field='color'],[data-variant-field='colorHex']",
-            )
-            .forEach((entry) => {
-              if (entry !== input && /^#[0-9a-f]{6}$/i.test(input.value))
-                entry.value = input.value;
-            });
-        } else state.variants[index][fieldName] = input.value;
-      }),
-    );
+    const id = row.dataset.variant;
     row.querySelectorAll("[data-price-kind]").forEach((input) =>
       input.addEventListener("input", () => {
         const digits = input.value.replace(/\D/g, "").slice(0, 9);
         const cents = Number(digits) || 0;
         input.value = `R$ ${maskMoney(cents)}`;
         input.setSelectionRange(input.value.length, input.value.length);
-        state.variants[index][input.dataset.priceKind] = canonicalMoney(cents);
+        state.prices[id] = state.prices[id] || {};
+        state.prices[id][input.dataset.priceKind] = canonicalMoney(cents);
         refreshErrors();
       }),
     );
-    row.querySelectorAll("[data-variant-move]").forEach((button) =>
-      button.addEventListener("click", () => {
-        const target = index + Number(button.dataset.variantMove);
-        [state.variants[index], state.variants[target]] = [
-          state.variants[target],
-          state.variants[index],
-        ];
-        priceFields();
-      }),
-    );
-    row
-      .querySelector("[data-variant-remove]")
-      ?.addEventListener("click", () => {
-        state.variants.splice(index, 1);
-        priceFields();
-        refreshErrors();
-      });
-  });
-  box.querySelector("#add-variant").addEventListener("click", () => {
-    state.variants.push({
-      id: `variante-${Date.now()}`,
-      label: "",
-      labelKey: "",
-      detail: "",
-      color: "#fca336",
-      price: "",
-      oldPrice: "",
-    });
-    priceFields();
   });
 }
 
@@ -402,6 +342,7 @@ for (const grid of grids) {
       ? state[group].filter((entry) => entry !== value)
       : [...state[group], value];
     paintSelectors();
+    if (group === "sizes") priceFields();
     refreshErrors();
   });
 }
@@ -460,6 +401,27 @@ uploadModal?.addEventListener("click", (event) => {
 imageBox?.addEventListener("click", (event) => {
   if (event.target.closest("button") || !imageBox.dataset.image) return;
   Fancybox.show([{ src: imageBox.dataset.image, type: "image" }]);
+});
+
+// Copiar dentro do editor: cópia profunda logo após o original, abre a
+// cópia pra editar sem tocar no original.
+const duplicateButton = document.querySelector(".editor__duplicate");
+if (isNewItem && duplicateButton) {
+  duplicateButton.disabled = true;
+  duplicateButton.classList.add("opacity-50", "cursor-not-allowed");
+}
+duplicateButton?.addEventListener("click", () => {
+  if (isNewItem || !baseItem) return;
+  const copy = JSON.parse(JSON.stringify(baseItem));
+  copy.id =
+    Math.max(1000, ...catalogItems.map((entry) => Number(entry.id) || 0)) + 1;
+  copy.title = `${baseItem.title} ${t("restaurant_menu_copy_suffix")}`;
+  copy.sectionOrder = { ...(copy.sectionOrder || {}) };
+  for (const sectionId of asArray(copy.section))
+    copy.sectionOrder[sectionId] =
+      (copy.sectionOrder[sectionId] ?? baseItem.id) + 0.5;
+  window.restaurantMenu.saveItem(copy, true);
+  location.href = `editor.html?id=${copy.id}`;
 });
 
 // Excluir com confirmação. Item novo ainda não existe: botão desabilitado.
@@ -537,18 +499,9 @@ function missingFields() {
       mark: descriptionInput()?.closest(".editor__field"),
       focus: descriptionInput(),
     });
-  const labeledVariants = state.variants.filter((variant) =>
-    variant.label.trim(),
-  );
-  const variantLabels = labeledVariants.map((variant) =>
-    variant.label.trim().toLowerCase(),
-  );
   if (
-    !labeledVariants.length ||
-    labeledVariants.some(
-      (variant) => priceValue(effectivePrice(variant)) <= 0,
-    ) ||
-    new Set(variantLabels).size !== variantLabels.length
+    !state.sizes.length ||
+    state.sizes.some((id) => priceValue(effectivePrice(state.prices[id])) <= 0)
   )
     missing.push({
       label: t("restaurant_editor_missing_variant"),
@@ -615,20 +568,23 @@ document.querySelector(".editor__save")?.addEventListener("click", () => {
     return;
   }
   const title = titleInput().value.trim();
-  const variants = state.variants
-    .filter((variant) => variant.label.trim())
-    .map((variant) => ({
-      id: variant.id || window.restaurantMenu.slug(variant.label),
-      label: variant.label.trim(),
-      labelKey: variant.labelKey || "",
-      detail: variant.detail || "",
-      color: variant.color || "#fca336",
-      price: effectivePrice(variant),
-      oldPrice:
-        priceValue(variant.oldPrice) > priceValue(effectivePrice(variant))
-          ? variant.oldPrice
-          : "",
-    }));
+  const variants = variantDefinitions
+    .filter((definition) => state.sizes.includes(definition.id))
+    .map((definition) => {
+      const price = state.prices[definition.id] || {};
+      return {
+        id: definition.id,
+        label: definition.label,
+        labelKey: definition.labelKey || "",
+        detail: definition.detail || "",
+        color: definition.color || "#fca336",
+        price: effectivePrice(price),
+        oldPrice:
+          priceValue(price.oldPrice) > priceValue(effectivePrice(price))
+            ? price.oldPrice
+            : "",
+      };
+    });
   const item = {
     ...(baseItem || {}),
     id: isNewItem
@@ -641,7 +597,8 @@ document.querySelector(".editor__save")?.addEventListener("click", () => {
     image: imageBox.dataset.image,
     section: state.section,
     status: state.status,
-    available: baseItem?.available !== false,
+    division: state.division,
+    available: !state.status.includes("Indisponível"),
     sectionOrder: baseItem?.sectionOrder || {},
     variants,
     optionGroups: state.optionGroups,
@@ -659,11 +616,12 @@ async function loadItem() {
   ]);
   menuSections = menu.sections;
   catalogGroups = menu.optionGroups || [];
+  variantDefinitions = menu.variantDefinitions || [];
   catalogItems = menu.items;
   buildSectionOptions();
+  buildSizeOptions();
   if (isNewItem) {
     paintSelectors();
-    kindField();
     priceFields();
     groupFields();
     componentFields();
@@ -678,12 +636,18 @@ async function loadItem() {
     baseItem.description || "";
   state.status = asArray(baseItem.status);
   state.section = asArray(baseItem.section);
+  state.division = asArray(baseItem.division);
   state.kind = baseItem.kind || "item";
-  state.variants = JSON.parse(JSON.stringify(baseItem.variants || []));
+  state.sizes = (baseItem.variants || []).map((variant) => variant.id);
+  state.prices = Object.fromEntries(
+    (baseItem.variants || []).map((variant) => [
+      variant.id,
+      { price: variant.price || "", oldPrice: variant.oldPrice || "" },
+    ]),
+  );
   state.optionGroups = JSON.parse(JSON.stringify(baseItem.optionGroups || []));
   state.components = JSON.parse(JSON.stringify(baseItem.components || []));
   paintSelectors();
-  kindField();
   priceFields();
   groupFields();
   componentFields();
@@ -691,8 +655,8 @@ async function loadItem() {
 loadItem();
 addEventListener("restaurant-locale", () => {
   buildSectionOptions();
+  buildSizeOptions();
   paintSelectors();
-  kindField();
   if (document.querySelector(".editor__variants")?.children.length) {
     priceFields();
     groupFields();

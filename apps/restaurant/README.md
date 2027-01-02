@@ -77,10 +77,17 @@ Sem cookie vale o padrão: Sabores da Canastra, escuro, pt-BR, Galaxy
 S21 FE. SEO continua absoluto para `restaurant.brunosrz.com`
 (canonical, Open Graph, Twitter, JSON-LD, `robots.txt`, `sitemap.xml`
 servidos como estáticos). O `menu.json` é dono do cardápio inteiro:
-`sections`, `optionGroups` (adicionais/opcionais cadastráveis com
-obrigatório/mín/máx) e `items` (variantes livres com nome/detalhe/cor/
-preço, combos com componentes, esgotado e ordem por sessão), que
-referenciam sessão, grupo e opção pelo `id`. O JS e o SSR geram primeiro as sessões, na ordem, e cada uma já
+`sections`, `variantDefinitions` (tamanhos cadastráveis com
+nome/detalhe/cor), `optionGroups` (adicionais/opcionais cadastráveis
+com obrigatório/mín/máx) e `items` (preço por tamanho definido,
+divisão, combos com componentes, status Indisponível e ordem por
+sessão), que referenciam sessão, tamanho, grupo e opção pelo `id`.
+Tamanhos, adicionais, opcionais e combos se cadastram na página
+Definições (aba na appbar ao lado do Cardápio); o editor do item só
+usa o que já foi definido (Status/Tamanhos/Divisão/Sessão, preços por
+tamanho, copiar e indisponível dentro do editor). Reorganizar itens é
+pelo modo Organizar do cardápio: ativa, arrasta pela alça no canto
+inferior direito da imagem e confirma ou cancela. O JS e o SSR geram primeiro as sessões, na ordem, e cada uma já
 nasce com os itens que recebe; sessão vazia existe porque está no
 JSON. No Perfil (célula Cardápio) o restaurante cria, renomeia,
 reordena e exclui sessões e define cor (roda de cor + hex), imagem e
@@ -91,7 +98,7 @@ itens é bloqueado até mover os itens. O cardápio também vem
 renderizado no servidor a partir do `menu.json` (sessões e itens,
 tamanho Média, idioma do cookie); o navegador rerenderiza por cima com
 overrides, itens criados e busca/filtro/ordenação salvos. As rotas públicas são limpas (`/`, `/menu`,
-`/profile`, `/editor`, `/new-item`, `/order`, `/history`); as antigas com `.html`
+`/profile`, `/catalog`, `/editor`, `/new-item`, `/order`, `/history`); as antigas com `.html`
 redirecionam 301 para a limpa preservando a query, e rota inexistente
 devolve uma página 404 da loja. Assets têm cache por tipo (CSS 1h com
 revalidação, fontes 30d, brand/public 7d) e as respostas levam

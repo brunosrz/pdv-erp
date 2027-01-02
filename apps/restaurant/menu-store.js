@@ -55,6 +55,17 @@
     };
   }
 
+  function normalizeDefinition(definition, index) {
+    if (!definition?.label) return null;
+    return {
+      id: String(definition.id || slug(definition.label) || `tamanho-${index}`),
+      label: String(definition.label),
+      labelKey: definition.labelKey || "",
+      detail: String(definition.detail || ""),
+      color: definition.color || "#fca336",
+    };
+  }
+
   function normalizeGroup(group, index) {
     if (!group?.title) return null;
     return {
@@ -75,12 +86,18 @@
     };
   }
 
-  function migrateItem(raw, groups) {
+  function migrateItem(raw, groups, definitions = []) {
     const item = { ...raw };
     item.kind = item.kind === "combo" ? "combo" : "item";
     item.section = asArray(item.section);
-    item.status = asArray(item.status);
-    item.available = item.available !== false;
+    // "Desativado" virou "Indisponível": mesmo status, texto novo.
+    item.status = asArray(item.status).map((status) =>
+      status === "Desativado" ? "Indisponível" : status,
+    );
+    if (item.available === false && !item.status.includes("Indisponível"))
+      item.status.push("Indisponível");
+    item.available = !item.status.includes("Indisponível");
+    item.division = asArray(item.division);
     item.sectionOrder =
       item.sectionOrder && typeof item.sectionOrder === "object"
         ? item.sectionOrder
@@ -98,7 +115,19 @@
           0,
         ),
       ];
-    item.variants = variants;
+    item.variants = variants.map((variant) => {
+      const definition = definitions.find((entry) => entry.id === variant.id);
+      return definition
+        ? {
+            ...variant,
+            label: definition.label,
+            labelKey: definition.labelKey,
+            detail: definition.detail,
+            color: definition.color,
+            size: definition.label,
+          }
+        : variant;
+    });
     item.price = variants[0]?.price || item.price || "";
     item.oldPrice = variants[0]?.oldPrice || item.oldPrice || "";
     if (!Array.isArray(item.optionGroups) || item.extras) {
@@ -114,11 +143,22 @@
             .map((option) => option.id);
         item.optionGroups.push(entry);
       }
-      if (asArray(item.division).length)
-        item.optionGroups.push({
-          groupId: "divisao",
-          optionIds: asArray(item.division).map(slug),
-        });
+      // divisão legada em grupo não entra: vira campo division abaixo
+    }
+    const divisionGroup = asArray(item.optionGroups).find(
+      (entry) => entry.groupId === "divisao",
+    );
+    if (divisionGroup) {
+      const labels = { grande: "Grande", media: "Média" };
+      item.division = [
+        ...new Set([
+          ...item.division,
+          ...(divisionGroup.optionIds || []).map((id) => labels[id] || id),
+        ]),
+      ];
+      item.optionGroups = item.optionGroups.filter(
+        (entry) => entry.groupId !== "divisao",
+      );
     }
     return item;
   }
@@ -134,11 +174,23 @@
     )
       .map(normalizeGroup)
       .filter(Boolean);
+    const storedDefinitions = readJson("menuVariantDefinitions", null);
+    const definitions = (
+      Array.isArray(storedDefinitions)
+        ? storedDefinitions
+        : data.variantDefinitions || []
+    )
+      .map(normalizeDefinition)
+      .filter(Boolean);
     const overrides = readJson("menuOverrides", {});
     const created = readJson("menuNewItems", []);
     const items = [...asArray(data.items), ...asArray(created)]
       .map((item) =>
-        migrateItem({ ...item, ...(overrides[item.id] || {}) }, groups),
+        migrateItem(
+          { ...item, ...(overrides[item.id] || {}) },
+          groups,
+          definitions,
+        ),
       )
       .map((item) => ({
         ...item,
@@ -146,7 +198,13 @@
           sectionsApi ? sectionsApi.idOf(sections, value) : value,
         ),
       }));
-    return { version: 2, sections, optionGroups: groups, items };
+    return {
+      version: 2,
+      sections,
+      variantDefinitions: definitions,
+      optionGroups: groups,
+      items,
+    };
   }
 
   function load() {
@@ -170,12 +228,22 @@
     if (cache) cache = { ...cache, optionGroups: clean };
     dispatchEvent(new Event("restaurant-catalog"));
   }
+  function saveDefinitions(definitions) {
+    const clean = definitions.map(normalizeDefinition).filter(Boolean);
+    localStorage.setItem("menuVariantDefinitions", JSON.stringify(clean));
+    if (cache) cache = { ...cache, variantDefinitions: clean };
+    dispatchEvent(new Event("restaurant-catalog"));
+    return clean;
+  }
   function saveItem(item, isNew) {
-    const clean = migrateItem(item, cache?.optionGroups || []);
+    const clean = migrateItem(
+      item,
+      cache?.optionGroups || [],
+      cache?.variantDefinitions || [],
+    );
     delete clean.extras;
     delete clean.extraDetails;
     delete clean.sizes;
-    delete clean.division;
     delete clean.drinks;
     delete clean.combos;
     clean.variants = clean.variants.map(({ size, ...variant }) => variant);
@@ -222,6 +290,8 @@
     migrateItem,
     normalizeGroup,
     saveGroups,
+    saveDefinitions,
+    normalizeDefinition,
     saveItem,
     patchItem,
     invalidate,

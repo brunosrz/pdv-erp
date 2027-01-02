@@ -161,7 +161,7 @@ async function generateOrders() {
       item.title !== "Item do cardápio" &&
       item.available !== false &&
       !item.deleted &&
-      !(item.status || []).includes("Desativado"),
+      !(item.status || []).includes("Indisponível"),
   );
   let orders = orderStore.loadOrders();
   if (!orders) {

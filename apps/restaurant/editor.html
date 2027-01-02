@@ -84,7 +84,7 @@ if (localStorage.getItem('theme') !== 'light') document.body.classList.add('dark
 
       >
         <button class="editor__edit static h-8 border-0 rounded-md py-2 px-3 font-mulish font-bold leading-none inline-flex items-center box-border bg-text-primary-dark text-text-primary cursor-pointer"><span data-i18n="restaurant_editor_edit_button">✎ Editar</span></button
-        ><button class="editor__delete static h-8 border-0 rounded-md py-2 px-3 font-mulish font-bold leading-none inline-flex items-center box-border bg-news text-text-primary-dark cursor-pointer"><span data-i18n="restaurant_editor_delete_item_button">× Excluir Item</span></button>
+        ><button class="editor__duplicate static h-8 border-0 rounded-md py-2 px-3 font-mulish font-bold leading-none inline-flex items-center box-border bg-text-primary-dark text-text-primary cursor-pointer"><span data-i18n="restaurant_editor_duplicate_button">⧉ Copiar</span></button><button class="editor__delete static h-8 border-0 rounded-md py-2 px-3 font-mulish font-bold leading-none inline-flex items-center box-border bg-news text-text-primary-dark cursor-pointer"><span data-i18n="restaurant_editor_delete_item_button">× Excluir Item</span></button>
       </div>
       <form class="editor__form flex flex-col gap-5 pt-6 px-5 pb-[84px] box-border -mt-6 relative rounded-t-3xl bg-background-secondary dark:bg-background-secondary-dark @min-[600px]:w-[min(900px,100%)] @min-[600px]:self-center @min-[600px]:pt-8 @min-[600px]:px-16 @min-[600px]:pb-24 desktop:mt-0 desktop:rounded-none [&_h2]:m-0 [&_h2]:font-josefin [&_h2]:font-bold [&_h2]:text-[22px] [&_h2]:leading-[22px] [&_h2]:text-text-primary dark:[&_h2]:text-text-primary-dark">
         <label class="editor__field flex flex-col gap-3 border-2 border-solid border-text-primary rounded-xl p-3 bg-text-primary-dark w-full max-w-full box-border h-auto dark:bg-background-primary-dark dark:border-text-primary-dark dark:text-text-primary-dark [&_input]:bg-transparent [&_input]:border-0 [&_input]:text-text-primary dark:[&_input]:text-text-primary-dark [&_input]:font-inherit [&_textarea]:bg-transparent [&_textarea]:border-0 [&_textarea]:text-text-primary dark:[&_textarea]:text-text-primary-dark [&_textarea]:font-inherit"
@@ -95,14 +95,21 @@ if (localStorage.getItem('theme') !== 'light') document.body.classList.add('dark
           ><textarea rows="3">
 Molho de tomate, mussarela, frango, catupiry, azeitona e orégano. Acompanha uma bebida da sua preferência.</textarea>
         </label>
-        <div class="editor__kind"></div><div class="editor__variants flex flex-col gap-5"></div>
+        <div class="editor__variants flex flex-col gap-5"></div>
         <h2><span data-i18n="restaurant_editor_status_label">Status</span></h2>
         <div class="selector-grid grid grid-cols-2 gap-2.5 w-full">
           <button class="selector-option flex flex-row justify-center items-center px-4 gap-1 w-full h-[30px] border-0 rounded-md font-mulish font-bold text-[15px] text-text-primary-dark cursor-pointer box-border disabled:bg-black-4 disabled:cursor-not-allowed selector-option--disabled bg-black-4"><span data-i18n="restaurant_status_news" data-value="Novidade">Novidade</span></button
           ><button class="selector-option flex flex-row justify-center items-center px-4 gap-1 w-full h-[30px] border-0 rounded-md font-mulish font-bold text-[15px] text-text-primary-dark cursor-pointer box-border disabled:bg-black-4 disabled:cursor-not-allowed selector-option--promotion bg-promotion"><span data-i18n="restaurant_status_promotion" data-value="Promoção">Promoção</span></button
           ><button class="selector-option flex flex-row justify-center items-center px-4 gap-1 w-full h-[30px] border-0 rounded-md font-mulish font-bold text-[15px] text-text-primary-dark cursor-pointer box-border disabled:bg-black-4 disabled:cursor-not-allowed selector-option--disabled bg-black-4"><span data-i18n="restaurant_status_limited" data-value="Limitado">Limitado</span></button
-          ><button class="selector-option flex flex-row justify-center items-center px-4 gap-1 w-full h-[30px] border-0 rounded-md font-mulish font-bold text-[15px] text-text-primary-dark cursor-pointer box-border disabled:bg-black-4 disabled:cursor-not-allowed selector-option--disabled bg-black-4"><span data-i18n="restaurant_status_disabled" data-value="Desativado">Desativado</span>
+          ><button class="selector-option flex flex-row justify-center items-center px-4 gap-1 w-full h-[30px] border-0 rounded-md font-mulish font-bold text-[15px] text-text-primary-dark cursor-pointer box-border disabled:bg-black-4 disabled:cursor-not-allowed selector-option--disabled bg-black-4"><span data-i18n="restaurant_status_unavailable" data-value="Indisponível">Indisponível</span>
           </button>
+        </div>
+        <h2><span data-i18n="restaurant_editor_sizes_label">Tamanhos</span></h2>
+        <div class="selector-grid editor__sizes grid grid-cols-2 gap-2.5 w-full"></div>
+        <h2><span data-i18n="restaurant_editor_division_label">Divisão</span></h2>
+        <div class="selector-grid grid grid-cols-2 gap-2.5 w-full">
+          <button class="selector-option flex flex-row justify-center items-center px-4 gap-1 w-full h-[30px] border-0 rounded-md font-mulish font-bold text-[15px] text-text-primary-dark cursor-pointer box-border bg-black-4"><span data-i18n="restaurant_size_large" data-value="Grande">Grande</span></button
+          ><button class="selector-option flex flex-row justify-center items-center px-4 gap-1 w-full h-[30px] border-0 rounded-md font-mulish font-bold text-[15px] text-text-primary-dark cursor-pointer box-border bg-black-4"><span data-i18n="restaurant_size_medium" data-value="Média">Média</span></button>
         </div>
         <h2><span data-i18n="restaurant_editor_section_label">Sessão</span></h2>
         <div class="selector-grid grid grid-cols-2 gap-2.5 w-full">
