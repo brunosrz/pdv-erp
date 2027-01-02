@@ -196,7 +196,9 @@ body.device-frame .profile-content {
       transform 120ms ease,
       opacity 150ms ease;
   }
-  button:active,
+  /* Item do menu do seletor fica fora: encolher no clique revela o
+     fundo branco do menu nas laterais do destaque. */
+  button:active:not(.device-menu button),
   .app-bar__item:active,
   .add-item:active {
     transform: scale(0.97);
