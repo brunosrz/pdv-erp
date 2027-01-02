@@ -35,6 +35,9 @@ export default defineNitroConfig({
         "cache-control": "public, max-age=604800, stale-while-revalidate=86400",
       },
     },
+    "/sw.js": {
+      headers: { "cache-control": "no-cache" },
+    },
     "/**": {
       headers: {
         "x-content-type-options": "nosniff",

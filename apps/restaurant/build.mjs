@@ -24,6 +24,8 @@ const files = [
   "orders.js",
   "profile.js",
   "sections.js",
+  "pwa.js",
+  "sw.js",
   "menu.json",
   "robots.txt",
   "sitemap.xml",
@@ -31,7 +33,7 @@ const files = [
   "social-card.png",
   "social-card.svg",
 ];
-const directories = ["brand", "fonts", "messages", "public"];
+const directories = ["brand", "fonts", "icons", "messages", "public"];
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(path.join(dist, "css"), { recursive: true });

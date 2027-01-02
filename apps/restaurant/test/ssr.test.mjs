@@ -52,7 +52,7 @@ test("rota limpa do cardapio com itens e canonical no servidor", async () => {
   assert.ok(html.includes("Destaques"));
   assert.ok(html.includes('data-section-id="destaques"'));
   assert.ok(!html.includes("box-shadow:inset 0 -4px"));
-  assert.ok(html.includes("linear-gradient(rgba(0,0,0,0.26)"));
+  assert.ok(html.includes("--veil-alpha:0.26"));
   assert.ok(
     html.includes(
       'rel="canonical" href="https://restaurant.brunosrz.com/menu"',
@@ -60,6 +60,8 @@ test("rota limpa do cardapio com itens e canonical no servidor", async () => {
   );
   assert.ok(html.includes('class="dark device-frame"'));
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.ok(html.includes('src="pwa.js"'));
+  assert.ok(!html.includes("skeleton-card"));
 });
 
 test("rota .html redireciona 301 pra limpa preservando query", async () => {
