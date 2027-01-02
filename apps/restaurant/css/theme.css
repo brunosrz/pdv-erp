@@ -255,3 +255,35 @@ body.device-frame .profile-content {
     }
   }
 }
+
+/* Slider de canal do picker: gradiente de preview vem inline do JS;
+   aqui só a forma da trilha e do polegar. */
+.channel-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  border-radius: 6px;
+  border: 2px solid var(--color-gray-3);
+  cursor: pointer;
+}
+body.dark .channel-slider {
+  border-color: var(--color-black-5);
+}
+.channel-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 24px;
+  border-radius: 4px;
+  background: var(--color-paper);
+  border: 2px solid var(--color-black-1);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+.channel-slider::-moz-range-thumb {
+  width: 10px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--color-paper);
+  border: 2px solid var(--color-black-1);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}

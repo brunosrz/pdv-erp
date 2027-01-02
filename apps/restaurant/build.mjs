@@ -24,7 +24,7 @@ const files = [
   "orders.js",
   "profile.js",
   "sections.js",
-  "color-wheel.js",
+  "color-picker.js",
   "menu.json",
   "robots.txt",
   "sitemap.xml",
@@ -47,6 +47,10 @@ for (const directory of directories) {
   });
 }
 await cp(path.join(root, "css/fonts.css"), path.join(dist, "css/fonts.css"));
+await cp(
+  path.join(root, "node_modules/@jaames/iro/dist/iro.min.js"),
+  path.join(dist, "vendor/iro.min.js"),
+);
 await cp(path.join(root, "vendor"), path.join(dist, "vendor"), {
   recursive: true,
   filter: (source) => path.basename(source) !== "tailwind-browser.js",

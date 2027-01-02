@@ -16,5 +16,8 @@
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",
     "nitropack": "2.14.0"
+  },
+  "dependencies": {
+    "@jaames/iro": "^5.5.2"
   }
 }

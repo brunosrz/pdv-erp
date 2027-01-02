@@ -87,7 +87,7 @@ function paintSelectors() {
         const section = menuSections.find((entry) => entry.id === value);
         button.style.backgroundColor = active ? section?.color || "" : "";
         if (active && section?.color) {
-          const value255 = parseInt(section.color.slice(1), 16);
+          const value255 = parseInt(section.color.slice(1, 7), 16);
           const luminance =
             (0.299 * ((value255 >> 16) & 255) +
               0.587 * ((value255 >> 8) & 255) +

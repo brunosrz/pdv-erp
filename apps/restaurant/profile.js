@@ -902,7 +902,7 @@ function openSectionEdit(id) {
         ${field(
           t("restaurant_profile_menu_sections_color_label"),
           `<div class="flex flex-col gap-3">
-            <div id="section-color-wheel"></div>
+            <div id="section-color-picker"></div>
             <input id="section-color-hex" type="text" value="${esc(draft.color)}" spellcheck="false" aria-label="Hex" class="${inputClass} uppercase" />
           </div>`,
         )}
@@ -991,12 +991,19 @@ function bindSectionEdit() {
     paintSectionPreview();
   });
   const hexInput = editEl.querySelector("#section-color-hex");
-  const colorWheel = window.restaurantColorWheel.createColorWheel(
-    editEl.querySelector("#section-color-wheel"),
+  const colorPicker = window.restaurantColorPicker.createColorPicker(
+    editEl.querySelector("#section-color-picker"),
     {
       color: draft.color,
-      wheelLabel: t("restaurant_profile_menu_sections_color_wheel_label"),
-      brightnessLabel: t("restaurant_profile_menu_sections_brightness_label"),
+      labels: {
+        red: t("restaurant_profile_menu_sections_red_label"),
+        green: t("restaurant_profile_menu_sections_green_label"),
+        blue: t("restaurant_profile_menu_sections_blue_label"),
+        alpha: t("restaurant_profile_menu_sections_alpha_label"),
+        hue: t("restaurant_profile_menu_sections_hue_label"),
+        saturation: t("restaurant_profile_menu_sections_saturation_label"),
+        value: t("restaurant_profile_menu_sections_value_label"),
+      },
       onChange: (hex) => {
         draft.color = hex;
         hexInput.value = hex;
@@ -1011,7 +1018,7 @@ function bindSectionEdit() {
     );
     if (normalized) {
       draft.color = normalized;
-      colorWheel.setColor(normalized);
+      colorPicker.setColor(normalized);
       feedback.textContent = "";
       paintSectionPreview();
     }
