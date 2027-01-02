@@ -109,6 +109,29 @@ function paintSelectors() {
   }
 }
 
+// Mascara monetaria: vazio mostra 00,00, so numeros entram da
+// direita (centavos primeiro) e casa nao usada fica com 0 —
+// 7,99 exibe 07,99. O estado guarda o valor canonico sem o zero
+// de preenchimento ("7,99"), vazio quando zerado.
+const moneyCents = (value) =>
+  Math.round(
+    (Number(
+      String(value || "")
+        .replace(/\./g, "")
+        .replace(",", "."),
+    ) || 0) * 100,
+  );
+const maskMoney = (cents) => {
+  const integer = String(Math.floor(cents / 100))
+    .padStart(2, "0")
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `${integer},${String(cents % 100).padStart(2, "0")}`;
+};
+const canonicalMoney = (cents) =>
+  cents
+    ? `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, "0")}`
+    : "";
+
 function priceFields() {
   const sizes = [
     ...(state.sizes.includes("Único") ? [null] : []),
@@ -120,20 +143,24 @@ function priceFields() {
     .map((size) => {
       const key = size || "Único";
       const price = state.prices[key] || {};
-      return `<h2>${size ? t("restaurant_editor_price_heading", t(SIZE_KEYS[size]), t("restaurant_editor_slices", slices[size])) : t("restaurant_editor_price_label")}</h2>
+      return `<div class="flex flex-col gap-3">
+        <h2>${size ? t("restaurant_editor_price_heading", t(SIZE_KEYS[size]), t("restaurant_editor_slices", slices[size])) : t("restaurant_editor_price_label")}</h2>
         <div class="editor__prices flex gap-[25px] w-full max-w-full box-border h-auto [&>*]:flex-1 [&>*]:min-w-0">
-          <label class="${fieldClass}"><span>${t("restaurant_editor_regular_price_label")}</span><input data-price-size="${key}" data-price-kind="oldPrice" value="R$ ${price.oldPrice || price.price || ""}" /></label>
-          <label class="${fieldClass}"><span>${t("restaurant_editor_promotional_price_label")}</span><input class="!text-accent-soft font-bold" data-price-size="${key}" data-price-kind="price" value="R$ ${price.price || ""}" /></label>
-        </div>`;
+          <label class="${fieldClass}"><span>${t("restaurant_editor_regular_price_label")}</span><input inputmode="numeric" autocomplete="off" data-price-size="${key}" data-price-kind="oldPrice" value="R$ ${maskMoney(moneyCents(price.oldPrice || price.price))}" /></label>
+          <label class="${fieldClass}"><span>${t("restaurant_editor_promotional_price_label")}</span><input class="!text-accent-soft font-bold" inputmode="numeric" autocomplete="off" data-price-size="${key}" data-price-kind="price" value="R$ ${maskMoney(moneyCents(price.price))}" /></label>
+        </div>
+      </div>`;
     })
     .join("");
   for (const input of document.querySelectorAll("[data-price-size]")) {
     input.addEventListener("input", () => {
+      const digits = input.value.replace(/\D/g, "").slice(0, 9);
+      const cents = Number(digits) || 0;
+      input.value = `R$ ${maskMoney(cents)}`;
+      input.setSelectionRange(input.value.length, input.value.length);
       const key = input.dataset.priceSize;
       state.prices[key] = state.prices[key] || {};
-      state.prices[key][input.dataset.priceKind] = input.value
-        .replace(/[^\d,]/g, "")
-        .trim();
+      state.prices[key][input.dataset.priceKind] = canonicalMoney(cents);
       refreshErrors();
     });
   }

@@ -91,7 +91,7 @@ if (localStorage.getItem('theme') !== 'light') document.body.classList.add('dark
           ><span data-i18n="restaurant_editor_description_label">Descrição</span
           ><textarea rows="3" placeholder="Descreva seu novo Prato" data-i18n-attr="placeholder:restaurant_editor_new_description_placeholder"></textarea>
         </label>
-        <div class="editor__variants"></div>
+        <div class="editor__variants flex flex-col gap-5"></div>
 
         <h2><span data-i18n="restaurant_editor_status_label">Status</span></h2>
         <div class="selector-grid grid grid-cols-2 gap-2.5 w-full">
