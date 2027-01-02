@@ -92,8 +92,8 @@ function renderSummary(allOrders) {
       </div>
       <a href="history.html" class="${cellClass} col-span-2 flex-row items-center justify-between gap-2 no-underline motion-safe:transition-colors motion-safe:duration-150 hover:bg-gray-2 dark:hover:bg-black-4 @min-[600px]:col-span-1">
         <span class="flex min-w-0 flex-col gap-0.5">
-          <span class="truncate font-mulish font-bold whitespace-nowrap text-text-primary dark:text-text-primary-dark">${esc(t("restaurant_home_history_button"))}</span>
-          <span class="truncate font-mulish text-xs whitespace-nowrap text-inactive dark:text-gray-4">${esc(t("restaurant_home_history_hint"))}</span>
+          <span class="font-mulish font-bold leading-tight text-text-primary dark:text-text-primary-dark">${esc(t("restaurant_home_history_button"))}</span>
+          <span class="font-mulish text-xs leading-tight text-inactive dark:text-gray-4">${esc(t("restaurant_home_history_hint"))}</span>
         </span>
         <svg class="h-5 w-5 flex-none text-inactive dark:text-gray-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
       </a>
