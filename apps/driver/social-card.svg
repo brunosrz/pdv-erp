@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>Bruno Soares — Engenharia de software · IA aplicada · Produtos</title>
+  <defs>
+    <radialGradient id="glow" cx=".82" cy=".18" r=".6">
+      <stop offset="0" stop-color="#1476c8" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#1476c8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#111113"/>
+      <stop offset="1" stop-color="#171d27"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h1200v630H0z"/>
+  <path fill="url(#glow)" d="M0 0h1200v630H0z"/>
+  <rect width="74" height="74" x="82" y="82" fill="#111113" stroke="#174b7e" stroke-width="2" rx="19"/>
+  <path fill="none" stroke="#70bdff" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.5" d="M101.125 141V97h19.25a13.75 13.75 0 0 1 0 27.5h-19.25m0 0h22a13.75 13.75 0 0 1 0 16.5h-22"/>
+  <circle cx="136.625" cy="139.25" r="3" fill="#70bdff"/>
+  <text x="82" y="320" fill="#f7f8fa" font-family="Arial, Helvetica, sans-serif" font-size="76" font-weight="700">Bruno Soares</text>
+  <text x="86" y="385" fill="#70bdff" font-family="Arial, Helvetica, sans-serif" font-size="28" letter-spacing="3">BRUNOSRZ · LAB HTML</text>
+  <text x="86" y="455" fill="#c5cbd4" font-family="Arial, Helvetica, sans-serif" font-size="32">Engenharia de software · IA aplicada · Produtos</text>
+  <rect width="104" height="4" x="86" y="510" fill="#39f" rx="2"/>
+  <text x="86" y="560" fill="#8e98a7" font-family="Arial, Helvetica, sans-serif" font-size="23">brunosrz.com/labs/html</text>
+</svg>

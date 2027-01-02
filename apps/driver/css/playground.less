@@ -1,0 +1,1240 @@
+// Playground — Less exercitando pré-processador (variáveis, nesting, mixin).
+// Visual de janela de ferramenta, no mesmo padrão do terminal do hero:
+// zinc escuro, azul contido, mono nos rótulos e espaçamento curto.
+@raio: 16px;
+@raio-menor: 10px;
+@mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+@fundo-codigo: #101013;
+@fundo-janela: #151518;
+@linha-janela: #2b2b31;
+
+.janela() {
+  background: @fundo-janela;
+  border: 1px solid @linha-janela;
+  border-radius: @raio;
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.28),
+    0 0 0 1px rgba(255, 255, 255, 0.015) inset;
+}
+
+.rotulo() {
+  margin: 0;
+  color: #9a9aa3;
+  font-family: @mono;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.playground {
+  .leitura {
+    max-width: 720px;
+  }
+
+  // Abas como segmented control: uma cápsula só, seleção discreta.
+  .tabs {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    gap: 2px;
+    margin: 26px 0 14px;
+    padding: 4px;
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    button {
+      flex: 0 0 auto;
+      padding: 7px 13px;
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      border-radius: 8px;
+      font-family: @mono;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition:
+        background 0.18s ease,
+        color 0.18s ease;
+
+      &:hover {
+        color: var(--text);
+      }
+
+      &[aria-selected="true"] {
+        background: #232329;
+        color: #8fc7ff;
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.35),
+          0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  // Cada aba é uma janela: header com bolinhas + título, corpo sem
+  // padding sobrando e divisórias internas em vez de cards aninhados.
+  // A janela é escura constante nos dois temas: foreground aqui
+  // dentro é cor fixa clara (equivalentes escuros de --text
+  // #fafafa, --muted #a1a1aa, --subtle #9a9aa3), nunca var() do
+  // tema — no claro a variável vira texto escuro sobre fundo
+  // escuro e a aba do editor some. Exceção: .markdown-saida,
+  // cujo fundo é var(--surface) e acompanha o tema.
+  .pg-janela {
+    .janela();
+    padding: 0;
+    overflow: hidden;
+    color: #fafafa;
+  }
+
+  .pg-topo {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 12px 6px 14px;
+    background: rgba(255, 255, 255, 0.018);
+    border-bottom: 1px solid @linha-janela;
+
+    // Bolinhas da janela via gradiente, igual ao terminal do hero.
+    &::before {
+      content: "";
+      flex: 0 0 auto;
+      width: 44px;
+      height: 10px;
+      background:
+        radial-gradient(circle at 5px 50%, #f87171 5px, transparent 5.5px),
+        radial-gradient(circle at 22px 50%, #fbbf24 5px, transparent 5.5px),
+        radial-gradient(circle at 39px 50%, #4ade80 5px, transparent 5.5px);
+    }
+  }
+
+  .pg-titulo {
+    min-width: 0;
+    overflow: hidden;
+    color: #9a9aa3;
+    font-family: @mono;
+    font-size: 0.74rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pg-meta {
+    margin-left: auto;
+    color: #9a9aa3;
+    font-family: @mono;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .pg-acao {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-left: auto;
+    padding: 6px 12px;
+    background: var(--blue-soft);
+    color: #8fc7ff;
+    border: 1px solid rgba(51, 153, 255, 0.35);
+    border-radius: 8px;
+    font-family: @mono;
+    font-size: 0.76rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background 0.18s ease,
+      border-color 0.18s ease;
+
+    &::before {
+      content: "▶";
+      font-size: 0.58rem;
+    }
+
+    &:hover {
+      background: rgba(51, 153, 255, 0.2);
+      border-color: rgba(51, 153, 255, 0.55);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    // Reset discreto ao lado da ação principal, sem o ▶.
+    &.secundaria {
+      margin-left: 0;
+      background: transparent;
+      color: #a1a1aa;
+      border-color: @linha-janela;
+
+      &::before {
+        content: none;
+      }
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: #fafafa;
+      }
+    }
+  }
+
+  .pg-acoes {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+
+    .pg-acao {
+      margin-left: 0;
+    }
+  }
+
+  .pg-rotulo {
+    .rotulo();
+  }
+
+  .pg-status {
+    margin: 0;
+    padding: 9px 14px;
+    border-top: 1px solid @linha-janela;
+    background: rgba(255, 255, 255, 0.014);
+  }
+
+  .dica {
+    color: #9a9aa3;
+    font-family: @mono;
+    font-size: 0.74rem;
+  }
+
+  // ----- Editor -----
+  .editor-abas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 6px 10px 0;
+    background: rgba(255, 255, 255, 0.014);
+    border-bottom: 1px solid @linha-janela;
+
+    button {
+      padding: 7px 12px;
+      background: transparent;
+      color: #a1a1aa;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 7px 7px 0 0;
+      font-family: @mono;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+
+      &:hover {
+        color: #fafafa;
+      }
+
+      &[aria-selected="true"] {
+        background: @fundo-codigo;
+        color: #fafafa;
+        border-bottom-color: var(--blue);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: -2px;
+      }
+    }
+  }
+
+  .editor-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(250px, 0.85fr);
+    // Altura fixa casada dos dois lados: saída longa rola dentro
+    // do próprio painel, nunca estica a janela.
+    height: 360px;
+  }
+
+  #monaco {
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+    background: @fundo-codigo;
+
+    .editor-fallback {
+      width: 100%;
+      height: 100%;
+      padding: 16px 18px;
+      background: transparent;
+      color: #fafafa;
+      border: 0;
+      outline: 0;
+      font-family: @mono;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      overflow-x: hidden;
+      resize: none;
+    }
+  }
+
+  .editor-saida {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 18px;
+    background: #0d0d10;
+    border-left: 1px solid @linha-janela;
+    overflow: hidden;
+  }
+
+  // Saída também é xterm (só leitura), mesmo padrão visual do
+  // terminal do playground: scroll próprio, scrollbar fina.
+  #saida-xterm {
+    flex: 1;
+    min-height: 0;
+    font-family: @mono;
+
+    .xterm {
+      height: 100%;
+    }
+
+    .xterm-viewport {
+      background: transparent !important;
+      scrollbar-width: thin;
+      scrollbar-color: #34343a transparent;
+    }
+
+    .xterm-screen {
+      border: 0;
+      outline: 0;
+    }
+
+    // Sem o CDN do xterm, a saída cai num <pre> com o mesmo
+    // scroll interno — nunca estica o painel.
+    .saida-fallback {
+      height: 100%;
+      margin: 0;
+      overflow: auto;
+      color: #c9d6c5;
+      font-family: @mono;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      scrollbar-width: thin;
+      scrollbar-color: #34343a transparent;
+    }
+  }
+
+  // ----- Terminal -----
+  // Padrão Vectora/Ghostty: fundo escuro translúcido sobre a janela,
+  // respiro interno generoso e nenhuma borda própria — quem desenha
+  // a moldura é só a .pg-janela (sem borda dupla).
+  #xterm {
+    height: 380px;
+    padding: 18px 20px;
+    background:
+      radial-gradient(120% 140% at 85% 0%, rgba(51, 153, 255, 0.07), transparent 55%),
+      rgba(13, 13, 16, 0.82);
+    border: 0;
+    font-family: @mono;
+
+    .xterm {
+      height: 100%;
+    }
+
+    .xterm-viewport {
+      background: transparent !important;
+      scrollbar-width: thin;
+      scrollbar-color: #34343a transparent;
+    }
+
+    .xterm-screen {
+      // O canvas do xterm já traz o fundo do tema (translúcido);
+      // nada de caixa/borda por cima dele.
+      border: 0;
+      outline: 0;
+    }
+  }
+
+  // ----- Grafo -----
+  // Dados reais gerados fora do site (tools/gerar-grafo.py ->
+  // grafo.json), renderizados como o Obsidian: grafo de força
+  // com todos os nós na mesma tela, rótulo aparecendo por nível
+  // de zoom e câmera que voa até o nó clicado e os vizinhos.
+  .grafo-barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid @linha-janela;
+
+    .pg-acao:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+
+  .grafo-trilha {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    font-family: @mono;
+    font-size: 0.78rem;
+
+    button {
+      padding: 3px 7px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #a1a1aa;
+      font: inherit;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(51, 153, 255, 0.12);
+        color: #fafafa;
+      }
+
+      &.atual {
+        color: #8fc7ff;
+        font-weight: 600;
+      }
+    }
+
+    .separador {
+      color: #4b4b55;
+    }
+  }
+
+  .grafo-busca input {
+    width: 170px;
+    padding: 6px 10px;
+    border: 1px solid @linha-janela;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.03);
+    color: #fafafa;
+    font-family: @mono;
+    font-size: 0.78rem;
+
+    &:focus {
+      border-color: rgba(51, 153, 255, 0.6);
+      outline: 0;
+    }
+  }
+
+  .grafo-zoom {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: @mono;
+    font-size: 0.78rem;
+    color: #a1a1aa;
+
+    button {
+      padding: 5px 9px;
+      border: 1px solid @linha-janela;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      color: #fafafa;
+      font: inherit;
+      cursor: pointer;
+
+      &:hover {
+        border-color: rgba(51, 153, 255, 0.55);
+      }
+    }
+  }
+
+  .grafo-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(250px, 0.8fr);
+    align-items: stretch;
+  }
+
+  #grafo-svg {
+    width: 100%;
+    height: 100%;
+    min-height: 560px;
+    background:
+      radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1.2px),
+      @fundo-codigo;
+    background-size: 22px 22px;
+    cursor: grab;
+    touch-action: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    line {
+      stroke: #45454f;
+      stroke-width: var(--grafo-linha, 1.1px);
+      opacity: 0.32;
+      transition: opacity 0.18s ease;
+
+      &.depende {
+        stroke: rgba(251, 191, 36, 0.75);
+        stroke-dasharray: 5 4;
+        opacity: 0.42;
+      }
+
+      &.relaciona {
+        stroke: rgba(51, 153, 255, 0.7);
+        stroke-dasharray: 2 4;
+        opacity: 0.42;
+      }
+
+      &.ligada {
+        stroke: rgba(112, 186, 255, 0.95);
+        opacity: 0.9;
+      }
+
+      &.ligada-hover {
+        stroke: var(--amber);
+        opacity: 0.95;
+      }
+    }
+
+    &.tem-hover {
+      line {
+        opacity: 0.07;
+      }
+
+      line.ligada-hover {
+        opacity: 0.95;
+      }
+
+      .no {
+        opacity: 0.2;
+      }
+
+      .no.hover,
+      .no.vizinho-hover {
+        opacity: 1;
+      }
+    }
+
+    .no {
+      cursor: pointer;
+      outline: 0;
+      transition: opacity 0.18s ease;
+
+      circle {
+        fill: color-mix(in srgb, var(--cor-no, #3399ff) 68%, #111113);
+        stroke: var(--cor-no, #3399ff);
+        stroke-width: var(--grafo-linha, 1.1px);
+        opacity: 0.88;
+        transition:
+          stroke 0.18s ease,
+          fill 0.18s ease,
+          opacity 0.18s ease;
+      }
+
+      text {
+        fill: #e4e4e7;
+        font-family: @mono;
+        font-size: var(--grafo-fonte, 12px);
+        font-weight: 500;
+        text-anchor: middle;
+        pointer-events: none;
+        paint-order: stroke;
+        stroke: rgba(13, 13, 16, 0.88);
+        stroke-width: calc(var(--grafo-fonte, 12px) * 0.3);
+        stroke-linejoin: round;
+        opacity: 0;
+        transition: opacity 0.22s ease;
+      }
+
+      &.profundidade-0 text,
+      &.profundidade-1 text {
+        font-weight: 650;
+        opacity: 0.97;
+      }
+
+      &.centro circle {
+        fill: color-mix(in srgb, var(--cor-no, #3399ff) 42%, #111113);
+        stroke-width: calc(var(--grafo-linha, 1.1px) * 1.8);
+        opacity: 1;
+      }
+
+      &.repo circle {
+        opacity: 1;
+      }
+
+      &:hover circle,
+      &:focus circle,
+      &.hover circle {
+        fill: color-mix(in srgb, var(--cor-no, #3399ff) 88%, #111113);
+        stroke: #fff;
+        opacity: 1;
+      }
+
+      &.selecionado circle {
+        fill: color-mix(in srgb, var(--cor-no, #3399ff) 85%, #111113);
+        stroke: #fff;
+        stroke-width: calc(var(--grafo-linha, 1.1px) * 2.4);
+        opacity: 1;
+      }
+
+      &.selecionado text,
+      &.vizinho text,
+      &.hover text,
+      &.vizinho-hover text {
+        opacity: 1;
+      }
+    }
+
+    // Rótulo por nível de zoom (data-rotulos vem da câmera):
+    // repo sempre; área/pacote/módulo conforme aproxima.
+    &[data-rotulos="2"] .profundidade-2 text,
+    &[data-rotulos="3"] .profundidade-2 text,
+    &[data-rotulos="4"] .profundidade-2 text,
+    &[data-rotulos="5"] .profundidade-2 text,
+    &[data-rotulos="3"] .profundidade-3 text,
+    &[data-rotulos="4"] .profundidade-3 text,
+    &[data-rotulos="5"] .profundidade-3 text,
+    &[data-rotulos="4"] .profundidade-4 text,
+    &[data-rotulos="5"] .profundidade-4 text,
+    &[data-rotulos="5"] .profundidade-5 text {
+      opacity: 0.92;
+    }
+
+    // Antes da câmera marcar data-rotulos: rótulo visível.
+    &:not([data-rotulos]) .no text {
+      opacity: 0.95;
+    }
+
+    // Sem grafo de reserva: carregando/erro é texto neutro no centro.
+    .grafo-vazio {
+      fill: #a1a1aa;
+      font-family:
+        "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      text-anchor: middle;
+    }
+  }
+
+  #grafo-detalhe {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 10px;
+    max-height: 560px;
+    overflow-y: auto;
+    padding: 22px;
+    border-left: 1px solid @linha-janela;
+
+    h3 {
+      margin: 0;
+      font-size: 1.15rem;
+      overflow-wrap: anywhere;
+    }
+
+    p {
+      margin: 0;
+      color: #a1a1aa;
+      font-size: 0.92rem;
+    }
+
+    a {
+      color: #8fc7ff;
+      font-family: @mono;
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    .grafo-tipo {
+      padding: 2px 8px;
+      border: 1px solid rgba(51, 153, 255, 0.4);
+      border-radius: 999px;
+      color: #8fc7ff;
+      font-family: @mono;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .grafo-meta {
+      display: grid;
+      gap: 4px;
+      margin: 0;
+      font-size: 0.85rem;
+
+      div {
+        display: flex;
+        gap: 8px;
+      }
+
+      dt {
+        color: #a1a1aa;
+        font-family: @mono;
+        font-size: 0.75rem;
+        padding-top: 2px;
+      }
+
+      dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    .grafo-filhos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+
+      button {
+        padding: 4px 9px;
+        border: 1px solid @linha-janela;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.03);
+        color: #fafafa;
+        font-family: @mono;
+        font-size: 0.74rem;
+        cursor: pointer;
+
+        &:hover {
+          border-color: rgba(51, 153, 255, 0.55);
+          color: #8fc7ff;
+        }
+      }
+    }
+
+    .grafo-acoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+  }
+
+  // ----- Markdown -----
+  .markdown-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 360px;
+  }
+
+  .pg-subpainel {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+
+    .pg-rotulo {
+      padding: 11px 16px 9px;
+      border-bottom: 1px solid @linha-janela;
+      background: rgba(255, 255, 255, 0.014);
+    }
+
+    & + .pg-subpainel {
+      border-left: 1px solid @linha-janela;
+    }
+  }
+
+  #markdown-fonte {
+    flex: 1;
+    width: 100%;
+    min-height: 316px;
+    padding: 16px 18px;
+    background: @fundo-codigo;
+    color: #d4d4d8;
+    border: 0;
+    outline: 0;
+    font-family: @mono;
+    font-size: 0.84rem;
+    line-height: 1.7;
+    resize: none;
+  }
+
+  .markdown-saida {
+    flex: 1;
+    padding: 18px 22px;
+    overflow-x: auto;
+    background: var(--surface);
+    color: var(--muted);
+    line-height: 1.6;
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      color: var(--text);
+      letter-spacing: -0.03em;
+    }
+
+    // Título com linha embaixo, como na prévia do VS Code.
+    h1 {
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+      font-size: 1.55rem;
+    }
+
+    h2 {
+      margin: 20px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+      font-size: 1.25rem;
+    }
+
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 1.05rem;
+    }
+
+    h4,
+    h5,
+    h6 {
+      margin: 16px 0 6px;
+      font-size: 0.95rem;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    ul,
+    ol {
+      margin: 0 0 14px;
+      padding-left: 1.35rem;
+    }
+
+    li + li {
+      margin-top: 4px;
+    }
+
+    strong {
+      color: var(--text);
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    code {
+      padding: 1px 5px;
+      background: var(--blue-soft);
+      border-radius: 5px;
+      color: var(--text);
+      font-family: @mono;
+      font-size: 0.85em;
+    }
+
+    pre {
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      background: @fundo-codigo;
+      border: 1px solid @linha-janela;
+      border-radius: 8px;
+
+      code {
+        padding: 0;
+        background: transparent;
+        color: #d4d4d8;
+        font-size: 0.82rem;
+        line-height: 1.6;
+      }
+    }
+
+    // Citação com borda lateral e fundo, como no VS Code.
+    blockquote {
+      margin: 0 0 14px;
+      padding: 10px 14px;
+      background: var(--blue-soft);
+      border-left: 3px solid var(--blue);
+      border-radius: 0 8px 8px 0;
+      color: var(--muted);
+
+      p:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    hr {
+      margin: 18px 0;
+      border: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    table {
+      width: 100%;
+      margin: 0 0 14px;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+    }
+
+    th {
+      background: var(--surface-raised);
+      color: var(--text);
+      font-weight: 600;
+    }
+  }
+
+  // ----- PDF -----
+  // Controles flutuando dentro do PDF, estilo player de vídeo:
+  // aparecem ao passar o mouse/tocar (e com foco de teclado) e
+  // somem depois de um tempo parado — quem liga/desliga a classe
+  // .controles-visiveis é o JS. O desenho dos botões é o mesmo de
+  // quando eles moravam no header; só ganharam a cápsula escura
+  // pra continuar legíveis sobre a página branca. As cores são
+  // fixas claras (não var(--text)/var(--muted)): a cápsula é escura
+  // nos dois temas, e no tema claro as variáveis viram texto escuro
+  // sobre fundo escuro — ilegível.
+  .pdf-controles {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    max-width: calc(100% - 24px);
+    padding: 6px;
+    background: rgba(17, 17, 19, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 10px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease;
+
+    button {
+      padding: 5px 10px;
+      background: rgba(255, 255, 255, 0.09);
+      color: #f4f4f5;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 7px;
+      font-family: @mono;
+      font-size: 0.72rem;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.17);
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.34);
+      }
+
+      // Desabilitado continua legível: só perde força, sem sumir
+      // (opacity baixa sobre a cápsula escura apagava o "Anterior").
+      &:disabled {
+        background: rgba(255, 255, 255, 0.04);
+        color: rgba(244, 244, 245, 0.58);
+        border-color: rgba(255, 255, 255, 0.12);
+        cursor: default;
+      }
+
+      &:focus-visible {
+        outline: 2px solid #70baff;
+        outline-offset: 2px;
+      }
+    }
+
+    span {
+      min-width: 86px;
+      color: #e4e4e7;
+      font-family: @mono;
+      font-size: 0.72rem;
+      text-align: center;
+    }
+  }
+
+  // Viewport fixo, igual ao do grafo: a altura não muda com o
+  // zoom — quem amplia é a página dentro dele (transform no
+  // canvas, com pan arrastando). É o referencial dos controles
+  // flutuantes.
+  .pdf-corpo {
+    position: relative;
+    height: 560px;
+    overflow: hidden;
+    background:
+      radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.2px),
+      @fundo-codigo;
+    background-size: 22px 22px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &.arrastando {
+      cursor: grabbing;
+    }
+
+    &.controles-visiveis .pdf-controles,
+    &:focus-within .pdf-controles {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pdf-controles {
+      transition: none;
+    }
+  }
+
+  // Posição e tamanho vêm do JS (encaixe no viewport) e o zoom
+  // é transform a partir do canto: o canvas nunca empurra o
+  // layout do card.
+  #pdf-canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    max-width: none;
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 18px 55px rgba(0, 0, 0, 0.5);
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  // ----- Jogo (Cobrinha do Godot no canvas) -----
+  // A coluna do tabuleiro tem o tamanho do tabuleiro (560px): a
+  // sobra de largura vai pra coluna de texto, não vira vazio em
+  // volta do jogo. Padding igual dos dois lados.
+  .jogo-grade {
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) minmax(0, 560px);
+    gap: 34px;
+    align-items: center;
+    padding: 28px;
+  }
+
+  .jogo-info {
+    h3 {
+      margin: 0 0 10px;
+      font-size: 1.25rem;
+      letter-spacing: -0.025em;
+    }
+
+    .leitura {
+      margin: 0;
+      // Vence o .tab-painel p do geral.css (var(--muted) do tema).
+      color: #a1a1aa;
+      font-size: 0.94rem;
+    }
+
+    .dica {
+      margin: 14px 0 0;
+    }
+  }
+
+  .jogo-placar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 30px;
+    margin-top: 22px;
+  }
+
+  .jogo-rotulo {
+    .rotulo();
+  }
+
+  .jogo-numero {
+    margin: 4px 0 0;
+    color: #fafafa;
+    font-family: @mono;
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .jogo-opcoes {
+    display: grid;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .jogo-opcao {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr) 42px;
+    align-items: center;
+    gap: 12px;
+    color: #a1a1aa;
+    font-size: 0.86rem;
+
+    input[type="range"] {
+      width: 100%;
+      margin: 0;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    output {
+      color: #fafafa;
+      font-family: @mono;
+      font-size: 0.82rem;
+      text-align: right;
+    }
+  }
+
+  .jogo-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .jogo-palco {
+    min-width: 0;
+  }
+
+  #jogo-canvas {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    aspect-ratio: 1;
+    margin-inline: auto;
+    background: @fundo-codigo;
+    border: 1px solid @linha-janela;
+    border-radius: 12px;
+    touch-action: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .editor-grade,
+    .grafo-grade,
+    .markdown-grade,
+    .jogo-grade {
+      grid-template-columns: 1fr;
+    }
+
+    .editor-grade {
+      height: auto;
+    }
+
+    #monaco {
+      height: 320px;
+    }
+
+    .editor-saida {
+      height: 220px;
+      border-top: 1px solid @linha-janela;
+      border-left: 0;
+    }
+
+    #grafo-svg {
+      min-height: 420px;
+    }
+
+    #grafo-detalhe {
+      max-height: none;
+      border-top: 1px solid @linha-janela;
+      border-left: 0;
+    }
+
+    .pg-subpainel + .pg-subpainel {
+      border-top: 1px solid @linha-janela;
+      border-left: 0;
+    }
+
+    #markdown-fonte {
+      min-height: 240px;
+    }
+
+    .jogo-grade {
+      gap: 20px;
+      padding: 22px;
+    }
+
+  }
+
+  @media (max-width: 560px) {
+    .pg-topo {
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      padding-inline: 12px;
+    }
+
+    .pg-titulo {
+      max-width: calc(100% - 58px);
+    }
+
+    .pdf-controles {
+      bottom: 12px;
+
+      button {
+        padding: 5px 8px;
+      }
+
+      span {
+        min-width: 72px;
+      }
+    }
+
+    .pdf-corpo {
+      height: 420px;
+    }
+
+    #xterm {
+      height: 320px;
+      padding: 12px 14px;
+    }
+  }
+}
+
+// Widgets do Monaco (hover, suggest) com fixedOverflowWidgets saem
+// do contêiner do editor: z-index alto pra dica ficar inteira por
+// cima das abas de arquivo e do header fixo, sem mexer no layout.
+.monaco-editor .overflowingContentWidgets,
+.monaco-editor .overflowingOverlayWidgets,
+.monaco-hover {
+  z-index: 1000;
+}

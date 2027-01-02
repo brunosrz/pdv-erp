@@ -2,9 +2,12 @@ packages:
   - apps/erp
   - apps/pdv
   - apps/api
+  - apps/restaurant
   - packages/*
 
 allowBuilds:
+  # Watcher nativo opcional do Nitro dev; sem ele o dev usa polling.
+  "@parcel/watcher": false
   esbuild: true
   lightningcss: true
   sharp: true

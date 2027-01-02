@@ -1,0 +1,20 @@
+{
+  "name": "@sabores/restaurant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Protótipo do restaurante Sabores da Canastra em HTML, CSS e JavaScript, com build estático e SSR Nitro.",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "pnpm build && python3 -m http.server 8000 --directory dist",
+    "serve": "python3 -m http.server 8000 --directory dist",
+    "build:ssr": "pnpm build && nitro build",
+    "dev:ssr": "pnpm build && nitro dev --port 3000",
+    "start": "node .output/server/index.mjs",
+    "test": "node --test test/ssr.test.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "nitropack": "2.14.0"
+  }
+}

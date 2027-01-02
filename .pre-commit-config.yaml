@@ -1,6 +1,6 @@
 minimum_pre_commit_version: "4.7.0"
 default_language_version:
-  python: python3.12
+  python: python3
 default_stages: [pre-commit]
 
 exclude: |
@@ -15,6 +15,7 @@ exclude: |
     \.env.*|
     \.venv/.*|
     (^|/)node_modules/.*|
+    (^|/)vendor/.*|
     (^|/)dist/.*|
     (^|/)build/.*|
     (^|/)coverage/.*|
@@ -42,8 +43,8 @@ repos:
   - repo: local
     hooks:
       - id: translation-key-order
-        name: Ordenação das chaves de tradução (uv)
-        entry: uv run python utils/sort_translation_keys.py --write
+        name: Chaves de tradução — ordem, paridade e padrão (uv)
+        entry: uv run --no-project python utils/sort_translation_keys.py --write
         language: system
         files: ^packages/i18n/messages/.*\.json$
       - id: paraglide-compile
@@ -52,20 +53,14 @@ repos:
         language: system
         files: ^packages/i18n/(messages/|project\.inlang/)
         pass_filenames: false
-      - id: uv-lock-check
-        name: Check uv lockfile
-        entry: uv lock --check
-        language: system
-        pass_filenames: false
-        always_run: true
       - id: python-compileall
         name: Python syntax (compileall)
-        entry: uv run python -m compileall -q
+        entry: uv run --no-project python -m compileall -q
         language: system
         types: [python]
       - id: ruff-check
         name: Ruff lint (uv)
-        entry: uv run ruff check --no-cache --fix --select=E4,E7,E9 --ignore=E701,E702
+        entry: uvx ruff check --no-cache --fix --select=E4,E7,E9 --ignore=E701,E702
         language: system
         types: [python]
       - id: prettier
@@ -74,8 +69,8 @@ repos:
         language: node
         additional_dependencies: [prettier@3.9.10]
         types_or: [javascript, jsx, ts, tsx, json, yaml, markdown, css]
-        files: ^(apps/(erp|pdv|api)/(src|test)/|packages/(ui|pdv-sync|i18n)/(src|test)/|scripts/).+\.(js|jsx|ts|tsx|mjs|cjs|mts|css)$
-        exclude: (^|/)routeTree\.gen\.ts$|(^|/)worker-configuration\.d\.ts$
+        files: ^(apps/(erp|pdv|api)/(src|test)/|apps/restaurant/|packages/(ui|sync|i18n)/(src|test)/|utils/).+\.(js|jsx|ts|tsx|mjs|cjs|mts|css|html|json)$
+        exclude: (^|/)routeTree\.gen\.ts$|(^|/)worker-configuration\.d\.ts$|(^|/)vendor/
       - id: ui-lint
         name: Shared UI ESLint
         entry: pnpm lint:ui
@@ -102,7 +97,7 @@ repos:
         entry: pnpm lint:sync
         language: system
         types_or: [javascript, jsx, ts, tsx]
-        files: ^packages/pdv-sync/.*\.(js|jsx|ts|tsx)$
+        files: ^packages/sync/.*\.(js|jsx|ts|tsx)$
         pass_filenames: false
       - id: api-lint
         name: API ESLint
@@ -118,13 +113,13 @@ repos:
         types: [markdown]
         files: ^(AGENTS\.md|README\.md|docs/.*\.md|apps/(erp|pdv|api)/README\.md)$
         pass_filenames: false
-      - id: svg-optimization
-        name: SVG optimization and brand asset generation (uv)
-        entry: uv run python scripts/optimize_svg_files.py --pre-commit
-        language: system
-        types: [file]
-        files: \.svg$
-        pass_filenames: false
+
+      - id: svgo
+        name: SVGO
+        entry: svgo --multipass
+        language: node
+        additional_dependencies: [svgo@4.0.0]
+        types: [svg]
 
   - repo: https://github.com/rhysd/actionlint
     rev: v1.7.12

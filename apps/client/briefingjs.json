@@ -1,0 +1,362 @@
+{
+  "version": 1,
+  "output": "../../export/html",
+  "sites": [
+    {
+      "name": "lab-html",
+      "root": ".",
+      "builder": "html"
+    }
+  ],
+  "capture": {
+    "determinism": {
+      "repeat": true
+    },
+    "states": [
+      {
+        "name": "playground-editor",
+        "breakpoints": ["mobile", "tablet", "wide"],
+        "themes": ["dark"],
+        "locales": ["pt-BR", "en"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "[data-aba=\"editor\"]"
+          },
+          {
+            "type": "wait",
+            "ms": 600
+          }
+        ]
+      },
+      {
+        "name": "playground-terminal",
+        "breakpoints": ["mobile", "tablet", "wide"],
+        "themes": ["dark"],
+        "locales": ["pt-BR", "en"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "[data-aba=\"terminal\"]"
+          },
+          {
+            "type": "wait",
+            "ms": 600
+          }
+        ]
+      },
+      {
+        "name": "playground-grafo",
+        "breakpoints": ["mobile", "tablet", "wide"],
+        "themes": ["dark"],
+        "locales": ["pt-BR", "en"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "[data-aba=\"grafo\"]"
+          },
+          {
+            "type": "waitFor",
+            "selector": "#grafo-busca-lista option"
+          },
+          {
+            "type": "wait",
+            "ms": 600
+          }
+        ]
+      },
+      {
+        "name": "playground-markdown",
+        "breakpoints": ["mobile", "tablet", "wide"],
+        "themes": ["dark"],
+        "locales": ["pt-BR", "en"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "[data-aba=\"markdown\"]"
+          },
+          {
+            "type": "wait",
+            "ms": 600
+          }
+        ]
+      },
+      {
+        "name": "playground-pdf",
+        "breakpoints": ["mobile", "tablet", "wide"],
+        "themes": ["dark"],
+        "locales": ["pt-BR", "en"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "[data-aba=\"pdf\"]"
+          },
+          {
+            "type": "wait",
+            "ms": 600
+          }
+        ]
+      },
+      {
+        "name": "playground-jogo",
+        "breakpoints": ["mobile", "tablet", "wide"],
+        "themes": ["dark"],
+        "locales": ["pt-BR", "en"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "[data-aba=\"jogo\"]"
+          },
+          {
+            "type": "wait",
+            "ms": 600
+          }
+        ]
+      },
+      {
+        "name": "menu-labs",
+        "breakpoints": ["wide"],
+        "themes": ["light"],
+        "locales": ["pt-BR"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "#nav-labs-botao"
+          },
+          {
+            "type": "wait",
+            "ms": 300
+          }
+        ]
+      },
+      {
+        "name": "menu-mobile",
+        "breakpoints": ["mobile"],
+        "themes": ["light"],
+        "locales": ["pt-BR"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": ".menu-botao"
+          },
+          {
+            "type": "wait",
+            "ms": 300
+          }
+        ]
+      },
+      {
+        "name": "dialog-contato",
+        "breakpoints": ["wide"],
+        "themes": ["light"],
+        "locales": ["pt-BR"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "[data-abre-dialog]"
+          },
+          {
+            "type": "wait",
+            "ms": 300
+          }
+        ]
+      },
+      {
+        "name": "contato-invalido",
+        "breakpoints": ["wide"],
+        "themes": ["light"],
+        "locales": ["pt-BR"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": ".contato-enviar"
+          },
+          {
+            "type": "wait",
+            "ms": 300
+          }
+        ]
+      },
+      {
+        "name": "contato-valido",
+        "breakpoints": ["wide"],
+        "themes": ["light"],
+        "locales": ["pt-BR"],
+        "actions": [
+          {
+            "type": "fill",
+            "selector": "#form-contato [name=\"nome\"]",
+            "value": "Maria Silva"
+          },
+          {
+            "type": "fill",
+            "selector": "#form-contato [name=\"email\"]",
+            "value": "maria@exemplo.com"
+          },
+          {
+            "type": "fill",
+            "selector": "#form-contato [name=\"whatsapp\"]",
+            "value": "(11) 99999-9999"
+          },
+          {
+            "type": "fill",
+            "selector": "#form-contato [name=\"mensagem\"]",
+            "value": "Quero conversar sobre um projeto."
+          },
+          {
+            "type": "click",
+            "selector": ".contato-enviar"
+          },
+          {
+            "type": "wait",
+            "ms": 300
+          }
+        ]
+      },
+      {
+        "name": "trajetoria-sistemas",
+        "breakpoints": ["wide"],
+        "themes": ["light"],
+        "locales": ["pt-BR"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "[data-parada=\"sistemas\"]"
+          },
+          {
+            "type": "wait",
+            "ms": 300
+          }
+        ]
+      },
+      {
+        "name": "trajetoria-jogos",
+        "breakpoints": ["wide"],
+        "themes": ["light"],
+        "locales": ["pt-BR"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "[data-parada=\"jogos\"]"
+          },
+          {
+            "type": "wait",
+            "ms": 300
+          }
+        ]
+      },
+      {
+        "name": "trajetoria-web",
+        "breakpoints": ["wide"],
+        "themes": ["light"],
+        "locales": ["pt-BR"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "[data-parada=\"web\"]"
+          },
+          {
+            "type": "wait",
+            "ms": 300
+          }
+        ]
+      },
+      {
+        "name": "trajetoria-briefingjs",
+        "breakpoints": ["wide"],
+        "themes": ["light"],
+        "locales": ["pt-BR"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "[data-parada=\"briefingjs\"]"
+          },
+          {
+            "type": "wait",
+            "ms": 300
+          }
+        ]
+      },
+      {
+        "name": "tabela-ordenada",
+        "breakpoints": ["wide"],
+        "themes": ["light"],
+        "locales": ["pt-BR"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "[data-ordena=\"nome\"]"
+          },
+          {
+            "type": "wait",
+            "ms": 300
+          }
+        ]
+      },
+      {
+        "name": "arquivo-vectora",
+        "breakpoints": ["mobile", "tablet", "wide"],
+        "themes": ["dark"],
+        "locales": ["pt-BR", "en"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "[data-arquivo=\"vectora\"]"
+          },
+          {
+            "type": "wait",
+            "ms": 600
+          }
+        ]
+      },
+      {
+        "name": "arquivo-imagens",
+        "breakpoints": ["mobile", "tablet", "wide"],
+        "themes": ["dark"],
+        "locales": ["pt-BR", "en"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "[data-arquivo=\"imagens\"]"
+          },
+          {
+            "type": "wait",
+            "ms": 600
+          }
+        ]
+      },
+      {
+        "name": "arquivo-healthcheck",
+        "breakpoints": ["mobile", "tablet", "wide"],
+        "themes": ["dark"],
+        "locales": ["pt-BR", "en"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "[data-arquivo=\"healthcheck\"]"
+          },
+          {
+            "type": "wait",
+            "ms": 600
+          }
+        ]
+      },
+      {
+        "name": "arquivo-ability",
+        "breakpoints": ["mobile", "tablet", "wide"],
+        "themes": ["dark"],
+        "locales": ["pt-BR", "en"],
+        "actions": [
+          {
+            "type": "click",
+            "selector": "[data-arquivo=\"ability\"]"
+          },
+          {
+            "type": "wait",
+            "ms": 600
+          }
+        ]
+      }
+    ]
+  }
+}
