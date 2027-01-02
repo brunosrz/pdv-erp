@@ -42,7 +42,7 @@ function itemCard(data) {
   link.className =
     "menu-item flex flex-col justify-start items-stretch gap-2 bg-background-secondary no-underline dark:bg-background-secondary-dark @min-[600px]:flex-row @min-[600px]:items-center @min-[600px]:w-full @min-[600px]:h-[130px] @min-[600px]:gap-2.5";
   link.href = `editor.html?id=${data.id}`;
-  link.innerHTML = `<div class="menu-item__image flex flex-col items-start p-1.5 gap-2.5 w-full aspect-square rounded-lg bg-cover bg-center shadow-[inset_0_0_0_999px_rgba(0,0,0,0.26)] box-border @min-[600px]:w-[90px] @min-[600px]:h-[130px] @min-[600px]:flex-none @min-[600px]:aspect-auto" style="background-image:url(${data.image || "public/placeholder.png"})"></div><div class="menu-item__content flex flex-col items-start gap-1.5 w-full @min-[600px]:w-auto @min-[600px]:flex-1"><h3 class="menu-item__title font-josefin font-bold text-xs leading-[14px] tracking-[-0.02em] text-text-primary m-0 dark:text-text-primary-dark @min-[600px]:text-[17px] @min-[600px]:leading-[18px]"></h3><p class="menu-item__description font-josefin font-normal text-[10px] leading-[10px] text-text-secondary m-0 dark:text-text-secondary-dark @min-[600px]:text-[15px] @min-[600px]:leading-[15px] @min-[600px]:font-semibold"></p><div class="menu-item__prices flex flex-col items-start gap-1 w-full"><div class="menu-item__price flex flex-row items-center gap-1 h-[13px]"><span class="menu-item__price-value flex items-end gap-px font-mulish font-bold text-accent-soft"><span class="menu-item__currency text-[11px] leading-[13px]">R$</span><span class="menu-item__value text-[13px] leading-[13px]"></span></span></div></div></div>`;
+  link.innerHTML = `<div class="menu-item__image fade-image flex flex-col items-start p-1.5 gap-2.5 w-full aspect-square rounded-lg box-border @min-[600px]:w-[90px] @min-[600px]:h-[130px] @min-[600px]:flex-none @min-[600px]:aspect-auto" data-image="${data.image || "public/placeholder.png"}" style="--fade-image:url(${data.image || "public/placeholder.png"})"></div><div class="menu-item__content flex flex-col items-start gap-1.5 w-full @min-[600px]:w-auto @min-[600px]:flex-1"><h3 class="menu-item__title font-josefin font-bold text-xs leading-[14px] tracking-[-0.02em] text-text-primary m-0 dark:text-text-primary-dark @min-[600px]:text-[17px] @min-[600px]:leading-[18px]"></h3><p class="menu-item__description font-josefin font-normal text-[10px] leading-[10px] text-text-secondary m-0 dark:text-text-secondary-dark @min-[600px]:text-[15px] @min-[600px]:leading-[15px] @min-[600px]:font-semibold"></p><div class="menu-item__prices flex flex-col items-start gap-1 w-full"><div class="menu-item__price flex flex-row items-center gap-1 h-[13px]"><span class="menu-item__price-value flex items-end gap-px font-mulish font-bold text-accent-soft"><span class="menu-item__currency text-[11px] leading-[13px]">R$</span><span class="menu-item__value text-[13px] leading-[13px]"></span></span></div></div></div>`;
   link.querySelector(".menu-item__title").textContent = data.title;
   link.querySelector(".menu-item__description").textContent = data.description;
   const variant =
@@ -165,6 +165,7 @@ function renderMenu(query = "") {
       empty.textContent = t("restaurant_menu_none_found");
       content.append(empty);
     } else content.append(list);
+    hydrateFadeImages(content);
     return;
   }
   for (const sectionData of sections) {
@@ -183,7 +184,7 @@ function renderMenu(query = "") {
           )
         : [];
     section.dataset.sectionId = sectionData.id;
-    section.innerHTML = `<div class="menu-header relative flex flex-col justify-center items-center w-full max-w-full h-[60px] overflow-hidden rounded-lg bg-cover bg-center @min-[600px]:h-20 @min-[600px]:rounded-xl" style="${window.restaurantSections.headerStyle(sectionData)}"><h2 class="menu-header__title relative z-[1] font-ultra font-normal text-[32px] leading-[41px] flex items-center text-center text-text-primary-dark m-0 @min-[600px]:text-[50px] @min-[600px]:leading-[64px]"></h2></div>${availableSizes.length ? `<div class="size-selector flex flex-row gap-2.5">${availableSizes.map(([label, slices, tone]) => `<button class="size-selector__option flex flex-row justify-center items-center px-2.5 w-[110px] h-[25px] border-none rounded-md font-alfa text-[11px] text-text-primary-dark cursor-pointer ${{ small: "bg-[color-mix(in_srgb,var(--color-size-small)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-small)_60%,black)]", medium: "bg-[color-mix(in_srgb,var(--color-size-medium)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-medium)_60%,black)]", large: "bg-[color-mix(in_srgb,var(--color-size-large)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-large)_60%,black)]" }[tone]}${activeSize === label ? " size-selector__option--active " + { small: "bg-size-small dark:bg-size-small", medium: "bg-size-medium dark:bg-size-medium", large: "bg-size-large dark:bg-size-large" }[tone] : ""}" data-size="${label}">${t("restaurant_menu_size_slices", sizeLabel(label), slices.replace("F", ""))}</button>`).join("")}</div>` : ""}<div class="menu-items grid grid-cols-3 gap-2.5 w-full @min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] @min-[600px]:gap-5"></div>`;
+    section.innerHTML = `<div class="menu-header fade-image relative flex flex-col justify-center items-center w-full max-w-full h-[60px] overflow-hidden rounded-lg @min-[600px]:h-20 @min-[600px]:rounded-xl" data-image="${sectionData.image || ""}" style="${window.restaurantSections.headerStyle(sectionData)}"><h2 class="menu-header__title relative z-[1] font-ultra font-normal text-[32px] leading-[41px] flex items-center text-center text-text-primary-dark m-0 @min-[600px]:text-[50px] @min-[600px]:leading-[64px]"></h2></div>${availableSizes.length ? `<div class="size-selector flex flex-row gap-2.5">${availableSizes.map(([label, slices, tone]) => `<button class="size-selector__option flex flex-row justify-center items-center px-2.5 w-[110px] h-[25px] border-none rounded-md font-alfa text-[11px] text-text-primary-dark cursor-pointer ${{ small: "bg-[color-mix(in_srgb,var(--color-size-small)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-small)_60%,black)]", medium: "bg-[color-mix(in_srgb,var(--color-size-medium)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-medium)_60%,black)]", large: "bg-[color-mix(in_srgb,var(--color-size-large)_60%,white)] dark:bg-[color-mix(in_srgb,var(--color-size-large)_60%,black)]" }[tone]}${activeSize === label ? " size-selector__option--active " + { small: "bg-size-small dark:bg-size-small", medium: "bg-size-medium dark:bg-size-medium", large: "bg-size-large dark:bg-size-large" }[tone] : ""}" data-size="${label}">${t("restaurant_menu_size_slices", sizeLabel(label), slices.replace("F", ""))}</button>`).join("")}</div>` : ""}<div class="menu-items grid grid-cols-3 gap-2.5 w-full @min-[600px]:grid-cols-[repeat(auto-fill,minmax(min(325px,100%),1fr))] @min-[600px]:gap-5"></div>`;
     for (const button of section.querySelectorAll(".size-selector__option")) {
       button.addEventListener("click", () => {
         activeSize = button.dataset.size;
@@ -222,7 +223,29 @@ function renderMenu(query = "") {
     }
     content.append(section);
   }
+  hydrateFadeImages(content);
 }
+
+// Fade-in das imagens: a camada só aparece quando a imagem carrega
+// (ou falha), sem deslocar nada — o espaço já está reservado.
+function hydrateFadeImages(root = document) {
+  for (const element of root.querySelectorAll(".fade-image:not(.is-loaded)")) {
+    const source = element.dataset.image;
+    if (!source) {
+      element.classList.add("is-loaded");
+      continue;
+    }
+    // URL dentro de variável CSS resolve relativo à folha de estilo
+    // (css/), não à página: absolutiza antes de aplicar.
+    const resolved = new URL(source, location.href).href;
+    element.style.setProperty("--fade-image", `url("${resolved}")`);
+    const image = new Image();
+    image.onload = image.onerror = () => element.classList.add("is-loaded");
+    image.src = resolved;
+    if (image.complete) element.classList.add("is-loaded");
+  }
+}
+hydrateFadeImages();
 
 Promise.all([
   window.restaurantSections.loadMenu(),

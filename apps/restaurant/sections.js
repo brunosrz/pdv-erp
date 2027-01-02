@@ -111,11 +111,10 @@
   // ela representa a sessão no seletor do editor e na lista do Perfil.
   function headerStyle(section) {
     const alpha = (section.darkness / 100).toFixed(2);
-    const veil = `linear-gradient(rgba(0,0,0,${alpha}),rgba(0,0,0,${alpha}))`;
     const image = section.image
-      ? `,url('${String(section.image).replaceAll("'", "%27")}')`
-      : "";
-    return `background-color:var(--color-black-4);background-image:${veil}${image}`;
+      ? `url('${String(section.image).replaceAll("'", "%27")}')`
+      : "none";
+    return `background-color:var(--color-black-4);--veil-alpha:${alpha};--fade-image:${image}`;
   }
 
   window.restaurantSections = {

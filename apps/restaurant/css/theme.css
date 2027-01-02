@@ -319,3 +319,80 @@ body.device-frame .profile-content {
     }
   }
 }
+
+/* Skeleton do cardápio e fade-in das imagens: mesmas proporções dos
+   cards/seções, imagem aparece sem deslocar nada. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--color-gray-2);
+}
+body.dark .skeleton {
+  background: var(--color-black-4);
+}
+.fade-image {
+  position: relative;
+  background-color: var(--color-gray-2);
+}
+body.dark .fade-image {
+  background-color: var(--color-black-4);
+}
+.fade-image::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--fade-image);
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+.fade-image.is-loaded::before {
+  opacity: 1;
+}
+.menu-item__image::after,
+.menu-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #000;
+  opacity: var(--veil-alpha, 0.26);
+  pointer-events: none;
+}
+.menu-item__image .badge {
+  position: relative;
+  z-index: 2;
+}
+.menu-header .menu-header__title {
+  z-index: 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.14) 50%,
+      transparent 70%
+    );
+    animation: skeleton-shimmer 1.2s ease-in-out infinite;
+  }
+  @keyframes skeleton-shimmer {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 100% 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-image::before {
+    transition: none;
+  }
+}
