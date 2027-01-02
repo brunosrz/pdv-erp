@@ -404,6 +404,11 @@ Promise.all([
   syncFilterLabels();
   renderMenu(searchInput?.value || "");
   lucide.createIcons();
+  const sectionId = new URLSearchParams(location.search).get("section");
+  if (sectionId)
+    document
+      .querySelector(`[data-section-id="${sectionId}"]`)
+      ?.scrollIntoView({ behavior: "smooth" });
 });
 
 const FILTER_LABEL_KEYS = {

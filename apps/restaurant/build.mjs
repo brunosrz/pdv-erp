@@ -15,6 +15,7 @@ const pages = [
   "new-item.html",
   "profile.html",
   "order.html",
+  "history.html",
 ];
 const files = [
   ...pages,
@@ -26,6 +27,8 @@ const files = [
   "order-store.js",
   "orders.js",
   "order.js",
+  "history.js",
+  "app.js",
   "profile.js",
   "sections.js",
   "pwa.js",

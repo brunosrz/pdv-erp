@@ -26,11 +26,75 @@ function openOrder(id) {
   location.href = `order.html?id=${encodeURIComponent(id)}`;
 }
 
+const settings = () => {
+  try {
+    return JSON.parse(localStorage.getItem("restaurantSettings") || "{}");
+  } catch {
+    return {};
+  }
+};
+function saveSettings(patch) {
+  localStorage.setItem(
+    "restaurantSettings",
+    JSON.stringify({ ...settings(), ...patch }),
+  );
+  dispatchEvent(new Event("restaurant-settings"));
+}
+function renderSummary(allOrders) {
+  const box = document.querySelector("#home-summary");
+  if (!box) return;
+  const today = new Date().toDateString();
+  const createdToday = allOrders.filter(
+    (o) => !o.cancelled && new Date(o.time).toDateString() === today,
+  );
+  const finishedToday = allOrders.filter((o) => {
+    if (o.cancelled || o.status !== "Pedido Finalizado") return false;
+    const at =
+      o.statusHistory?.find((entry) => entry.status === "Pedido Finalizado")
+        ?.at || o.time;
+    return new Date(at).toDateString() === today;
+  });
+  const revenue = finishedToday.reduce(
+    (sum, o) => sum + orderStore.totals(o).total,
+    0,
+  );
+  const preparing = allOrders.filter(
+    (o) => !o.cancelled && ["Iniciar", "Pronto"].includes(o.status),
+  ).length;
+  const current = settings();
+  const open = current.storeOpen !== false;
+  const prep = Number(current.prepTime) || 40;
+  const card = (label, value) =>
+    `<div class="flex flex-1 flex-col gap-1 rounded-xl border-2 border-solid border-gray-3 bg-background-secondary px-4 py-3 dark:border-black-5 dark:bg-background-secondary-dark"><span class="font-mulish text-sm font-semibold text-inactive dark:text-gray-4">${esc(label)}</span><span class="font-josefin text-xl font-bold text-text-primary dark:text-text-primary-dark">${esc(value)}</span></div>`;
+  box.innerHTML = `
+    <div class="flex flex-wrap gap-3">${card(t("restaurant_summary_orders_today"), createdToday.length)}${card(t("restaurant_summary_revenue"), `R$ ${money(revenue)}`)}${card(t("restaurant_summary_average_ticket"), `R$ ${money(finishedToday.length ? revenue / finishedToday.length : 0)}`)}${card(t("restaurant_summary_preparing"), preparing)}</div>
+    <div class="flex flex-wrap items-center gap-3 rounded-xl border-2 border-solid border-gray-3 bg-background-secondary px-4 py-3 dark:border-black-5 dark:bg-background-secondary-dark">
+      <button type="button" id="home-store-toggle" aria-pressed="${open}" class="cursor-pointer rounded-lg border-0 px-3 py-2 font-mulish font-bold text-text-primary-dark ${open ? "bg-success" : "bg-danger"}">${esc(t(open ? "restaurant_home_store_open" : "restaurant_home_store_paused"))}</button>
+      <span class="font-mulish font-semibold text-text-primary dark:text-text-primary-dark">${esc(t("restaurant_home_prep_time"))}</span>
+      <span class="flex items-center gap-2"><button type="button" id="home-prep-minus" class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-gray-2 font-bold text-text-primary dark:bg-black-4 dark:text-text-primary-dark">−</button><span class="min-w-16 text-center font-mulish font-bold text-text-primary dark:text-text-primary-dark">${esc(t("restaurant_home_prep_minutes", prep))}</span><button type="button" id="home-prep-plus" class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-gray-2 font-bold text-text-primary dark:bg-black-4 dark:text-text-primary-dark">+</button></span>
+      <a href="history.html" class="ml-auto font-mulish font-bold text-accent no-underline">${esc(t("restaurant_home_history_button"))}</a>
+    </div>`;
+  box.querySelector("#home-store-toggle").addEventListener("click", () => {
+    saveSettings({ storeOpen: !open });
+    renderOrders();
+  });
+  box.querySelector("#home-prep-minus").addEventListener("click", () => {
+    saveSettings({ prepTime: String(Math.max(5, prep - 5)) });
+    renderOrders();
+  });
+  box.querySelector("#home-prep-plus").addEventListener("click", () => {
+    saveSettings({ prepTime: String(Math.min(240, prep + 5)) });
+    renderOrders();
+  });
+}
+
 function renderOrders() {
   const list = document.querySelector(".home__orders");
   if (!list) return;
-  const orders = (orderStore.loadOrders() || []).filter(
-    (order) => !order.cancelled,
+  const allOrders = orderStore.loadOrders() || [];
+  renderSummary(allOrders);
+  const orders = allOrders.filter(
+    (order) => !order.cancelled && order.status !== "Pedido Finalizado",
   );
   const visible = orders
     .filter(
@@ -146,14 +210,15 @@ setInterval(() => {
 }, 1000);
 // Pedido novo a cada minuto, sem ressuscitar cancelado ou finalizado.
 setInterval(() => {
+  if (settings().storeOpen === false) return;
   const orders = orderStore.loadOrders() || [];
-  orders.push(
-    orderStore.createOrder(
-      orders.length,
-      menuCache[orders.length % Math.max(menuCache.length, 1)],
-      { catalogGroups },
-    ),
+  const created = orderStore.createOrder(
+    orders.length,
+    menuCache[orders.length % Math.max(menuCache.length, 1)],
+    { catalogGroups },
   );
+  orders.push(created);
   orderStore.saveOrders(orders);
+  window.restaurantNotifyNewOrder?.(created);
   renderOrders();
 }, 60000);

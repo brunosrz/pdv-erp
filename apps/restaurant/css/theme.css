@@ -403,3 +403,38 @@ body.dark .fade-image {
     transition: none;
   }
 }
+
+.print-ticket {
+  display: none;
+}
+@media print {
+  body {
+    background: #fff !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-ticket,
+  .print-ticket * {
+    visibility: visible;
+  }
+  .print-ticket {
+    display: block;
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 80mm;
+    padding: 4mm;
+    color: #000;
+    background: #fff;
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .print-ticket h1 {
+    font-size: 16px;
+    margin: 0 0 4px;
+  }
+  .print-ticket p {
+    margin: 2px 0;
+  }
+}

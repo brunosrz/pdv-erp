@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sabores da Canastra — Histórico</title>
+    <meta name="description" content="Sabores da Canastra — Pedido: detalhes do pedido, cliente, entrega e pagamento." />
+    <meta name="theme-color" content="#fca336" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href="https://restaurant.brunosrz.com/history.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sabores da Canastra" />
+    <meta property="og:title" content="Sabores da Canastra — Histórico" />
+    <meta property="og:description" content="Sabores da Canastra — Pedido: detalhes do pedido, cliente, entrega e pagamento." />
+    <meta property="og:url" content="https://restaurant.brunosrz.com/history.html" />
+    <meta property="og:image" content="https://restaurant.brunosrz.com/social-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="Sabores da Canastra" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sabores da Canastra — Histórico" />
+    <meta name="twitter:description" content="Sabores da Canastra — Pedido: detalhes do pedido, cliente, entrega e pagamento." />
+    <meta name="twitter:image" content="https://restaurant.brunosrz.com/social-card.png" />
+    <meta name="twitter:image:alt" content="Sabores da Canastra" />
+    <link rel="icon" type="image/svg+xml" href="brand/favicon.svg" />
+    <script type="application/ld+json" id="store-jsonld">
+      {
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        "@id": "https://restaurant.brunosrz.com/#restaurant",
+        "url": "https://restaurant.brunosrz.com/",
+        "name": "Sabores da Canastra",
+        "slogan": "Sabor caseiro, feito em família!",
+        "description": "Sabores da Canastra: pedidos recebidos, preparo, entrega e cardápio de delivery.",
+        "inLanguage": "pt-BR",
+        "logo": "https://restaurant.brunosrz.com/brand/favicon.svg",
+        "image": "https://restaurant.brunosrz.com/social-card.png",
+        "hasMenu": "https://restaurant.brunosrz.com/menu.html"
+      }
+    </script>
+    <link rel="manifest" href="site.webmanifest" />
+    <!-- Fundo do tema antes de qualquer CSS/JS: sem isso a pagina
+         pinta branca ate o CSS compilado carregar. -->
+    <style>
+      html { background: #fff9f1; }
+      html.dark { background: #1d1d1d; }
+      @media (min-width: 768px) { html.device-frame { background: #1d1d1d; } html.device-frame.dark { background: #1e1e1e; } }
+    </style>
+    <script>
+      if (localStorage.getItem('theme') !== 'light') document.documentElement.classList.add('dark');
+      var __devices = { iphone: 390, pixel: 412, galaxy: 360, ipad: 768, galaxyTab: 800, laptop: 1280, desktop: 1440 };
+      var __device = __devices[localStorage.getItem('device') || 'galaxy'];
+      if (__device && __device < innerWidth && matchMedia('(min-width: 768px)').matches) document.documentElement.classList.add('device-frame');
+    </script>
+    <link rel="stylesheet" href="css/fonts.css" />
+    <link rel="stylesheet" href="css/app.css" />
+</head>
+  <body>
+<script>
+if (localStorage.getItem('theme') !== 'light') document.body.classList.add('dark');
+// Frame de dispositivo antes da primeira pintura: sem isso a pagina
+// nasce em largura cheia e pisca ate o device.js aplicar o frame.
+(function () {
+  var devices = { iphone: [390, 844, 48], pixel: [412, 915, 36], galaxy: [360, 800, 32], ipad: [768, 1024, 24], galaxyTab: [800, 1280, 24], laptop: [1280, 800, 16], desktop: [1440, 900, 12] };
+  var device = devices[localStorage.getItem('device') || 'galaxy'];
+  if (device && device[0] < innerWidth && matchMedia('(min-width: 768px)').matches) {
+    document.body.classList.add('device-frame');
+    document.body.style.setProperty('--device-width', device[0] + 'px');
+    document.body.style.setProperty('--device-height', device[1] + 'px');
+    document.body.style.setProperty('--device-radius', device[2] + 'px');
+  }
+})();
+</script>
+    <main class="home flex min-h-screen w-full max-w-full flex-col items-stretch pb-0 font-mulish bg-transparent @container">
+      <header class="top-bar sticky top-0 z-50 w-full border-b border-solid border-text-primary/7 bg-background-secondary dark:bg-background-secondary-dark">
+        <div class="top-bar__inner flex h-16 items-center justify-between gap-3 px-[12.5px] box-border max-w-full @min-[600px]:px-8 desktop:px-16">
+          <a class="logo inline-flex min-w-0 items-center gap-2 text-accent font-bold no-underline [&_svg]:w-7 [&_svg]:h-7" href="index.html"><img class="store-logo h-7 w-7 flex-none rounded-md object-cover" src="brand/favicon.svg" alt="Logo da loja" data-i18n-attr="alt:restaurant_store_logo_alt" /><span class="store-name min-w-0 truncate">Sabores da Canastra</span></a>
+        </div>
+      </header>
+      <section class="order-content flex flex-1 flex-col gap-5 px-[12.5px] pt-5 pb-24 @min-[600px]:px-8 desktop:px-16">
+        <a class="inline-flex w-fit items-center gap-2 font-mulish font-bold text-text-primary no-underline dark:text-text-primary-dark" href="index.html"><span aria-hidden="true">←</span><span data-i18n="restaurant_order_back_to_orders_button">Voltar para os pedidos</span></a>
+        <div id="history-root" class="flex flex-col gap-5"></div>
+      </section>
+    </main>
+    <script src="vendor/lucide.js"></script>
+    <script>
+      lucide.createIcons();
+    </script>
+<script src="i18n.js"></script><script src="sections.js"></script><script src="menu-store.js"></script><script src="order-store.js"></script><script src="history.js"></script>
+<script src="app.js"></script><script src="device.js"></script>
+
+<script src="pwa.js"></script></body>
+</html>

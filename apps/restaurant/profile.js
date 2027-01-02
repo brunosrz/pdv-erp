@@ -1251,6 +1251,13 @@ function bindEdit() {
   editEl.querySelectorAll("[data-toggle]").forEach((button) =>
     button.addEventListener("click", () => {
       draft[button.dataset.toggle] = !draft[button.dataset.toggle];
+      if (
+        button.dataset.toggle === "notifyNewOrder" &&
+        draft.notifyNewOrder &&
+        "Notification" in window &&
+        Notification.permission === "default"
+      )
+        Notification.requestPermission();
       paintEdit();
     }),
   );
