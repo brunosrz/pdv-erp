@@ -252,18 +252,9 @@ Promise.all([
   window.restaurantI18n.ready,
 ]).then(([{ sections: menuSections, items }]) => {
   sections = menuSections;
-  const overrides = JSON.parse(localStorage.getItem("menuOverrides") || "{}");
-  const created = JSON.parse(localStorage.getItem("menuNewItems") || "[]");
-  menuItems = [...items, ...created]
-    .map((item) => {
-      const merged = { ...item, ...(overrides[item.id] || {}) };
-      merged.section = asArray(merged.section).map((value) =>
-        window.restaurantSections.idOf(sections, value),
-      );
-      merged.status = asArray(merged.status);
-      return merged;
-    })
-    .filter((item) => !item.deleted && !item.status.includes("Desativado"));
+  menuItems = items.filter(
+    (item) => !item.deleted && !item.status.includes("Desativado"),
+  );
   if (searchInput && savedMenuState.query)
     searchInput.value = savedMenuState.query;
   syncFilterLabels();

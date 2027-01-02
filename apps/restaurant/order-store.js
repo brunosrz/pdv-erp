@@ -203,10 +203,61 @@
     );
   }
 
+  function lineOptionsTotal(line) {
+    return (Array.isArray(line?.options) ? line.options : []).reduce(
+      (sum, option) => sum + parseMoney(option.price),
+      0,
+    );
+  }
   function itemsSubtotal(order) {
+    if (Array.isArray(order?.lines) && order.lines.length)
+      return order.lines.reduce(
+        (sum, line) =>
+          sum +
+          (parseMoney(line.unitPrice) + lineOptionsTotal(line)) *
+            asCount(line.quantity),
+        0,
+      );
     return (
       (unitPrice(order) + extraPrice(order?.extra)) * asCount(order?.count)
     );
+  }
+  function snapshotLines(order) {
+    if (Array.isArray(order.lines) && order.lines.length) return order.lines;
+    const options = [];
+    if (order.extra)
+      options.push({
+        groupTitle: "Adicional",
+        title: order.extra.replace(/\s*\+\s*R\$.*$/, ""),
+        price: extraPrice(order.extra),
+      });
+    if (order.drink)
+      options.push({
+        groupTitle: "Bebida inclusa",
+        title: order.drink,
+        price: 0,
+      });
+    return [
+      {
+        itemId: order.item?.id ?? null,
+        title: order.item?.title || "Item do cardápio",
+        variant: order.item?.variants?.[1]
+          ? {
+              id: order.item.variants[1].id || "",
+              label:
+                order.item.variants[1].label ||
+                order.item.variants[1].size ||
+                "",
+            }
+          : null,
+        quantity: asCount(order.count),
+        unitPrice: unitPrice(order),
+        options,
+        components: Array.isArray(order.item?.components)
+          ? order.item.components
+          : [],
+      },
+    ];
   }
 
   function deliveryFee() {
@@ -327,6 +378,7 @@
           ? parseMoney(rawPayment.changeFor) || fallbackPayment.changeFor
           : null,
     };
+    order.lines = snapshotLines(order);
     order.statusHistory = normalizeHistory(order);
     return order;
   }
@@ -397,8 +449,12 @@
           : changeDenomination(total)
         : null;
     return {
-      unit: unitPrice(order),
-      extra: extraPrice(order?.extra),
+      unit: order?.lines?.[0]
+        ? parseMoney(order.lines[0].unitPrice)
+        : unitPrice(order),
+      extra: order?.lines?.[0]
+        ? lineOptionsTotal(order.lines[0])
+        : extraPrice(order?.extra),
       subtotal,
       deliveryFee: fee,
       total,

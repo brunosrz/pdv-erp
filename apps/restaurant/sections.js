@@ -63,12 +63,16 @@
   // Uma leitura só do menu.json por página: sessões já resolvidas e
   // itens crus (override/criado quem mistura é cada tela).
   function loadMenu() {
+    if (window.restaurantMenu) return window.restaurantMenu.load();
     if (!menuPromise)
       menuPromise = fetch("menu.json")
         .then((response) => response.json())
         .then((data) => ({
           sections: resolve(data.sections),
           items: Array.isArray(data.items) ? data.items : [],
+          optionGroups: Array.isArray(data.optionGroups)
+            ? data.optionGroups
+            : [],
         }));
     return menuPromise;
   }

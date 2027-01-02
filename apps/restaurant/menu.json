@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "sections": [
     {
       "id": "destaques",
@@ -33,671 +34,1212 @@
       "darkness": 26
     }
   ],
+  "optionGroups": [
+    {
+      "id": "adicionais-pizzas",
+      "title": "Adicionais das Pizzas",
+      "labelKey": "restaurant_editor_extras_pizzas",
+      "kind": "extra",
+      "required": false,
+      "min": 0,
+      "max": 0,
+      "options": [
+        {
+          "id": "bacon-100g",
+          "title": "Bacon 100g",
+          "price": "12,00",
+          "image": "public/extras-image_1.png",
+          "available": true
+        },
+        {
+          "id": "calabresa-100g",
+          "title": "Calabresa 100g",
+          "price": "10,00",
+          "image": "public/extras-image_2.jpg",
+          "available": true
+        },
+        {
+          "id": "cheddar",
+          "title": "Cheddar",
+          "price": "10,00",
+          "image": "public/extras-image_3.jpg",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "adicionais-lanches",
+      "title": "Adicionais dos Lanches",
+      "labelKey": "restaurant_editor_extras_sandwiches",
+      "kind": "extra",
+      "required": false,
+      "min": 0,
+      "max": 0,
+      "options": [
+        {
+          "id": "bacon-50g",
+          "title": "Bacon 50g",
+          "price": "8,00",
+          "image": "public/extras-image_1.png",
+          "available": true
+        },
+        {
+          "id": "calabresa-100g",
+          "title": "Calabresa 100g",
+          "price": "10,00",
+          "image": "public/extras-image_2.jpg",
+          "available": true
+        },
+        {
+          "id": "cheddar",
+          "title": "Cheddar",
+          "price": "10,00",
+          "image": "public/extras-image_3.jpg",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "adicionais-porcoes",
+      "title": "Adicionais das Porções",
+      "labelKey": "restaurant_editor_extras_portions",
+      "kind": "extra",
+      "required": false,
+      "min": 0,
+      "max": 0,
+      "options": [
+        {
+          "id": "bacon-50g",
+          "title": "Bacon 50g",
+          "price": "8,00",
+          "image": "public/extras-image_1.png",
+          "available": true
+        },
+        {
+          "id": "calabresa-100g",
+          "title": "Calabresa 100g",
+          "price": "10,00",
+          "image": "public/extras-image_2.jpg",
+          "available": true
+        },
+        {
+          "id": "cheddar",
+          "title": "Cheddar",
+          "price": "10,00",
+          "image": "public/extras-image_3.jpg",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "bebidas",
+      "title": "Bebidas",
+      "labelKey": "category_drinks",
+      "kind": "choice",
+      "required": false,
+      "min": 0,
+      "max": 0,
+      "options": [
+        {
+          "id": "coca-cola-2l",
+          "title": "Coca Cola 2L",
+          "price": "15,00",
+          "image": "public/extras-image_4.jpg",
+          "available": true
+        },
+        {
+          "id": "fanta-laranja-2l",
+          "title": "Fanta Laranja 2L",
+          "price": "13,00",
+          "image": "public/extras-image_5.jpg",
+          "available": true
+        },
+        {
+          "id": "suco-natural-de-maracuja-500ml",
+          "title": "Suco Natural de Maracujá - 500ml",
+          "price": "12,00",
+          "image": "public/extras-image_6.jpg",
+          "available": true
+        },
+        {
+          "id": "suco-natural-de-laranja-500ml",
+          "title": "Suco Natural de Laranja - 500ml",
+          "price": "12,00",
+          "image": "public/extras-image_7.png",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "combos-legado",
+      "title": "Combos",
+      "labelKey": "restaurant_editor_extras_combos",
+      "kind": "choice",
+      "required": false,
+      "min": 0,
+      "max": 1,
+      "options": [
+        {
+          "id": "pizza-grande-broto-doce",
+          "title": "Pizza Grande + Broto Doce",
+          "price": "0,00",
+          "image": "public/extras-image_8.png",
+          "available": true
+        },
+        {
+          "id": "pizza-media-broto-doce",
+          "title": "Pizza Media + Broto Doce",
+          "price": "0,00",
+          "image": "public/extras-image_8.png",
+          "available": true
+        },
+        {
+          "id": "bebida-inclusa",
+          "title": "Bebida Inclusa",
+          "price": "0,00",
+          "image": "public/extras-image_4.jpg",
+          "available": true
+        },
+        {
+          "id": "pizza-grande-broto-doce-bebida",
+          "title": "Pizza Grande + Broto Doce + Bebida",
+          "price": "0,00",
+          "image": "public/extras-image_8.png",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "divisao",
+      "title": "Divisão",
+      "labelKey": "restaurant_editor_division_label",
+      "kind": "choice",
+      "required": false,
+      "min": 0,
+      "max": 1,
+      "options": [
+        {
+          "id": "grande",
+          "title": "Grande",
+          "price": "0,00",
+          "image": "",
+          "available": true
+        },
+        {
+          "id": "media",
+          "title": "Média",
+          "price": "0,00",
+          "image": "",
+          "available": true
+        }
+      ]
+    }
+  ],
   "items": [
     {
       "id": 1,
+      "kind": "item",
       "title": "Frango c/ Catupiry + Bebida",
       "description": "Molho de tomate, mussarela, frango, catupiry, azeitona e orégano. Acompanha uma bebida da sua preferência.",
       "image": "public/menu-image.png",
       "section": ["destaques"],
       "status": ["Promoção"],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": true
+      "available": true,
+      "sectionOrder": {
+        "destaques": 0
       },
-      "drinks": [],
-      "combos": [],
       "variants": [
         {
-          "size": "Broto",
-          "price": "38,00"
+          "id": "broto",
+          "label": "Broto",
+          "labelKey": "restaurant_size_small",
+          "detail": "4 fatias",
+          "color": "#019ac9",
+          "price": "38,00",
+          "oldPrice": ""
         },
         {
-          "size": "Média",
+          "id": "media",
+          "label": "Média",
+          "labelKey": "restaurant_size_medium",
+          "detail": "8 fatias",
+          "color": "#ff0059",
           "price": "48,00",
           "oldPrice": "60,00"
         },
         {
-          "size": "Grande",
+          "id": "grande",
+          "label": "Grande",
+          "labelKey": "restaurant_size_large",
+          "detail": "12 fatias",
+          "color": "#00a589",
           "price": "62,00",
           "oldPrice": "80,00"
         }
-      ]
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        },
+        {
+          "groupId": "combos-legado"
+        }
+      ],
+      "components": []
     },
     {
       "id": 2,
+      "kind": "item",
       "title": "Queridinho",
       "description": "Pão brioche, hambúrguer artesanal, alface, queijo cheddar, picles e molho especial",
       "image": "public/menu-image_2.png",
-      "price": "14,90",
       "section": ["destaques"],
       "status": ["Promoção"],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": false,
-        "lanches": true,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "destaques": 1
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "24,90",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "14,90",
+          "oldPrice": "24,90"
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-lanches"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 3,
+      "kind": "item",
       "title": "Tábua do Jorge",
       "description": "Picanha em tiras coberto com cebolas em rodelas, batata frita crocante e acompanha vinagrete, farofa, cesta...",
       "image": "public/menu-image_3.jpg",
-      "price": "169,90",
       "section": ["destaques"],
       "status": [],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": false,
-        "lanches": false,
-        "porcoes": true,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "destaques": 2
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "169,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-porcoes"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 4,
+      "kind": "item",
       "title": "Carne Seca c/ Cream Cheese",
       "description": "Molho de tomate, mussarela, cebola, carne seca desfiada, cream cheese e orégano",
       "image": "public/menu-image_4.jpg",
       "section": ["destaques"],
       "status": [],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "destaques": 3
       },
-      "drinks": [],
-      "combos": [],
       "variants": [
         {
-          "size": "Broto",
-          "price": "30,00"
+          "id": "broto",
+          "label": "Broto",
+          "labelKey": "restaurant_size_small",
+          "detail": "4 fatias",
+          "color": "#019ac9",
+          "price": "30,00",
+          "oldPrice": ""
         },
         {
-          "size": "Média",
-          "price": "50,00"
+          "id": "media",
+          "label": "Média",
+          "labelKey": "restaurant_size_medium",
+          "detail": "8 fatias",
+          "color": "#ff0059",
+          "price": "50,00",
+          "oldPrice": ""
         },
         {
-          "size": "Grande",
-          "price": "70,00"
+          "id": "grande",
+          "label": "Grande",
+          "labelKey": "restaurant_size_large",
+          "detail": "12 fatias",
+          "color": "#00a589",
+          "price": "70,00",
+          "oldPrice": ""
         }
-      ]
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 5,
+      "kind": "item",
       "title": "Fabuloso Onion",
       "description": "Pão brioche, hambúrguer artesanal, maionese da casa, anéis de cebola e molho cheddar",
       "image": "public/menu-image_5.png",
-      "price": "24,90",
       "section": ["destaques"],
       "status": [],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": false,
-        "lanches": true,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "destaques": 4
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "24,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-lanches"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 6,
+      "kind": "item",
       "title": "Batata com Queijos e Bacon",
       "description": "Nossa famosa cebola australiana, recheada com batata frita, mix de queijos, torresmo e cebolinha.",
       "image": "public/menu-image_6.jpg",
-      "price": "64,90",
       "section": ["destaques"],
       "status": [],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": false,
-        "lanches": false,
-        "porcoes": true,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "destaques": 5
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "64,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-porcoes"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 7,
+      "kind": "item",
       "title": "Hot Dog",
       "description": "Molho de tomate, mussarela, salsicha, milho, batata palha, ketchup, mostarda, azeitona e orégano",
       "image": "public/menu-image_7.png",
       "section": ["pizzas"],
       "status": ["Novidade"],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "pizzas": 6
       },
-      "drinks": [],
-      "combos": [],
       "variants": [
         {
-          "size": "Broto",
-          "price": "30,00"
+          "id": "broto",
+          "label": "Broto",
+          "labelKey": "restaurant_size_small",
+          "detail": "4 fatias",
+          "color": "#019ac9",
+          "price": "30,00",
+          "oldPrice": ""
         },
         {
-          "size": "Média",
-          "price": "50,00"
+          "id": "media",
+          "label": "Média",
+          "labelKey": "restaurant_size_medium",
+          "detail": "8 fatias",
+          "color": "#ff0059",
+          "price": "50,00",
+          "oldPrice": ""
         },
         {
-          "size": "Grande",
-          "price": "70,00"
+          "id": "grande",
+          "label": "Grande",
+          "labelKey": "restaurant_size_large",
+          "detail": "12 fatias",
+          "color": "#00a589",
+          "price": "70,00",
+          "oldPrice": ""
         }
-      ]
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 8,
+      "kind": "item",
       "title": "Bancon c/ Ovo",
       "description": "Molho de tomate, mussarela, bacon, ovos, champignon, pimentão vermelho, cebola roxa e salsinha",
       "image": "public/menu-image_8.png",
       "section": ["pizzas"],
       "status": ["Limitado"],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "pizzas": 7
       },
-      "drinks": [],
-      "combos": [],
       "variants": [
         {
-          "size": "Broto",
-          "price": "30,00"
+          "id": "broto",
+          "label": "Broto",
+          "labelKey": "restaurant_size_small",
+          "detail": "4 fatias",
+          "color": "#019ac9",
+          "price": "30,00",
+          "oldPrice": ""
         },
         {
-          "size": "Média",
-          "price": "50,00"
+          "id": "media",
+          "label": "Média",
+          "labelKey": "restaurant_size_medium",
+          "detail": "8 fatias",
+          "color": "#ff0059",
+          "price": "50,00",
+          "oldPrice": ""
         },
         {
-          "size": "Grande",
-          "price": "70,00"
+          "id": "grande",
+          "label": "Grande",
+          "labelKey": "restaurant_size_large",
+          "detail": "12 fatias",
+          "color": "#00a589",
+          "price": "70,00",
+          "oldPrice": ""
         }
-      ]
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 9,
+      "kind": "item",
       "title": "Frango c/ Catupiry",
       "description": "Molho de tomate, mussarela, calabresa, cebola, azeitona e orégano",
       "image": "public/menu-image.png",
       "section": ["pizzas"],
       "status": ["Promoção"],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "pizzas": 8
       },
-      "drinks": [],
-      "combos": [],
       "variants": [
         {
-          "size": "Broto",
+          "id": "broto",
+          "label": "Broto",
+          "labelKey": "restaurant_size_small",
+          "detail": "4 fatias",
+          "color": "#019ac9",
           "price": "25,00",
           "oldPrice": "30,00"
         },
         {
-          "size": "Média",
+          "id": "media",
+          "label": "Média",
+          "labelKey": "restaurant_size_medium",
+          "detail": "8 fatias",
+          "color": "#ff0059",
           "price": "35,00",
           "oldPrice": "50,00"
         },
         {
-          "size": "Grande",
+          "id": "grande",
+          "label": "Grande",
+          "labelKey": "restaurant_size_large",
+          "detail": "12 fatias",
+          "color": "#00a589",
           "price": "50,00",
           "oldPrice": "70,00"
         }
-      ]
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 10,
+      "kind": "item",
       "title": "Calabresa Acebolada",
       "description": "Molho de tomate, mussarela, calabresa, cebola e orégano",
       "image": "public/menu-image_9.jpg",
       "section": ["pizzas"],
       "status": [],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "pizzas": 9
       },
-      "drinks": [],
-      "combos": [],
       "variants": [
         {
-          "size": "Broto",
-          "price": "30,00"
+          "id": "broto",
+          "label": "Broto",
+          "labelKey": "restaurant_size_small",
+          "detail": "4 fatias",
+          "color": "#019ac9",
+          "price": "30,00",
+          "oldPrice": ""
         },
         {
-          "size": "Média",
-          "price": "50,00"
+          "id": "media",
+          "label": "Média",
+          "labelKey": "restaurant_size_medium",
+          "detail": "8 fatias",
+          "color": "#ff0059",
+          "price": "50,00",
+          "oldPrice": ""
         },
         {
-          "size": "Grande",
-          "price": "70,00"
+          "id": "grande",
+          "label": "Grande",
+          "labelKey": "restaurant_size_large",
+          "detail": "12 fatias",
+          "color": "#00a589",
+          "price": "70,00",
+          "oldPrice": ""
         }
-      ]
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 11,
+      "kind": "item",
       "title": "Carne Seca c/ Cream Cheese",
       "description": "Molho de tomate, mussarela, cebola, carne seca desfiada, cream cheese e orégano",
       "image": "public/menu-image_4.jpg",
       "section": ["pizzas"],
       "status": [],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "pizzas": 10
       },
-      "drinks": [],
-      "combos": [],
       "variants": [
         {
-          "size": "Broto",
-          "price": "30,00"
+          "id": "broto",
+          "label": "Broto",
+          "labelKey": "restaurant_size_small",
+          "detail": "4 fatias",
+          "color": "#019ac9",
+          "price": "30,00",
+          "oldPrice": ""
         },
         {
-          "size": "Média",
-          "price": "50,00"
+          "id": "media",
+          "label": "Média",
+          "labelKey": "restaurant_size_medium",
+          "detail": "8 fatias",
+          "color": "#ff0059",
+          "price": "50,00",
+          "oldPrice": ""
         },
         {
-          "size": "Grande",
-          "price": "70,00"
+          "id": "grande",
+          "label": "Grande",
+          "labelKey": "restaurant_size_large",
+          "detail": "12 fatias",
+          "color": "#00a589",
+          "price": "70,00",
+          "oldPrice": ""
         }
-      ]
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 12,
+      "kind": "item",
       "title": "Portuguesa",
       "description": "Molho de tomate, mussarela, presunto, ovo, azeitona verde, ervilhas, cebola, orégano",
       "image": "public/menu-image_10.jpg",
       "section": ["pizzas"],
       "status": [],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "pizzas": 11
       },
-      "drinks": [],
-      "combos": [],
       "variants": [
         {
-          "size": "Broto",
-          "price": "30,00"
+          "id": "broto",
+          "label": "Broto",
+          "labelKey": "restaurant_size_small",
+          "detail": "4 fatias",
+          "color": "#019ac9",
+          "price": "30,00",
+          "oldPrice": ""
         },
         {
-          "size": "Média",
-          "price": "50,00"
+          "id": "media",
+          "label": "Média",
+          "labelKey": "restaurant_size_medium",
+          "detail": "8 fatias",
+          "color": "#ff0059",
+          "price": "50,00",
+          "oldPrice": ""
         },
         {
-          "size": "Grande",
-          "price": "70,00"
+          "id": "grande",
+          "label": "Grande",
+          "labelKey": "restaurant_size_large",
+          "detail": "12 fatias",
+          "color": "#00a589",
+          "price": "70,00",
+          "oldPrice": ""
         }
-      ]
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 13,
+      "kind": "item",
       "title": "BBB Prime",
       "description": "Pão brioche, hambúrguer artesanal, maionese da casa, queijo cheddar, cebola e molho barbecue",
       "image": "public/menu-image_11.png",
-      "price": "24,90",
       "section": ["lanches"],
       "status": ["Promoção"],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "lanches": 12
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "24,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 14,
+      "kind": "item",
       "title": "PF Burg",
       "description": "Pão brioche, hambúrguer artesanal, alface, queijo cheddar, picles e molho especial",
       "image": "public/menu-image_12.jpg",
-      "price": "24,90",
       "section": ["lanches"],
       "status": ["Limitado"],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "lanches": 13
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "24,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 15,
+      "kind": "item",
       "title": "Queridinho",
       "description": "Pão brioche, hambúrguer artesanal, alface, queijo cheddar, picles e molho especial",
       "image": "public/menu-image_2.png",
-      "price": "14,90",
       "section": ["lanches"],
       "status": ["Promoção"],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "lanches": 14
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "14,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 16,
+      "kind": "item",
       "title": "Salada Especial",
       "description": "Pão brioche, hambúrguer artesanal, maionese da casa, alface, tomate e queijo cheddar",
       "image": "public/menu-image_13.png",
-      "price": "24,90",
       "section": ["lanches"],
       "status": [],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "lanches": 15
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "24,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 17,
+      "kind": "item",
       "title": "Fabuloso Onion",
       "description": "Pão brioche, hambúrguer artesanal, maionese da casa, anéis de cebola e molho cheddar",
       "image": "public/menu-image_5.png",
-      "price": "24,90",
       "section": ["lanches"],
       "status": [],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "lanches": 16
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "24,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 18,
+      "kind": "item",
       "title": "Bacon Piry",
       "description": "Pão brioche, hambúrguer artesanal, requeijão cremoso e bacon",
       "image": "public/menu-image_14.jpg",
-      "price": "24,90",
       "section": ["lanches"],
       "status": [],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "lanches": 17
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "24,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 19,
+      "kind": "item",
       "title": "Tiras de Frango",
       "description": "Tiras crocantes de frango, acompanha nosso original creme de alho",
       "image": "public/menu-image_15.jpg",
-      "price": "45,90",
       "section": ["porcoes"],
       "status": ["Novidade"],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "porcoes": 18
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "45,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 20,
+      "kind": "item",
       "title": "Batata Frita",
       "description": "Batatas fritas crocantes, acompanha nosso original creme de alho",
       "image": "public/menu-image_16.jpg",
-      "price": "39,90",
       "section": ["porcoes"],
       "status": ["Promoção"],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "porcoes": 19
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "39,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 21,
+      "kind": "item",
       "title": "Pastel Garage",
       "description": "Deliciosos e crocantes pastéis, 6 unidades de carne e 6 unidades de queijo, acompanha nosso original creme",
       "image": "public/menu-image_17.jpg",
-      "price": "49,90",
       "section": ["porcoes"],
       "status": [],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "porcoes": 20
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "49,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 22,
+      "kind": "item",
       "title": "Mussarela Sticks",
       "description": "Palitos crocantes de mussarela, acompanha nosso original creme de alho",
       "image": "public/menu-image_18.jpg",
-      "price": "49,90",
       "section": ["porcoes"],
       "status": [],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "porcoes": 21
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "49,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 23,
+      "kind": "item",
       "title": "Linguiça na Cachaça",
       "description": "Deliciosa linguiça flambada na cachaça, acompanha vinagrete, farofa, cesta de pães e nosso original creme",
       "image": "public/menu-image_19.jpg",
-      "price": "45,90",
       "section": ["porcoes"],
       "status": [],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "porcoes": 22
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "45,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 24,
+      "kind": "item",
       "title": "Batata com Queijos e Bacon",
       "description": "Nossa famosa cebola australiana, recheada com batata frita, mix de queijos, torresmo e cebolinha",
       "image": "public/menu-image_6.jpg",
-      "price": "64,90",
       "section": ["porcoes"],
       "status": [],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "porcoes": 23
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "64,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 25,
+      "kind": "item",
       "title": "Cebola Australiana Suprema",
       "description": "Nossa famosa cebola australiana, recheada com batata frita, mix de queijos, torresmo e cebolinha",
       "image": "public/menu-image_20.jpg",
-      "price": "89,90",
       "section": ["porcoes"],
       "status": [],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "porcoes": 24
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "89,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     },
     {
       "id": 26,
+      "kind": "item",
       "title": "Tábua do Jorge",
       "description": "Picanha em tiras coberto com cebolas em rodelas, batata frita crocante e acompanha vinagrete, farofa, cesta",
       "image": "public/menu-image_3.jpg",
-      "price": "169,90",
       "section": ["porcoes"],
       "status": [],
-      "sizes": ["Grande", "Média"],
-      "division": [],
-      "extras": {
-        "pizzas": true,
-        "lanches": false,
-        "porcoes": false,
-        "bebidas": true,
-        "combos": false
+      "available": true,
+      "sectionOrder": {
+        "porcoes": 25
       },
-      "drinks": [],
-      "combos": [],
-      "oldPrice": "",
-      "size": ""
+      "variants": [
+        {
+          "id": "unico",
+          "label": "Único",
+          "labelKey": "restaurant_size_single",
+          "detail": "",
+          "color": "#303030",
+          "price": "169,90",
+          "oldPrice": ""
+        }
+      ],
+      "optionGroups": [
+        {
+          "groupId": "adicionais-pizzas"
+        },
+        {
+          "groupId": "bebidas"
+        }
+      ],
+      "components": []
     }
   ]
 }

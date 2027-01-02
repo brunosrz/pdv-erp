@@ -22,6 +22,7 @@ const files = [
   "editor.js",
   "i18n.js",
   "menu.js",
+  "menu-store.js",
   "order-store.js",
   "orders.js",
   "order.js",

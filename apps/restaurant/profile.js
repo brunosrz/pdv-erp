@@ -1269,11 +1269,7 @@ addEventListener("restaurant-locale", () => {
 window.restaurantI18n.ready.then(renderList);
 window.restaurantSections.loadMenu().then(({ sections, items }) => {
   menuSections = sections;
-  const created = JSON.parse(localStorage.getItem("menuNewItems") || "[]");
-  const overrides = JSON.parse(localStorage.getItem("menuOverrides") || "{}");
-  allMenuItems = [...items, ...created]
-    .map((item) => ({ ...item, ...(overrides[item.id] || {}) }))
-    .filter((item) => !item.deleted);
+  allMenuItems = items.filter((item) => !item.deleted);
   const total = allMenuItems.length;
   const orders = JSON.parse(localStorage.getItem("orders") || "[]").filter(
     (order) => !order.cancelled,
