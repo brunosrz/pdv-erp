@@ -257,3 +257,65 @@ body.device-frame .profile-content {
     }
   }
 }
+
+/* Transições entre páginas (View Transitions cross-document):
+   header e appbar parados, conteúdo desliza curto. Sem suporte ou
+   com prefers-reduced-motion, a navegação é a de sempre. */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .top-bar {
+    view-transition-name: top-bar;
+  }
+  .app-bar,
+  .editor__actions {
+    view-transition-name: bottom-bar;
+  }
+  .device-select {
+    view-transition-name: device-select;
+  }
+  .home__content,
+  .menu-content,
+  .profile-content,
+  .editor__form {
+    view-transition-name: page-content;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition-old(page-content) {
+    animation: page-leave 180ms ease both;
+  }
+  ::view-transition-new(page-content) {
+    animation: page-enter 220ms ease both;
+  }
+  ::view-transition-old(top-bar),
+  ::view-transition-new(top-bar),
+  ::view-transition-old(bottom-bar),
+  ::view-transition-new(bottom-bar),
+  ::view-transition-old(device-select),
+  ::view-transition-new(device-select) {
+    animation: none;
+  }
+  @keyframes page-leave {
+    to {
+      opacity: 0;
+      translate: -12px 0;
+    }
+  }
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      translate: 12px 0;
+    }
+  }
+}
