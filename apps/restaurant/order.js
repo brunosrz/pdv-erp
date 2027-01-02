@@ -134,17 +134,18 @@ function renderOrder() {
       )}
       ${section(
         t("restaurant_order_items_section"),
-        `<div class="flex items-start justify-between gap-4">
+        `${(order.lines || [])
+          .map(
+            (line) => `<div class="flex items-start justify-between gap-4">
            <span class="flex min-w-0 flex-col gap-1">
-             <span class="text-lg leading-[23px] font-semibold">${esc(order.count)} - ${esc(order.item.title)}</span>
-             ${order.extra ? `<span class="text-inactive dark:text-gray-4">${esc(t("restaurant_order_extra_label"))}: ${esc(order.extra)}</span>` : ""}
-             ${order.item.title.includes("+ Bebida") && order.drink ? `<span class="text-inactive dark:text-gray-4">${esc(t("restaurant_orders_included_drink", order.drink))}</span>` : ""}
+             <span class="text-lg leading-[23px] font-semibold">${esc(line.quantity)} - ${esc(line.title)}${line.variant?.label ? ` (${esc(line.variant.label)})` : ""}</span>
+             ${(line.options || []).map((option) => `<span class="text-inactive dark:text-gray-4">${esc(option.groupTitle)}: ${esc(option.title)}${option.price ? ` + R$ ${esc(window.restaurantI18n.formatMoney(option.price))}` : ""}</span>`).join("")}
+             ${(line.components || []).map((component) => `<span class="text-inactive dark:text-gray-4">${esc(component.quantity || 1)}× ${esc(component.title || component.itemId)}${component.variantLabel ? ` (${esc(component.variantLabel)})` : ""}</span>`).join("")}
            </span>
-           <span class="flex-none font-bold">${esc(money(totals.subtotal))}</span>
-         </div>
-         ${row(t("common_quantity_label"), esc(order.count))}
-         ${row(t("restaurant_order_unit_price_label"), esc(money(totals.unit)))}
-         ${totals.extra ? row(t("restaurant_order_extra_label"), esc(money(totals.extra))) : ""}
+           <span class="flex-none font-bold">${esc(money((line.unitPrice + (line.options || []).reduce((sum, option) => sum + Number(option.price || 0), 0)) * line.quantity))}</span>
+         </div>`,
+          )
+          .join("")}
          ${row(t("restaurant_order_subtotal_label"), esc(money(totals.subtotal)))}`,
         "@min-[820px]:col-span-6",
       )}
@@ -172,11 +173,37 @@ function renderOrder() {
       )}
     </div>`;
 
+  const storeName = (() => {
+    try {
+      return (
+        JSON.parse(localStorage.getItem("restaurantSettings") || "{}")
+          .storeName || "Sabores da Canastra"
+      );
+    } catch {
+      return "Sabores da Canastra";
+    }
+  })();
+  detailEl.insertAdjacentHTML(
+    "beforeend",
+    `<section class="print-ticket" aria-hidden="true">
+    <h1>${esc(storeName)}</h1><p>${esc(t("restaurant_order_ticket_title"))} ${esc(order.code)} · ${esc(formatDateTime(order.time))}</p>
+    <p>${esc(order.name)} · ${esc(order.phone)}</p><p>${esc(addressText)}</p><hr />
+    ${(order.lines || []).map((line) => `<p>${esc(line.quantity)} - ${esc(line.title)}${line.variant?.label ? ` (${esc(line.variant.label)})` : ""}${(line.components || []).map((component) => `<br />&nbsp;&nbsp;${esc(component.quantity || 1)}× ${esc(component.title || component.itemId)}${component.variantLabel ? ` (${esc(component.variantLabel)})` : ""}`).join("")}${(line.options || []).map((option) => `<br />&nbsp;&nbsp;${esc(option.title)}${option.price ? ` + ${esc(money(option.price))}` : ""}`).join("")}</p>`).join("")}
+    ${order.note ? `<p>${esc(order.note)}</p>` : ""}<hr />
+    <p>${esc(t(PAYMENT_KEYS[order.payment.method]))}${order.payment.method === "cash" ? ` · ${esc(t("restaurant_order_change_for_label"))} ${esc(money(totals.changeFor))} · ${esc(t("restaurant_order_change_due_label"))} ${esc(money(totals.changeDue))}` : ""}</p>
+    <p>${esc(t("restaurant_order_subtotal_label"))}: ${esc(money(totals.subtotal))} · ${esc(t("restaurant_profile_delivery_fee_label"))}: ${esc(money(totals.deliveryFee))}</p>
+    <p><strong>${esc(t("common_total_label"))}: ${esc(money(totals.total))}</strong></p>
+  </section>`,
+  );
   const finished = order.status === "Pedido Finalizado";
   actionsEl.innerHTML = `
     ${!order.cancelled && !finished ? `<button type="button" id="order-cancel" class="box-border flex h-9 min-h-9 min-w-0 max-w-[150px] flex-1 cursor-pointer items-center justify-center rounded border-2 border-solid border-text-primary bg-transparent p-0 text-center font-mulish text-[17px] leading-[21px] font-semibold text-text-primary dark:border-gray-4 dark:text-gray-4">${esc(t("common_cancel"))}</button>` : ""}
+    <button type="button" id="order-print" class="box-border flex h-9 min-h-9 min-w-0 max-w-[180px] flex-1 cursor-pointer items-center justify-center rounded border-2 border-solid border-text-primary bg-transparent p-0 text-center font-mulish text-[17px] leading-[21px] font-semibold text-text-primary dark:border-gray-4 dark:text-gray-4">${esc(t("restaurant_order_print_button"))}</button>
     <button type="button" id="order-advance" ${order.cancelled || finished ? "disabled" : ""} class="box-border flex h-9 min-h-9 min-w-0 max-w-[210px] flex-[1.2] items-center justify-center rounded border-2 border-solid p-0 text-center font-mulish text-[17px] leading-[21px] font-semibold text-text-primary-dark ${statusTone} ${order.cancelled || finished ? "cursor-not-allowed opacity-70" : "cursor-pointer"}">${esc(statusLabel)}</button>`;
 
+  actionsEl
+    .querySelector("#order-print")
+    ?.addEventListener("click", () => window.print());
   actionsEl.querySelector("#order-advance")?.addEventListener("click", () => {
     orderStore.advanceOrder(order.id);
     renderOrder();

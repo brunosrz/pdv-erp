@@ -228,6 +228,7 @@ function menuSectionsCell() {
             <span class="truncate font-mulish text-sm text-inactive dark:text-gray-4">${esc(count)}</span>
           </span>${chevron}
         </button>
+        <button type="button" data-section-duplicate="${esc(sectionData.id)}" aria-label="${esc(t("restaurant_profile_menu_sections_duplicate"))}" class="flex h-8 w-8 flex-none cursor-pointer items-center justify-center rounded-lg border-0 bg-gray-2 font-mulish font-bold text-text-primary dark:bg-black-4 dark:text-text-primary-dark">⧉</button>
         ${moveButton(-1, index === 0, t("restaurant_profile_menu_sections_move_up", window.restaurantSections.label(sectionData, t)))}
         ${moveButton(1, index === sections.length - 1, t("restaurant_profile_menu_sections_move_down", window.restaurantSections.label(sectionData, t)))}
       </div>`;
@@ -436,6 +437,33 @@ function renderList() {
         ),
       ),
     );
+  listEl.querySelectorAll("[data-section-duplicate]").forEach((button) =>
+    button.addEventListener("click", () => {
+      const source = menuSections.find(
+        (entry) => entry.id === button.dataset.sectionDuplicate,
+      );
+      if (!source) return;
+      const copy = {
+        ...source,
+        id: `${source.id}-copia-${Date.now()}`,
+        title: `${window.restaurantSections.label(source, t)} ${t("restaurant_menu_copy_suffix")}`,
+        labelKey: "",
+        aliases: [],
+      };
+      const sections = [...menuSections];
+      sections.splice(sections.indexOf(source) + 1, 0, copy);
+      menuSections = sections;
+      window.restaurantSections.save(sections);
+      // Mesmos itens referenciados (D5): item ganha a sessão nova.
+      for (const item of allMenuItems.filter((entry) =>
+        window.restaurantSections.itemInSection(entry, source),
+      )) {
+        item.section = [...new Set([...(item.section || []), copy.id])];
+        window.restaurantMenu.patchItem(item.id, { section: item.section });
+      }
+      renderList();
+    }),
+  );
   listEl
     .querySelector("#add-section")
     ?.addEventListener("click", () => openSectionEdit(null));
@@ -1202,6 +1230,13 @@ function bindEdit() {
   editEl.querySelectorAll("[data-toggle]").forEach((button) =>
     button.addEventListener("click", () => {
       draft[button.dataset.toggle] = !draft[button.dataset.toggle];
+      if (
+        button.dataset.toggle === "notifyNewOrder" &&
+        draft.notifyNewOrder &&
+        "Notification" in window &&
+        Notification.permission === "default"
+      )
+        Notification.requestPermission();
       paintEdit();
     }),
   );
@@ -1269,11 +1304,7 @@ addEventListener("restaurant-locale", () => {
 window.restaurantI18n.ready.then(renderList);
 window.restaurantSections.loadMenu().then(({ sections, items }) => {
   menuSections = sections;
-  const created = JSON.parse(localStorage.getItem("menuNewItems") || "[]");
-  const overrides = JSON.parse(localStorage.getItem("menuOverrides") || "{}");
-  allMenuItems = [...items, ...created]
-    .map((item) => ({ ...item, ...(overrides[item.id] || {}) }))
-    .filter((item) => !item.deleted);
+  allMenuItems = items.filter((item) => !item.deleted);
   const total = allMenuItems.length;
   const orders = JSON.parse(localStorage.getItem("orders") || "[]").filter(
     (order) => !order.cancelled,

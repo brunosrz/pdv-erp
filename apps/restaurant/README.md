@@ -7,7 +7,7 @@ pública é <https://restaurant.brunosrz.com>.
 ## Build estático (SSG)
 
 O Tailwind 4.3.5 é compilado no build a partir de `css/theme.css`,
-varrendo as classes das seis páginas e dos arquivos JavaScript. O
+varrendo as classes das sete páginas e dos arquivos JavaScript. O
 resultado vai para `dist/`, já com `css/app.css`, assets, mensagens de
 locale, `robots.txt` e `sitemap.xml`. Não há compilador Tailwind no
 navegador nem tema inline gigante nas páginas geradas.
@@ -33,14 +33,19 @@ Sirva sempre `dist/`; abrir o HTML-fonte direto não encontra o
 ## Estrutura
 
 - `index.html`, `menu.html`, `editor.html`, `new-item.html`,
-  `profile.html` e `order.html`: páginas do protótipo. Clicar num
+  `profile.html`, `order.html` e `history.html`: páginas do protótipo. Clicar num
   pedido da home (fora dos botões) abre `order.html?id=...` em tela
   cheia, com cliente, endereço, itens, pagamento/troco, observação e
   linha do tempo; avançar status e cancelar gravam no mesmo storage.
 - `css/theme.css`: tema, variantes e CSS mínimo do frame; entrada do
   Tailwind no build.
-- `device.js`, `i18n.js`, `menu.js`, `editor.js`, `order-store.js`,
-  `orders.js`, `order.js` e `profile.js`: comportamento no navegador.
+- `device.js`, `i18n.js`, `menu.js`, `menu-store.js`, `editor.js`,
+  `order-store.js`, `orders.js`, `order.js`, `history.js`, `app.js` e
+  `profile.js`: comportamento no navegador. `menu-store.js` é o
+  resolvedor único do catálogo v2 (sessões, grupos de
+  adicionais/opcionais, itens e combos), migrando storage antigo na
+  leitura e escrevendo sempre v2; overrides ficam em `menuSections`,
+  `menuOptionGroups`, `menuOverrides` e `menuNewItems`.
   `order-store.js` é o modelo compartilhado dos pedidos simulados
   (endereço, telefone, pagamento/troco, observação e histórico);
   pedido antigo sem esses campos ganha padrão determinístico na
@@ -48,13 +53,13 @@ Sirva sempre `dist/`; abrir o HTML-fonte direto não encontra o
 - `brand`, `fonts`, `public` e `messages`: symlinks para os pacotes
   compartilhados; o build copia o conteúdo real para `dist/`.
 - SEO estático com canonical, Open Graph, Twitter Card e JSON-LD de
-  `restaurant.brunosrz.com`; editor, novo item e pedido usam `noindex`.
+  `restaurant.brunosrz.com`; editor, novo item, pedido e histórico usam `noindex`.
 
 ## SSR com Nitro
 
 O Nitro serve o mesmo HTML do build estático, sem framework de UI:
 assets de `dist-public/` (o `dist/` sem as páginas, porque asset
-público vence handler no Nitro) e as seis páginas como rota SSR que
+público vence handler no Nitro) e as sete páginas como rota SSR que
 injeta no servidor, a partir de cookie espelhado pelo Perfil e pelo
 seletor de dispositivo:
 
@@ -72,9 +77,17 @@ Sem cookie vale o padrão: Sabores da Canastra, escuro, pt-BR, Galaxy
 S21 FE. SEO continua absoluto para `restaurant.brunosrz.com`
 (canonical, Open Graph, Twitter, JSON-LD, `robots.txt`, `sitemap.xml`
 servidos como estáticos). O `menu.json` é dono do cardápio inteiro:
-`sections` (ordem do array, título, cor, imagem e
-valor do véu de cada sessão) e `items`, que referenciam a sessão pelo
-`id`. O JS e o SSR geram primeiro as sessões, na ordem, e cada uma já
+`sections`, `variantDefinitions` (tamanhos cadastráveis com
+nome/detalhe/cor), `optionGroups` (adicionais/opcionais cadastráveis
+com obrigatório/mín/máx) e `items` (preço por tamanho definido,
+divisão, combos com componentes, status Indisponível e ordem por
+sessão), que referenciam sessão, tamanho, grupo e opção pelo `id`.
+Tamanhos, adicionais, opcionais e combos se cadastram na página
+Definições (aba na appbar ao lado do Cardápio); o editor do item só
+usa o que já foi definido (Status/Tamanhos/Divisão/Sessão, preços por
+tamanho, copiar e indisponível dentro do editor). Reorganizar itens é
+pelo modo Organizar do cardápio: ativa, arrasta pela alça no canto
+inferior direito da imagem e confirma ou cancela. O JS e o SSR geram primeiro as sessões, na ordem, e cada uma já
 nasce com os itens que recebe; sessão vazia existe porque está no
 JSON. No Perfil (célula Cardápio) o restaurante cria, renomeia,
 reordena e exclui sessões e define cor (roda de cor + hex), imagem e
@@ -85,7 +98,7 @@ itens é bloqueado até mover os itens. O cardápio também vem
 renderizado no servidor a partir do `menu.json` (sessões e itens,
 tamanho Média, idioma do cookie); o navegador rerenderiza por cima com
 overrides, itens criados e busca/filtro/ordenação salvos. As rotas públicas são limpas (`/`, `/menu`,
-`/profile`, `/editor`, `/new-item`, `/order`); as antigas com `.html`
+`/profile`, `/catalog`, `/editor`, `/new-item`, `/order`, `/history`); as antigas com `.html`
 redirecionam 301 para a limpa preservando a query, e rota inexistente
 devolve uma página 404 da loja. Assets têm cache por tipo (CSS 1h com
 revalidação, fontes 30d, brand/public 7d) e as respostas levam
@@ -114,3 +127,17 @@ Os testes sobem o servidor Nitro buildado e conferem rotas limpas,
 redirect `.html`, injeção de tema/idioma/nome/logo, cardápio no
 servidor, 404, headers de cache e SEO servido. O job
 `Restaurant build, SSR and tests` do CI roda o mesmo a cada PR.
+
+## Gestão e atalhos
+
+A home mostra só pedidos ativos, com resumo do dia (pedidos hoje,
+faturamento e ticket médio dos finalizados hoje, em preparo agora),
+pausa da loja e tempo de preparo rápido nas mesmas chaves do Perfil.
+Finalizados/cancelados vivem em `/history`, com filtro por status/dia
+e busca. A tela do pedido imprime a comanda em bobina de 80mm
+(`@media print`). Pedido novo toca som e notifica conforme o Perfil,
+com badge de não vistos. Atalhos: `1/2/3` navega, `j/k` move entre
+pedidos, `Enter` abre, `a` avança status, `/` ou `Ctrl+K` abre a busca
+global (pedidos, itens, combos e sessões), `?` mostra a ajuda e `Esc`
+fecha. É um playground com storage local: sem backend real e sem
+vínculo real.

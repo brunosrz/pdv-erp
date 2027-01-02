@@ -1,14 +1,6 @@
 // Editor e novo item: estado, seletores, adicionais, imagem e salvar.
 const isNewItem = /new-item(\.html)?$/.test(location.pathname);
 const itemId = new URLSearchParams(location.search).get("id");
-const extraKeys = ["pizzas", "lanches", "porcoes", "bebidas", "combos"];
-const slices = { Broto: 4, Média: 8, Grande: 12 };
-const SIZE_KEYS = {
-  Broto: "restaurant_size_small",
-  Média: "restaurant_size_medium",
-  Grande: "restaurant_size_large",
-  Único: "restaurant_size_single",
-};
 const { t } = window.restaurantI18n;
 const fieldClass =
   "editor__field flex flex-col gap-3 border-2 border-solid border-text-primary rounded-xl p-3 bg-text-primary-dark w-full max-w-full box-border h-auto dark:bg-background-primary-dark dark:border-text-primary-dark dark:text-text-primary-dark [&_input]:bg-transparent [&_input]:border-0 [&_input]:text-text-primary dark:[&_input]:text-text-primary-dark [&_input]:font-inherit";
@@ -16,20 +8,31 @@ const activeClass = {
   Novidade: "bg-news",
   Promoção: "bg-promotion",
   Limitado: "bg-limited",
-  Desativado: "bg-black-5",
-  Único: "bg-black-5",
+  Indisponível: "bg-black-5",
   Grande: "bg-size-large",
   Média: "bg-size-medium",
-  Broto: "bg-size-small",
 };
 // Seletores em grade são todos multi-seleção com array (JSON manda).
+// Editor usa o que foi definido na página de Definições: tamanhos,
+// adicionais, opcionais e combos se cadastram lá; aqui só se seleciona
+// e precifica. Seletores: Status, Tamanhos, Divisão, Sessão.
 const state = {
   status: [],
-  sizes: ["Único"],
+  sizes: ["unico"],
   division: [],
   section: [],
+  kind:
+    new URLSearchParams(location.search).get("kind") === "combo"
+      ? "combo"
+      : "item",
   prices: {},
+  optionGroups: [],
+  components: [],
 };
+let catalogGroups = [];
+let variantDefinitions = [];
+let variantGroups = [];
+let catalogItems = [];
 const asArray = (value) =>
   Array.isArray(value) ? value : value ? [value] : [];
 let baseItem = null;
@@ -70,6 +73,32 @@ function buildSectionOptions() {
   });
 }
 
+const definitionLabel = (definition) =>
+  definition.labelKey ? t(definition.labelKey) : definition.label;
+function buildSizeOptions() {
+  const grid = grids[groupNames.indexOf("sizes")];
+  if (!grid) return;
+  // Medidas do item sao as dos grupos das sessoes dele (grupo das
+  // Pizzas nao vaza pra Porcoes), mais o Unico de preco fechado e
+  // qualquer tamanho que o item ja tenha salvo.
+  const allowed = new Set(["unico", ...state.sizes]);
+  for (const group of variantGroups)
+    if (group.sectionIds.some((id) => state.section.includes(id)))
+      for (const id of group.definitionIds) allowed.add(id);
+  grid.innerHTML = variantDefinitions
+    .filter((definition) => allowed.has(definition.id))
+    .map(
+      (definition) =>
+        `<button type="button" class="selector-option flex flex-row justify-center items-center px-4 gap-1 w-full h-[30px] border-0 rounded-md font-mulish font-bold text-[15px] text-text-primary-dark cursor-pointer box-border bg-black-4" data-value="${escHtml(definition.id)}"><span></span></button>`,
+    )
+    .join("");
+  grid.querySelectorAll(".selector-option").forEach((button, index) => {
+    button.querySelector("span").textContent = definitionLabel(
+      variantDefinitions[index],
+    );
+  });
+}
+
 function paintSelectors() {
   for (const grid of grids) {
     const group = grid.dataset.group;
@@ -81,7 +110,14 @@ function paintSelectors() {
       for (const cls of Object.values(activeClass))
         button.classList.remove(cls);
       button.classList.remove("bg-black-4");
-      if (group === "section") {
+      if (group === "sizes") {
+        const definition = variantDefinitions.find(
+          (entry) => entry.id === value,
+        );
+        button.style.backgroundColor = active ? definition?.color || "" : "";
+        button.style.color = "";
+        if (!active) button.classList.add("bg-black-4");
+      } else if (group === "section") {
         // Cor da sessão representa a sessão no seletor: chip ativo na
         // cor dela, texto claro ou escuro pelo contraste da cor.
         const section = menuSections.find((entry) => entry.id === value);
@@ -103,7 +139,9 @@ function paintSelectors() {
         } else button.style.color = "";
         if (!active) button.classList.add("bg-black-4");
       } else {
-        button.classList.add(active ? activeClass[value] : "bg-black-4");
+        button.classList.add(
+          active ? activeClass[value] || "bg-black-5" : "bg-black-4",
+        );
       }
     }
   }
@@ -132,38 +170,178 @@ const canonicalMoney = (cents) =>
     ? `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, "0")}`
     : "";
 
+const escHtml = (value) =>
+  String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const variantLabel = (variant) =>
+  variant.labelKey ? t(variant.labelKey) : variant.label;
+const groupLabel = (group) =>
+  group.labelKey ? t(group.labelKey) : group.title;
+
+// Preços por tamanho selecionado, na ordem das definições. Nome, detalhe
+// e cor vêm da definição — aqui só preço normal e promocional.
 function priceFields() {
-  const sizes = [
-    ...(state.sizes.includes("Único") ? [null] : []),
-    ...["Broto", "Média", "Grande"].filter((size) =>
-      state.sizes.includes(size),
-    ),
-  ];
-  document.querySelector(".editor__variants").innerHTML = sizes
-    .map((size) => {
-      const key = size || "Único";
-      const price = state.prices[key] || {};
-      return `<div class="flex flex-col gap-3">
-        <h2>${size ? t("restaurant_editor_price_heading", t(SIZE_KEYS[size]), t("restaurant_editor_slices", slices[size])) : t("restaurant_editor_price_label")}</h2>
+  const box = document.querySelector(".editor__variants");
+  const selected = variantDefinitions.filter((definition) =>
+    state.sizes.includes(definition.id),
+  );
+  box.innerHTML = selected
+    .map((definition) => {
+      const price = state.prices[definition.id] || {};
+      return `<div class="flex flex-col gap-3" data-variant="${escHtml(definition.id)}">
+        <h2 class="m-0">${escHtml(definitionLabel(definition))}${definition.detail ? ` - ${escHtml(definition.detail)}` : ""}</h2>
         <div class="editor__prices flex gap-[25px] w-full max-w-full box-border h-auto [&>*]:flex-1 [&>*]:min-w-0">
-          <label class="${fieldClass}"><span>${t("restaurant_editor_regular_price_label")}</span><input inputmode="numeric" autocomplete="off" data-price-size="${key}" data-price-kind="oldPrice" value="R$ ${maskMoney(moneyCents(price.oldPrice || price.price))}" /></label>
-          <label class="${fieldClass}"><span>${t("restaurant_editor_promotional_price_label")}</span><input class="!text-accent-soft font-bold" inputmode="numeric" autocomplete="off" data-price-size="${key}" data-price-kind="price" value="R$ ${maskMoney(moneyCents(price.price))}" /></label>
+          <label class="${fieldClass}"><span>${t("restaurant_editor_regular_price_label")}</span><input inputmode="numeric" autocomplete="off" data-price-kind="oldPrice" value="R$ ${maskMoney(moneyCents(price.oldPrice || price.price))}" /></label>
+          <label class="${fieldClass}"><span>${t("restaurant_editor_promotional_price_label")}</span><input class="!text-accent-soft font-bold" inputmode="numeric" autocomplete="off" data-price-kind="price" value="R$ ${maskMoney(moneyCents(price.price))}" /></label>
         </div>
       </div>`;
     })
     .join("");
-  for (const input of document.querySelectorAll("[data-price-size]")) {
-    input.addEventListener("input", () => {
-      const digits = input.value.replace(/\D/g, "").slice(0, 9);
-      const cents = Number(digits) || 0;
-      input.value = `R$ ${maskMoney(cents)}`;
-      input.setSelectionRange(input.value.length, input.value.length);
-      const key = input.dataset.priceSize;
-      state.prices[key] = state.prices[key] || {};
-      state.prices[key][input.dataset.priceKind] = canonicalMoney(cents);
-      refreshErrors();
-    });
+  box.querySelectorAll("[data-variant]").forEach((row) => {
+    const id = row.dataset.variant;
+    row.querySelectorAll("[data-price-kind]").forEach((input) =>
+      input.addEventListener("input", () => {
+        const digits = input.value.replace(/\D/g, "").slice(0, 9);
+        const cents = Number(digits) || 0;
+        input.value = `R$ ${maskMoney(cents)}`;
+        input.setSelectionRange(input.value.length, input.value.length);
+        state.prices[id] = state.prices[id] || {};
+        state.prices[id][input.dataset.priceKind] = canonicalMoney(cents);
+        refreshErrors();
+      }),
+    );
+  });
+}
+
+// Grupos gerados do catálogo: selecionar quais opções valem pro item.
+function groupFields() {
+  const box = document.querySelector(".editor__groups");
+  if (!box) return;
+  box.innerHTML = catalogGroups
+    .map((group) => {
+      const entry = state.optionGroups.find(
+        (item) => item.groupId === group.id,
+      );
+      const activeIds = entry
+        ? entry.optionIds || group.options.map((o) => o.id)
+        : [];
+      return `<section class="extra-group" data-group-id="${escHtml(group.id)}">
+        <h2 class="flex justify-between gap-3 bg-gray-2 p-3 text-text-primary dark:bg-black-5 dark:text-text-primary-dark"><span>${escHtml(groupLabel(group))}${group.required || group.min > 0 ? ` <small>${escHtml(t("restaurant_editor_group_required_badge", Math.max(group.min, group.required ? 1 : 0), group.max || "∞"))}</small>` : ""}</span><span class="extra-check text-success">${activeIds.length ? "✓" : ""}</span></h2>
+        <div class="extra-list flex w-full flex-col gap-3 @min-[600px]:grid @min-[600px]:grid-cols-[repeat(auto-fit,minmax(220px,1fr))] @min-[600px]:gap-4">
+          ${group.options
+            .map(
+              (
+                option,
+              ) => `<div class="extra-item flex items-center justify-between gap-3 p-3 [&_img]:ml-auto [&_img]:h-16 [&_img]:w-16 [&_img]:rounded-xl [&_img]:object-cover [&_p]:m-0 [&_p]:text-text-primary dark:[&_p]:text-text-primary-dark">
+                <p>${escHtml(option.title)}<br />+ R$ ${escHtml(window.restaurantI18n.formatPriceText(option.price))}${option.available ? "" : `<br />${escHtml(t("restaurant_menu_sold_out"))}`}</p>
+                ${option.image ? `<img src="${escHtml(option.image)}" alt="" />` : ""}
+                <button type="button" class="extra-toggle border-0 bg-transparent text-[28px] text-danger cursor-pointer ${activeIds.includes(option.id) ? "is-active" : ""}" data-option-id="${escHtml(option.id)}" aria-label="${escHtml(t("restaurant_editor_toggle_extra_label", option.title))}">${activeIds.includes(option.id) ? "×" : "+"}</button>
+              </div>`,
+            )
+            .join("")}
+        </div>
+      </section>`;
+    })
+    .join("");
+  box.querySelectorAll(".extra-toggle").forEach((button) =>
+    button.addEventListener("click", () => {
+      const groupId = button.closest("[data-group-id]").dataset.groupId;
+      const group = catalogGroups.find((entry) => entry.id === groupId);
+      let entry = state.optionGroups.find((item) => item.groupId === groupId);
+      if (!entry) {
+        entry = { groupId, optionIds: [] };
+        state.optionGroups.push(entry);
+      }
+      if (!entry.optionIds) entry.optionIds = group.options.map((o) => o.id);
+      const optionId = button.dataset.optionId;
+      entry.optionIds = entry.optionIds.includes(optionId)
+        ? entry.optionIds.filter((id) => id !== optionId)
+        : [...entry.optionIds, optionId];
+      if (!entry.optionIds.length)
+        state.optionGroups = state.optionGroups.filter(
+          (item) => item !== entry,
+        );
+      groupFields();
+    }),
+  );
+}
+
+// Componentes do combo: itens existentes com variante e quantidade.
+function componentFields() {
+  const box = document.querySelector(".editor__components");
+  if (!box) return;
+  if (state.kind !== "combo") {
+    box.innerHTML = "";
+    return;
   }
+  const choices = catalogItems.filter(
+    (item) =>
+      String(item.id) !== String(itemId) &&
+      item.kind !== "combo" &&
+      !item.deleted,
+  );
+  box.innerHTML = `<div class="flex flex-col gap-3">
+    <h2 class="m-0">${t("restaurant_editor_components_label")}</h2>
+    <p class="m-0 font-mulish text-sm text-inactive dark:text-gray-4">${t("restaurant_editor_components_hint")}</p>
+    ${state.components
+      .map((component, index) => {
+        const item = choices.find(
+          (entry) => String(entry.id) === String(component.itemId),
+        );
+        return `<div class="flex flex-wrap items-center gap-3" data-component="${index}">
+          <select data-component-field="itemId" class="min-w-0 flex-1 rounded-lg border-2 border-solid ${item ? "border-gray-3 dark:border-black-5" : "border-danger"} bg-transparent px-3 py-2 font-mulish font-semibold text-text-primary dark:bg-background-primary-dark dark:text-text-primary-dark">
+            ${item ? "" : `<option value="${escHtml(component.itemId)}" selected>${escHtml(t("restaurant_menu_component_unavailable"))}</option>`}
+            ${choices.map((entry) => `<option value="${escHtml(entry.id)}" ${String(entry.id) === String(component.itemId) ? "selected" : ""}>${escHtml(entry.title)}${entry.available === false ? ` (${escHtml(t("restaurant_menu_sold_out"))})` : ""}</option>`).join("")}
+          </select>
+          ${item ? "" : `<span class="font-mulish text-sm font-bold text-danger">${escHtml(t("restaurant_editor_component_missing_hint"))}</span>`}
+          <select data-component-field="variantId" class="rounded-lg border-2 border-solid border-gray-3 bg-transparent px-3 py-2 font-mulish font-semibold text-text-primary dark:border-black-5 dark:bg-background-primary-dark dark:text-text-primary-dark">
+            ${(item?.variants || []).map((variant) => `<option value="${escHtml(variant.id)}" ${variant.id === component.variantId ? "selected" : ""}>${escHtml(variantLabel(variant))}</option>`).join("")}
+          </select>
+          <input data-component-field="quantity" type="number" min="1" max="99" value="${escHtml(component.quantity || 1)}" aria-label="${escHtml(t("common_quantity_label"))}" class="w-16 rounded-lg border-2 border-solid border-gray-3 bg-transparent px-2 py-2 text-center font-mulish font-semibold text-text-primary dark:border-black-5 dark:text-text-primary-dark" />
+          <button type="button" data-component-remove class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-0 bg-black-4 font-bold text-danger">×</button>
+        </div>`;
+      })
+      .join("")}
+    <button type="button" id="add-component" class="cursor-pointer self-start border-0 bg-transparent px-2 py-2 font-mulish font-bold text-accent">+ ${t("restaurant_editor_component_add")}</button>
+  </div>`;
+  box.querySelectorAll("[data-component]").forEach((row) => {
+    const index = Number(row.dataset.component);
+    row.querySelectorAll("[data-component-field]").forEach((input) =>
+      input.addEventListener("change", () => {
+        const fieldName = input.dataset.componentField;
+        state.components[index][fieldName] =
+          fieldName === "quantity"
+            ? Math.max(1, Number(input.value) || 1)
+            : input.value;
+        if (fieldName === "itemId") {
+          const item = choices.find(
+            (entry) => String(entry.id) === input.value,
+          );
+          state.components[index].variantId = item?.variants?.[0]?.id || "";
+          componentFields();
+        }
+      }),
+    );
+    row
+      .querySelector("[data-component-remove]")
+      .addEventListener("click", () => {
+        state.components.splice(index, 1);
+        componentFields();
+      });
+  });
+  box.querySelector("#add-component").addEventListener("click", () => {
+    const first = choices[0];
+    if (!first) return;
+    state.components.push({
+      itemId: first.id,
+      variantId: first.variants?.[0]?.id || "",
+      quantity: 1,
+    });
+    componentFields();
+  });
 }
 
 for (const grid of grids) {
@@ -175,49 +353,11 @@ for (const grid of grids) {
     state[group] = state[group].includes(value)
       ? state[group].filter((entry) => entry !== value)
       : [...state[group], value];
-    if (group === "sizes") priceFields();
+    if (group === "section") buildSizeOptions();
     paintSelectors();
+    if (group === "sizes") priceFields();
     refreshErrors();
   });
-}
-
-// Adicionais, bebidas e combos (combos é radio: um ativo por vez).
-function paintExtraGroup(group) {
-  group.querySelector(".extra-check").textContent = group.querySelector(
-    ".extra-toggle.is-active",
-  )
-    ? "✓"
-    : "";
-}
-document.querySelectorAll(".extra-group").forEach((group, groupIndex) => {
-  group.dataset.extraKey = extraKeys[groupIndex];
-  group.querySelectorAll(".extra-toggle").forEach((button) => {
-    button.addEventListener("click", () => {
-      const wasActive = button.classList.contains("is-active");
-      if (group.dataset.extraKey === "combos") {
-        group.querySelectorAll(".extra-toggle").forEach((entry) => {
-          entry.classList.remove("is-active");
-          entry.textContent = "+";
-        });
-      }
-      button.classList.toggle("is-active", !wasActive);
-      button.textContent = wasActive ? "+" : "×";
-      paintExtraGroup(group);
-    });
-  });
-});
-
-function extrasState() {
-  const extras = {};
-  const details = {};
-  document.querySelectorAll(".extra-group").forEach((group) => {
-    const active = [...group.querySelectorAll(".extra-item")]
-      .filter((item) => item.querySelector(".extra-toggle.is-active"))
-      .map((item) => item.querySelector("p").firstChild.textContent.trim());
-    extras[group.dataset.extraKey] = active.length > 0;
-    details[group.dataset.extraKey] = active;
-  });
-  return { extras, extraDetails: details };
 }
 
 // Imagem: editar (modal + drag and drop) e Fancybox só com imagem de verdade.
@@ -274,6 +414,27 @@ uploadModal?.addEventListener("click", (event) => {
 imageBox?.addEventListener("click", (event) => {
   if (event.target.closest("button") || !imageBox.dataset.image) return;
   Fancybox.show([{ src: imageBox.dataset.image, type: "image" }]);
+});
+
+// Copiar dentro do editor: cópia profunda logo após o original, abre a
+// cópia pra editar sem tocar no original.
+const duplicateButton = document.querySelector(".editor__duplicate");
+if (isNewItem && duplicateButton) {
+  duplicateButton.disabled = true;
+  duplicateButton.classList.add("opacity-50", "cursor-not-allowed");
+}
+duplicateButton?.addEventListener("click", () => {
+  if (isNewItem || !baseItem) return;
+  const copy = JSON.parse(JSON.stringify(baseItem));
+  copy.id =
+    Math.max(1000, ...catalogItems.map((entry) => Number(entry.id) || 0)) + 1;
+  copy.title = `${baseItem.title} ${t("restaurant_menu_copy_suffix")}`;
+  copy.sectionOrder = { ...(copy.sectionOrder || {}) };
+  for (const sectionId of asArray(copy.section))
+    copy.sectionOrder[sectionId] =
+      (copy.sectionOrder[sectionId] ?? baseItem.id) + 0.5;
+  window.restaurantMenu.saveItem(copy, true);
+  location.href = `editor.html?id=${copy.id}`;
 });
 
 // Excluir com confirmação. Item novo ainda não existe: botão desabilitado.
@@ -351,22 +512,20 @@ function missingFields() {
       mark: descriptionInput()?.closest(".editor__field"),
       focus: descriptionInput(),
     });
-  if (!state.sizes.length)
-    missing.push({
-      label: t("restaurant_editor_missing_size"),
-      mark: grids[groupNames.indexOf("sizes")],
-      focus:
-        grids[groupNames.indexOf("sizes")]?.querySelector(".selector-option"),
-    });
-  else if (
-    !state.sizes.some(
-      (size) => priceValue(effectivePrice(state.prices[size])) > 0,
-    )
+  if (
+    !state.sizes.length ||
+    state.sizes.some((id) => priceValue(effectivePrice(state.prices[id])) <= 0)
   )
     missing.push({
-      label: t("restaurant_editor_missing_price"),
+      label: t("restaurant_editor_missing_variant"),
       mark: document.querySelector(".editor__variants"),
-      focus: document.querySelector("[data-price-size]"),
+      focus: document.querySelector("[data-price-kind]"),
+    });
+  if (state.kind === "combo" && !state.components.length)
+    missing.push({
+      label: t("restaurant_editor_missing_components"),
+      mark: document.querySelector(".editor__components"),
+      focus: document.querySelector("#add-component"),
     });
   if (!state.section.length)
     missing.push({
@@ -385,6 +544,7 @@ function paintErrors(missing) {
     titleInput()?.closest(".editor__field"),
     descriptionInput()?.closest(".editor__field"),
     document.querySelector(".editor__variants"),
+    document.querySelector(".editor__components"),
     ...grids,
   ];
   for (const element of candidates) {
@@ -421,47 +581,43 @@ document.querySelector(".editor__save")?.addEventListener("click", () => {
     return;
   }
   const title = titleInput().value.trim();
-  const { extras, extraDetails } = extrasState();
-  const variants = ["Broto", "Média", "Grande"]
-    .filter((size) => state.sizes.includes(size))
-    .map((size) => {
-      const price = state.prices[size] || {};
-      const variant = { size, price: effectivePrice(price) || "0,00" };
-      if (price.oldPrice && price.oldPrice !== price.price)
-        variant.oldPrice = price.oldPrice;
-      return variant;
+  const variants = variantDefinitions
+    .filter((definition) => state.sizes.includes(definition.id))
+    .map((definition) => {
+      const price = state.prices[definition.id] || {};
+      return {
+        id: definition.id,
+        label: definition.label,
+        labelKey: definition.labelKey || "",
+        detail: definition.detail || "",
+        color: definition.color || "#fca336",
+        price: effectivePrice(price),
+        oldPrice:
+          priceValue(price.oldPrice) > priceValue(effectivePrice(price))
+            ? price.oldPrice
+            : "",
+      };
     });
-  const single = state.prices["Único"] || {};
   const item = {
+    ...(baseItem || {}),
+    id: isNewItem
+      ? Math.max(1000, ...catalogItems.map((entry) => Number(entry.id) || 0)) +
+        1
+      : (baseItem?.id ?? itemId),
+    kind: state.kind,
     title,
     description: descriptionInput().value.trim(),
     image: imageBox.dataset.image,
     section: state.section,
     status: state.status,
-    sizes: state.sizes,
     division: state.division,
-    extras,
-    extraDetails,
+    available: !state.status.includes("Indisponível"),
+    sectionOrder: baseItem?.sectionOrder || {},
     variants,
-    price: state.sizes.includes("Único")
-      ? effectivePrice(single) || "0,00"
-      : undefined,
-    oldPrice:
-      state.sizes.includes("Único") && single.oldPrice !== single.price
-        ? single.oldPrice
-        : undefined,
+    optionGroups: state.optionGroups,
+    components: state.kind === "combo" ? state.components : [],
   };
-  if (isNewItem) {
-    const created = JSON.parse(localStorage.getItem("menuNewItems") || "[]");
-    const id =
-      Math.max(1000, ...created.map((entry) => Number(entry.id) || 0)) + 1;
-    created.push({ id, ...item });
-    localStorage.setItem("menuNewItems", JSON.stringify(created));
-  } else {
-    const data = JSON.parse(localStorage.getItem("menuOverrides") || "{}");
-    data[itemId] = { ...(data[itemId] || {}), ...item, deleted: false };
-    localStorage.setItem("menuOverrides", JSON.stringify(data));
-  }
+  window.restaurantMenu.saveItem(item, isNewItem);
   showFeedback(t("restaurant_editor_item_saved"));
   setTimeout(() => (location.href = "menu.html"), 450);
 });
@@ -472,70 +628,55 @@ async function loadItem() {
     window.restaurantI18n.ready,
   ]);
   menuSections = menu.sections;
+  catalogGroups = menu.optionGroups || [];
+  variantDefinitions = menu.variantDefinitions || [];
+  variantGroups = menu.variantGroups || [];
+  catalogItems = menu.items;
   buildSectionOptions();
   if (isNewItem) {
+    buildSizeOptions();
     paintSelectors();
     priceFields();
-    document
-      .querySelectorAll(".extra-group")
-      .forEach((group) => paintExtraGroup(group));
+    groupFields();
+    componentFields();
     return;
   }
-  const items = menu.items;
-  const created = JSON.parse(localStorage.getItem("menuNewItems") || "[]");
-  const base =
-    [...items, ...created].find((entry) => String(entry.id) === itemId) ||
-    items[0];
-  const overrides = JSON.parse(localStorage.getItem("menuOverrides") || "{}");
-  baseItem = { ...base, ...(overrides[itemId] || {}) };
+  baseItem =
+    catalogItems.find((entry) => String(entry.id) === itemId) ||
+    catalogItems[0];
   setImage(baseItem.image || "");
   document.querySelector(".editor__field input").value = baseItem.title || "";
   document.querySelector(".editor__field textarea").value =
     baseItem.description || "";
   state.status = asArray(baseItem.status);
-  state.section = asArray(baseItem.section).map((value) =>
-    window.restaurantSections.idOf(menuSections, value),
-  );
+  state.section = asArray(baseItem.section);
   state.division = asArray(baseItem.division);
-  state.sizes = [
-    ...(baseItem.price !== undefined && baseItem.price !== "" ? ["Único"] : []),
-    ...(baseItem.variants || []).map((variant) => variant.size),
-  ];
-  if (!state.sizes.length) state.sizes = ["Único"];
-  for (const variant of baseItem.variants || [])
-    state.prices[variant.size] = {
-      price: variant.price,
-      oldPrice: variant.oldPrice || variant.price,
-    };
-  state.prices["Único"] = {
-    price: baseItem.price || "",
-    oldPrice: baseItem.oldPrice || baseItem.price || "",
-  };
+  state.kind = baseItem.kind || "item";
+  state.sizes = (baseItem.variants || []).map((variant) => variant.id);
+  state.prices = Object.fromEntries(
+    (baseItem.variants || []).map((variant) => [
+      variant.id,
+      { price: variant.price || "", oldPrice: variant.oldPrice || "" },
+    ]),
+  );
+  state.optionGroups = JSON.parse(JSON.stringify(baseItem.optionGroups || []));
+  state.components = JSON.parse(JSON.stringify(baseItem.components || []));
+  buildSizeOptions();
   paintSelectors();
   priceFields();
-  document.querySelectorAll(".extra-group").forEach((group) => {
-    const key = group.dataset.extraKey;
-    const saved = baseItem.extraDetails?.[key];
-    group.querySelectorAll(".extra-item").forEach((entry, index) => {
-      const name = entry.querySelector("p").firstChild.textContent.trim();
-      const active = saved
-        ? saved.includes(name)
-        : key === "combos"
-          ? Boolean(baseItem.extras?.[key]) && index === 2
-          : Boolean(baseItem.extras?.[key]);
-      const button = entry.querySelector(".extra-toggle");
-      button.classList.toggle("is-active", active);
-      button.textContent = active ? "×" : "+";
-    });
-    paintExtraGroup(group);
-  });
+  groupFields();
+  componentFields();
 }
 loadItem();
 addEventListener("restaurant-locale", () => {
   buildSectionOptions();
+  buildSizeOptions();
   paintSelectors();
-  if (document.querySelector(".editor__variants")?.children.length)
+  if (document.querySelector(".editor__variants")?.children.length) {
     priceFields();
+    groupFields();
+    componentFields();
+  }
 });
 
 document.addEventListener("keydown", (event) => {

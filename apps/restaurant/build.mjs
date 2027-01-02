@@ -15,6 +15,8 @@ const pages = [
   "new-item.html",
   "profile.html",
   "order.html",
+  "history.html",
+  "catalog.html",
 ];
 const files = [
   ...pages,
@@ -22,9 +24,13 @@ const files = [
   "editor.js",
   "i18n.js",
   "menu.js",
+  "menu-store.js",
   "order-store.js",
   "orders.js",
   "order.js",
+  "history.js",
+  "catalog.js",
+  "app.js",
   "profile.js",
   "sections.js",
   "pwa.js",

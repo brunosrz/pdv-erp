@@ -63,12 +63,16 @@
   // Uma leitura só do menu.json por página: sessões já resolvidas e
   // itens crus (override/criado quem mistura é cada tela).
   function loadMenu() {
+    if (window.restaurantMenu) return window.restaurantMenu.load();
     if (!menuPromise)
       menuPromise = fetch("menu.json")
         .then((response) => response.json())
         .then((data) => ({
           sections: resolve(data.sections),
           items: Array.isArray(data.items) ? data.items : [],
+          optionGroups: Array.isArray(data.optionGroups)
+            ? data.optionGroups
+            : [],
         }));
     return menuPromise;
   }
@@ -111,10 +115,10 @@
   // ela representa a sessão no seletor do editor e na lista do Perfil.
   function headerStyle(section) {
     const alpha = (section.darkness / 100).toFixed(2);
-    const image = section.image
-      ? `url('${String(section.image).replaceAll("'", "%27")}')`
-      : "none";
-    return `background-color:var(--color-black-4);--veil-alpha:${alpha};--fade-image:${image}`;
+    // Sem --fade-image inicial: url relativa dentro da variavel
+    // resolveria contra css/ e daria 404; quem aplica a imagem e a
+    // hidratacao do menu.js, com a URL ja resolvida.
+    return `background-color:var(--color-black-4);--veil-alpha:${alpha}`;
   }
 
   window.restaurantSections = {
